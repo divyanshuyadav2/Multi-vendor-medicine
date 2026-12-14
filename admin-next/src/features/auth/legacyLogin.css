@@ -1,0 +1,362 @@
+/*
+ * The sign-in screen of the old (Angular, Bootstrap 4 "Skote") admin, copied value for value: same page color, logo,
+ * navy title block, form fields, orange button, home icon and validation tooltips. Scoped to `.legacy-login` so nothing
+ * else in the admin is touched. The hex values are the old theme's own, kept literal on purpose (an exact copy).
+ */
+.legacy-login {
+  position: relative;
+  min-height: 100vh;
+  padding: 3rem 0; /* the old page: mt-5 mb-5 */
+  background: #f8f8fb;
+  color: #495057;
+  color-scheme: light; /* the old login had no dark mode */
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.legacy-login *,
+.legacy-login *::before,
+.legacy-login *::after {
+  box-sizing: border-box;
+}
+
+/* the home icon in the corner (it was a link that went nowhere, hidden on a phone) */
+.legacy-login .home-btn {
+  position: absolute;
+  top: 15px;
+  right: 25px;
+  display: none;
+  color: #006a63;
+  font-size: 1.421875rem;
+  line-height: 1.2;
+}
+.legacy-login .home-btn svg {
+  display: block;
+  width: 1.125em;
+  height: 1em;
+  fill: currentColor;
+}
+@media (min-width: 576px) {
+  .legacy-login .home-btn {
+    display: block;
+  }
+}
+
+/* Bootstrap's container / row / column: 5 of 12 columns on a wide screen, 6 on a laptop, 8 on a tablet */
+.legacy-login .container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+@media (min-width: 576px) {
+  .legacy-login .container {
+    max-width: 540px;
+  }
+}
+@media (min-width: 768px) {
+  .legacy-login .container {
+    max-width: 720px;
+  }
+}
+@media (min-width: 992px) {
+  .legacy-login .container {
+    max-width: 960px;
+  }
+}
+@media (min-width: 1200px) {
+  .legacy-login .container {
+    max-width: 1140px;
+  }
+}
+.legacy-login .row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0 -15px;
+}
+.legacy-login .col {
+  position: relative;
+  width: 100%;
+  padding: 0 15px;
+}
+@media (min-width: 768px) {
+  .legacy-login .col {
+    flex: 0 0 66.666667%;
+    max-width: 66.666667%;
+  }
+}
+@media (min-width: 992px) {
+  .legacy-login .col {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+@media (min-width: 1200px) {
+  .legacy-login .col {
+    flex: 0 0 41.666667%;
+    max-width: 41.666667%;
+  }
+}
+
+.legacy-login .loginLogo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+.legacy-login .logo-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 0;
+}
+
+.legacy-login .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 24px;
+  overflow: hidden;
+  background: #fff;
+  border: 0 solid #eff0f2;
+  border-radius: 0.25rem;
+  box-shadow: 0 0.75rem 1.5rem rgba(18, 38, 63, 0.03);
+  word-wrap: break-word;
+}
+.legacy-login .lg-headng {
+  padding: 20px;
+  background: #006a63;
+}
+.legacy-login .lg-headng h3 {
+  margin: 0 0 5px;
+  color: #fff;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+}
+.legacy-login .lg-headng span {
+  display: block;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+.legacy-login .card-body {
+  flex: 1 1 auto;
+  padding: 1.25rem;
+  padding-top: 0;
+}
+/* the forgot and reset pages keep the top padding of the card body; the forgot page sits lower (my-5 pt-sm-5) */
+.legacy-login .card-body--full {
+  padding-top: 1.25rem;
+}
+@media (min-width: 576px) {
+  .legacy-login--wide {
+    padding-top: 6rem;
+  }
+}
+.legacy-login .card-inner {
+  padding: 0.5rem;
+}
+
+/* alerts (Bootstrap's levels of the Skote success and danger colors) */
+.legacy-login .alert {
+  position: relative;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+}
+.legacy-login .alert-danger {
+  color: #7f3737;
+  background: #fde1e1;
+  border-color: #fcd5d5;
+}
+.legacy-login .alert-success {
+  color: #1b654a;
+  background: #d6f3e9;
+  border-color: #c6eee0;
+}
+
+.legacy-login .form-group {
+  position: relative;
+  margin-bottom: 1rem;
+}
+.legacy-login label {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+.legacy-login .form-control {
+  display: block;
+  width: 100%;
+  height: calc(1.5em + 0.94rem + 2px);
+  padding: 0.47rem 0.75rem;
+  color: #495057;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  background: #fff;
+  background-clip: padding-box;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  outline: 0;
+  box-shadow: none;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
+}
+.legacy-login .form-control::placeholder {
+  color: #74788d;
+  opacity: 1;
+}
+.legacy-login .form-control:focus {
+  border-color: #b1bbc4;
+}
+.legacy-login .form-control.is-invalid {
+  padding-right: calc(1.5em + 0.94rem);
+  border-color: #f46a6a;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23f46a6a' viewBox='0 0 12 12'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23f46a6a' stroke='none'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right calc(0.375em + 0.235rem) center;
+  background-size: calc(0.75em + 0.47rem) calc(0.75em + 0.47rem);
+}
+.legacy-login .invalid-tooltip {
+  position: absolute;
+  top: 100%;
+  z-index: 5;
+  display: block;
+  max-width: 100%;
+  margin-top: 0.1rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  background: rgba(244, 106, 106, 0.9);
+  border-radius: 0.25rem;
+}
+
+/* the eye that shows or hides the password */
+.legacy-login .input-group-addon {
+  position: absolute;
+  right: -5px;
+  bottom: 1px;
+  z-index: 4;
+  padding: 7px 16px;
+  color: inherit;
+  white-space: nowrap;
+  vertical-align: middle;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.legacy-login .input-group-addon svg {
+  display: block;
+  width: 1.125em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.legacy-login .login__button {
+  display: block;
+  width: 100%;
+  padding: 10px 15px;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: middle;
+  background: #006a63;
+  border: 0;
+  border-radius: 0.25rem;
+  box-shadow:
+    0 2px 5px 0 rgb(0 0 0 / 16%),
+    0 2px 10px 0 rgb(0 0 0 / 12%);
+  cursor: pointer;
+}
+.legacy-login .login__button:hover:not(:disabled) {
+  background: #005751;
+}
+.legacy-login .login__button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.legacy-login .login__button svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  animation: legacy-login-spin 1s linear infinite;
+}
+@keyframes legacy-login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.legacy-login .forgot {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+.legacy-login .forgot a {
+  color: #74788d;
+  text-decoration: none;
+}
+.legacy-login .forgot a:hover {
+  color: #5b5e6e;
+  text-decoration: underline;
+}
+.legacy-login .forgot svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25rem;
+  vertical-align: -0.125em;
+  fill: currentColor;
+}
+.legacy-login .note {
+  margin: 3rem 0 0;
+  text-align: center;
+}
+.legacy-login .note p {
+  margin: 0 0 1rem;
+}
+.legacy-login .link-primary {
+  color: #006a63;
+  font-weight: 500;
+  text-decoration: none;
+}
+.legacy-login .link-primary:hover {
+  color: #004d48;
+  text-decoration: underline;
+}
+
+/* the forgot-password button sits on the right, not full width (the old w-md) */
+.legacy-login .actions {
+  text-align: right;
+}
+.legacy-login .login__button.w-md {
+  display: inline-block;
+  width: auto;
+  min-width: 110px;
+}
+
+/* the six boxes of the code */
+.legacy-login .otp-container {
+  display: flex;
+  gap: 8px;
+}
+.legacy-login .otp-input {
+  width: 50px;
+  height: 50px;
+  padding: 0.47rem 0.75rem;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}

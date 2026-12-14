@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+db.sqlite3
+.pytest_cache/
+.ruff_cache/
+logs/
+media/
+pantheia-20261127-1110.dump
+pantheia-20261127-1110.sql.gz

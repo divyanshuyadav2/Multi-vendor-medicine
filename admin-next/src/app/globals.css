@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "../core/theme/theme.css";
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Tailwind 4 no longer gives buttons the pointer cursor, so everything that can be clicked says so here, in one place:
+   buttons, tabs, switches, menu items, selects, checkboxes, and the label of a field. A control that is switched off shows
+   the "not allowed" cursor. (In the base layer, so a utility such as `cursor-grab` on one element still wins.) */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"]:not(:disabled),
+  [role="menuitem"],
+  [role="option"],
+  summary,
+  label[for],
+  select:not(:disabled),
+  input:is(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="submit"],
+      [type="button"]
+    ):not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+/* Text written in the rich text editor, and the same text shown back (CMS pages, mail templates). The HTML is
+   cleaned by the server, so only these tags can appear. */
+.rich-text {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.rich-text > * + * {
+  margin-top: 0.75em;
+}
+.rich-text h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.rich-text h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.rich-text h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.rich-text ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.rich-text ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.rich-text blockquote {
+  border-left: 4px solid var(--color-border);
+  padding-left: 1rem;
+  color: var(--color-muted);
+}
+.rich-text pre {
+  background: var(--color-surface-muted);
+  border-radius: 0.375rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+}
+.rich-text a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.rich-text img {
+  max-width: 100%;
+  height: auto;
+}
+.rich-text table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.rich-text th,
+.rich-text td {
+  border: 1px solid var(--color-border);
+  padding: 0.4rem 0.6rem;
+  vertical-align: top;
+}
+.rich-text th {
+  background: var(--color-surface-muted);
+  font-weight: 600;
+}
+.rich-text p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* A thin scrollbar that only shows while the pointer (or the keyboard focus) is over the area, as the Angular admin's
+   side menu did. The space stays reserved, so nothing shifts when it appears. */
+@utility hover-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+
+  &:hover,
+  &:focus-within {
+    scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
+  }
+}
+
+/* The pop-up of the Angular admin (SweetAlert2): it grows in a little, and so does its icon. The pop-up is centred with
+   the `translate` property, so this animates `scale` and never `transform`, or the two would add up and it would start
+   off to the side. */
+@keyframes swal-pop {
+  0% {
+    scale: 0.7;
+  }
+  45% {
+    scale: 1.05;
+  }
+  80% {
+    scale: 0.95;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes swal-icon-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.swal-popup {
+  animation: swal-pop 0.3s;
+}
+.swal-icon {
+  animation: swal-icon-pop 0.35s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swal-popup,
+  .swal-icon {
+    animation: none;
+  }
+}

@@ -1,0 +1,95 @@
+/*
+ * Design tokens. Single source of truth for color, radius, shadow and layout sizes.
+ * Values come from the Angular Skote theme (_variables.scss / _variables-dark.scss),
+ * with the UI refreshed: 14px base text, softer shadows, rounder corners.
+ * Components use semantic names (bg-surface, text-muted), never raw hex.
+ */
+:root {
+  --background: #f8f8fb;
+  --surface: #ffffff;
+  --surface-muted: #eff2f7;
+  --foreground: #495057;
+  --heading: #212529;
+  --muted: #74788d;
+  --border: #e6e9f0;
+  --input-border: #ced4da;
+
+  --primary: #006a63;
+  --primary-foreground: #ffffff;
+  --secondary: #74788d;
+  --success: #34c38f;
+  --info: #50a5f1;
+  --warning: #f1b44c;
+  --highlight: #006a63;
+  --danger: #f46a6a;
+  --ring: #006a63;
+
+  --sidebar: #006a63;
+  --sidebar-foreground: #d6efec;
+  --sidebar-muted: #a3d5cf;
+  --sidebar-icon: #bfe4df;
+  --sidebar-active: #ffffff;
+  --header: #ffffff;
+  --header-foreground: #555b6d;
+  --footer: #f2f2f5;
+
+  --sidebar-width: 15.625rem;
+  --sidebar-collapsed-width: 4.375rem;
+  --header-height: 4.375rem;
+  --rightbar-width: 17.5rem;
+
+  --radius: 0.5rem;
+  --shadow-card: 0 0.5rem 1.5rem rgb(18 38 63 / 0.06);
+  --shadow-pop: 0 1rem 3rem rgb(0 0 0 / 0.15);
+}
+
+[data-theme="dark"] {
+  --background: #222736;
+  --surface: #2a3042;
+  --surface-muted: #32394e;
+  --foreground: #a6b0cf;
+  --heading: #e9ecef;
+  --muted: #8f9bb3;
+  --border: #373f56;
+  --input-border: #3d4560;
+
+  --sidebar: #262b3c;
+  --header: #262b3c;
+  --header-foreground: #a6b0cf;
+  --footer: #262b3c;
+  --shadow-card: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-input: var(--input-border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+  --color-highlight: var(--highlight);
+  --color-danger: var(--danger);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --color-footer: var(--footer);
+
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 0.25rem);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+}

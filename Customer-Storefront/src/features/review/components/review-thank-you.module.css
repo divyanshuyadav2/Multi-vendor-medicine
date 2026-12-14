@@ -1,0 +1,139 @@
+/* "Thanks for your review!" card animations. */
+
+.card {
+  animation: card-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Shimmering orange gradient border. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, #f58314, #ffd27a, #f58314) border-box;
+  background-size: 800px 100%;
+  mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: shimmer 2.5s linear infinite;
+}
+
+.star {
+  opacity: 0;
+  animation:
+    star-pop 0.5s ease forwards,
+    glow-pulse 2s ease-in-out 0.5s infinite;
+  animation-delay: calc(var(--i) * 0.1s), calc(0.5s + var(--i) * 0.1s);
+}
+
+.circle {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  filter: drop-shadow(0 0 6px #f5831488);
+  animation: draw 0.7s ease 0.5s forwards;
+}
+
+.tick {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: draw 0.4s ease 1.1s forwards;
+}
+
+.title {
+  animation: glow-pulse 2s ease-in-out 1.2s infinite;
+}
+
+.floating {
+  opacity: 0;
+  animation: float-up 3s ease-in-out infinite;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -400px 0;
+  }
+  to {
+    background-position: 400px 0;
+  }
+}
+
+@keyframes star-pop {
+  0% {
+    transform: scale(0) rotate(-30deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.3) rotate(10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    text-shadow:
+      0 0 8px #f58314,
+      0 0 20px #f58314,
+      0 0 40px #f58314aa;
+  }
+  50% {
+    text-shadow:
+      0 0 4px #f58314,
+      0 0 10px #f58314;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes float-up {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateY(-30px) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-60px) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card::before,
+  .star,
+  .circle,
+  .tick,
+  .title,
+  .floating {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  .floating {
+    display: none;
+  }
+}

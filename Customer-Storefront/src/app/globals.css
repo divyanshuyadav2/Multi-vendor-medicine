@@ -1,0 +1,190 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens taken from the Angular styles.scss so screens keep the same
+ * look. Use them as Tailwind utilities: bg-brand-navy, text-danger, ...
+ */
+@theme {
+  --color-brand-navy: #006a63;
+  --color-brand-orange: #006a63;
+  --color-brand-orange-light: #00897f;
+  --color-brand-orange-dark: #005751;
+  --color-brand-focus: #007c74;
+  --color-brand-blue: #006a63;
+
+  /* Storefront chrome */
+  --color-header: #005751;
+  --color-category-bar: #006a63;
+  --color-panel-dark: #004d48;
+  --color-footer-text: #d6efec;
+  --color-footer-divider: #006a63;
+  --color-badge: #ff0000;
+
+  --color-ink: #081621;
+  --color-body: #525252;
+  --color-line: #989898;
+  --color-line-soft: #ebecee;
+  --color-danger: #f10505;
+
+  /* Angular body text: Roboto 14px/20px, Bootstrap's #212529. */
+  --font-sans: var(--font-roboto), 'Helvetica Neue', sans-serif;
+  --color-text: #212529;
+  /* Inline links matching Curemedz theme. */
+  --color-link: #006a63;
+}
+
+/* Bootstrap's .container / .container-fluid, which the Angular page sections use. */
+@layer components {
+  .bs-container,
+  .bs-container-fluid {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 15px;
+  }
+  @media (min-width: 576px) {
+    .bs-container {
+      max-width: 540px;
+    }
+  }
+  @media (min-width: 768px) {
+    .bs-container {
+      max-width: 720px;
+    }
+  }
+  @media (min-width: 992px) {
+    .bs-container {
+      max-width: 960px;
+    }
+  }
+  @media (min-width: 1200px) {
+    .bs-container {
+      max-width: 1140px;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-text antialiased;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  /* Freeze the page behind open drawers/modals (native <dialog>). */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  body::-webkit-scrollbar {
+    width: 10px;
+  }
+  body::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 6px #0000004d;
+  }
+  body::-webkit-scrollbar-thumb {
+    background-color: var(--color-brand-orange);
+    outline: 1px solid var(--color-brand-navy);
+  }
+}
+
+/* Product image viewer: slide between images (Angular: .lb-main-img.slide-*). */
+@keyframes lb-slide-out-left {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-60px);
+    opacity: 0;
+  }
+}
+@keyframes lb-slide-out-right {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+@keyframes lb-slide-in-right {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+/* Sidebar category fly-out panels (Angular: bt_f). */
+@keyframes flyout-in {
+  from {
+    transform: translateX(-5%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* Recurring Orders (Angular: membership-orders memFadeUp / mcdGrow / csDraw). */
+@keyframes mem-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes mcd-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes cs-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lb-slide-in-left {
+  from {
+    transform: translateX(-60px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+.lb-slide-out-left {
+  animation: lb-slide-out-left 0.2s ease forwards;
+}
+.lb-slide-out-right {
+  animation: lb-slide-out-right 0.2s ease forwards;
+}
+.lb-slide-in-right {
+  animation: lb-slide-in-right 0.35s ease forwards;
+}
+.lb-slide-in-left {
+  animation: lb-slide-in-left 0.35s ease forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-slide-out-left,
+  .lb-slide-out-right,
+  .lb-slide-in-right,
+  .lb-slide-in-left {
+    animation: none;
+  }
+}
