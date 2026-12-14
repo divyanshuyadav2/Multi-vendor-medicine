@@ -11,9 +11,9 @@ import { LISTING_PARAMS, type ListingFilters as Filters } from '../listing';
 import { useListingParams } from '../use-listing-params';
 
 const PRICE_PRESETS = [
-  { label: '$50 - $250', min: 50, max: 250 },
-  { label: '$250 - $500', min: 250, max: 500 },
-  { label: '$500 - $1000', min: 500, max: 1000 },
+  { label: '₹50 - ₹250', min: 50, max: 250 },
+  { label: '₹250 - ₹500', min: 250, max: 500 },
+  { label: '₹500 - ₹1000', min: 500, max: 1000 },
   { label: 'over 1000', min: 1000, max: 10_000_000 },
 ];
 const RATINGS = [4, 3, 2, 1];
@@ -110,7 +110,7 @@ function PriceFilter({ filters }: { filters: Filters }) {
             min={0}
             inputMode="numeric"
             aria-label={field.label}
-            placeholder={`$${field.label}`}
+            placeholder={`₹${field.label}`}
             value={field.value}
             onChange={(event) => field.set(event.target.value)}
             className="h-[50px] w-[31%] [appearance:textfield] rounded-[2.5px] border border-[#ced4da] bg-white p-3 text-base text-[#495057] [&::-webkit-inner-spin-button]:appearance-none"

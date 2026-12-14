@@ -48,11 +48,9 @@ export const ROUTES = {
   termsOfUse: '/terms-use',
   cmsPage: (page: string) => `/cms/${encodeURIComponent(page)}`,
   vendorSignUp: '/vendor-signup',
-  /** Account details + marketplace choice (Angular: create-vendor-account). */
+  /** Account details (Angular: create-vendor-account). */
   vendorInfo: '/vendor-signup/info',
-  /** Panama multi-step registration. */
-  vendorCreateAccount: '/vendor-signup/create',
-  /** India multi-step registration. */
+  /** The multi-step vendor registration. */
   vendorIndia: '/vendor-signup/india',
   vendorSignIn: '/vendor-signup/vendor-sign-in',
   /** The Pantheia & Vendor Business Relationship Agreement (readable, printable, PDF). */

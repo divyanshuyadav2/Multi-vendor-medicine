@@ -1,7 +1,7 @@
 import type { ApiResponse } from '@/lib/api/types';
 
-/** Marketplace ids the API uses (`marketplace` / `country_id`). */
-export const MARKETPLACE = { india: '1', panama: '2' } as const;
+/** Marketplace id the API uses (`marketplace` / `country_id`). CureMedz serves India only. */
+export const MARKETPLACE = { india: '1' } as const;
 export type Marketplace = (typeof MARKETPLACE)[keyof typeof MARKETPLACE];
 
 /** Query params every vendor sign-up screen passes along. */
@@ -32,7 +32,7 @@ interface VendorUser {
 
 /**
  * `vendor-signup-details` reply: one key per saved step (null until saved).
- * Each market narrows the step types (see panama/types.ts, india/types.ts).
+ * india/types.ts narrows the step types.
  */
 export interface VendorDetails {
   user?: VendorUser | null;
@@ -58,18 +58,22 @@ export interface Bank {
   bank_name: string;
 }
 
-export interface BankAccountType {
-  id: number;
-  bank_account_type: string;
-}
-
 export interface VendorCountry {
   id: number;
   name: string;
 }
 
-/** `document_type` values for vendor-document-upload, and the keys of get-documents. */
-export type VendorDocumentType = 'identity_doc' | 'bank_or_credit' | 'certificate' | 'license' | 'bill';
+/** `document_type` values for vendor-document-upload (the papers of an Indian medical retailer or supplier), and the keys of get-documents. */
+export type VendorDocumentType =
+  | 'passport_photo'
+  | 'aadhaar_card'
+  | 'pan_card'
+  | 'gst_certificate'
+  | 'drug_licence'
+  | 'pharmacist_registration'
+  | 'shop_establishment'
+  | 'cancelled_cheque'
+  | 'address_proof';
 
 export interface VendorDocument {
   id: number;

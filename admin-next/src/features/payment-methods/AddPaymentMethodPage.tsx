@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { INDIA_CALLING_CODE } from "@/core/config/country";
 import { COUNTRIES } from "@/shared/data/countries";
 import { Field } from "@/shared/forms/Field";
 import { PhoneInput } from "@/shared/forms/PhoneInput";
@@ -100,9 +101,9 @@ function CardForm({
       line2: "",
       city: "",
       state: "",
-      country: "",
+      country: "IN",
       postal_code: "",
-      calling_code: "+507",
+      calling_code: INDIA_CALLING_CODE,
       phone: "",
     },
   });

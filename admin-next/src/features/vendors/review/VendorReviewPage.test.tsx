@@ -42,7 +42,7 @@ vi.mock("../api", async (original) => ({
         last_name: "Mishra",
         email: "p@example.com",
         status: state.status as VendorStatus,
-        country_id: 2,
+        country_id: 1,
         created_at: null,
       },
       business: null,

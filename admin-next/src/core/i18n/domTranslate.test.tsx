@@ -31,7 +31,7 @@ describe("translating the page in place", () => {
     translateTree(body, "es");
     body.querySelector("p")!.firstChild!.nodeValue = "Product List"; // the screen draws new text
     translateTree(body, "es");
-    expect(body.querySelector("p")!.textContent).toBe("Lista de productos");
+    expect(body.querySelector("p")!.textContent).toBe("Lista de medicamentos");
     translateTree(body, "en");
     expect(body.querySelector("p")!.textContent).toBe("Product List");
   });

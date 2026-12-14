@@ -18,7 +18,7 @@ URL = "/api/v1/"
 @pytest.fixture(autouse=True)
 def world(db):
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
     Language.objects.create(id=2, language_name="Spanish", language_code="es", sort_order=2)
 
@@ -84,8 +84,8 @@ def body(role, **over):
         "email": "wendy@example.com",
         "image_name": "w.png",
         "dir_name": "uploads",
-        "calling_code": "+507",
-        "mobile": "65551234",
+        "calling_code": "+91",
+        "mobile": "9876543210",
         "employee_position": role.pk,
         "employee_position_name": "Manager",
         "dob": "1990-04-02",
@@ -93,11 +93,10 @@ def body(role, **over):
         "status": 1,
         "ID_type": "passport",
         "ID_number": "P123",
-        "country": "Panama",
-        "state": "Panamá",
-        "city": "Panamá",
-        "township": "Ancón",
-        "neighborhood": "Albrook",
+        "country": "India",
+        "state": "Kerala",
+        "city": "Kochi",
+        "neighborhood": "Fort",
         "address_1": "Calle 1",
         "address_2": "Piso 2",
     }
@@ -134,7 +133,7 @@ def test_the_list_has_real_totals_and_flags():
     assert flags["Draft"] == (1, 0) and flags["Off"] == (0, 1) and flags["Ann"] == (1, 1)
     assert NAMES(api(admin).get(URL + "subadmin/list", {"keyword": "ben@"})) == ["Ben"]
     assert NAMES(api(admin).get(URL + "subadmin/list", {"alphabetic_search": "C"})) == ["Cat"]
-    assert NAMES(api(admin, country=2).get(URL + "subadmin/list")) == ["Pan"]
+    assert "Pan" not in NAMES(api(admin, country=2).get(URL + "subadmin/list"))  # India only, whatever the header says
     one = api(admin).get(URL + "subadmin/list", {"id": User.objects.get(email="Cat@example.com").pk})
     assert NAMES(one) == ["Cat"]
 
@@ -161,7 +160,7 @@ def test_creating_a_sub_admin_sends_no_password_and_checks_the_form(mailoutbox):
     assert not person.has_usable_password()  # Laravel mailed a six digit rand() password
     rows = Subadmin.objects.filter(user=person).order_by("language_id")
     assert [(r.first_name, r.ID_type, r.state, r.subadmin_status, r.created_by) for r in rows] == [
-        ("Wendy", "passport", "Panamá", True, admin.pk)
+        ("Wendy", "passport", "Kerala", True, admin.pk)
     ] * 2
     assert (
         len(mailoutbox) == 1
@@ -182,8 +181,6 @@ def test_creating_a_sub_admin_sends_no_password_and_checks_the_form(mailoutbox):
         ({"ID_type": "library card"}, "The ID type is not valid."),
         ({"country": ""}, "The country field is required."),
         ({"state": ""}, "The state field is required."),
-        ({"township": ""}, "The township field is required."),
-        ({"neighborhood": ""}, "The neighborhood field is required."),
         ({"city": ""}, "The city field is required."),
         ({"address_1": ""}, "The address 1 field is required."),
         ({"address_2": ""}, "The address 2 field is required."),
@@ -196,13 +193,13 @@ def test_what_the_form_sends_is_checked(change, message):
     assert not User.objects.filter(user_type="sub_admin").exists()
 
 
-def test_a_country_other_than_panama_does_not_need_a_township():
+def test_india_needs_no_township_or_neighborhood():
     admin = make("admin", "admin@example.com")
     got = (
         api(admin)
         .post(
             URL + "subadmin/create",
-            body(given_role(admin), country="India", township="", neighborhood=""),
+            body(given_role(admin), township="", neighborhood=""),
             format="json",
         )
         .json()

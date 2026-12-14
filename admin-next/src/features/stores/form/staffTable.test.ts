@@ -8,8 +8,8 @@ const member = (over: Partial<StaffMember>): StaffMember =>
     first_name: "QA",
     last_name: "Staff",
     email: "pantheia.qa.staff1@yopmail.com",
-    calling_code: "+507",
-    mobile: "65055812",
+    calling_code: "+91",
+    mobile: "9876543210",
     employee_position_name: "QA Tester",
     ...over,
   }) as StaffMember;
@@ -38,7 +38,7 @@ describe("store staff table", () => {
   it("shows a name (or the email) and a phone number", () => {
     expect(staffName(list[0])).toBe("QA Staff");
     expect(staffName(list[2])).toBe("only@mail.com");
-    expect(staffPhone(list[0])).toBe("+507 65055812");
+    expect(staffPhone(list[0])).toBe("+91 9876543210");
     expect(staffPhone(list[2])).toBe("-");
   });
 

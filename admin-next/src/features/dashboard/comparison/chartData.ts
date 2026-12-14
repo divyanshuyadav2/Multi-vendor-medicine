@@ -1,13 +1,12 @@
+import { money } from "@/shared/utils/money";
 import type { ComparisonResult, Figures, MetricKey } from "./types";
 
-/** Amounts are shown with a dollar sign; the rest are counts. */
+/** Amounts are shown in rupees; the rest are counts. */
 const MONEY: MetricKey[] = ["total_sales", "average_order_value", "cancelled_amount"];
 export const isMoney = (metric: MetricKey) => MONEY.includes(metric);
 
 export function formatMetric(metric: MetricKey, value: number): string {
-  return isMoney(metric)
-    ? `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    : value.toLocaleString("en-US");
+  return isMoney(metric) ? money(value) : value.toLocaleString("en-US");
 }
 
 const monthName = (key: string) =>

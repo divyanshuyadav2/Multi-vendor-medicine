@@ -29,7 +29,7 @@ const columns: Column<OrdersReportRow>[] = [
   },
   { key: "items", header: "Items", cell: (r) => r.items },
   { key: "units", header: "Units", cell: (r) => r.units },
-  { key: "amount", header: "Amount", cell: (r) => <strong>{money(r.amount, r.currency)}</strong> },
+  { key: "amount", header: "Amount", cell: (r) => <strong>{money(r.amount)}</strong> },
   {
     key: "cancelled",
     header: "Cancelled items",

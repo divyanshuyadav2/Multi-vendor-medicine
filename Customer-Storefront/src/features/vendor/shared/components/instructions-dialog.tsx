@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { DialogShell } from '@/components/ui/dialog-shell';
 import { useI18n } from '@/i18n/i18n-provider';
-import { ALERT_ICON_TOKEN, DOCUMENT_INSTRUCTIONS, type InstructionTopic } from '../instructions';
+import { ALERT_ICON_TOKEN, DOCUMENT_INSTRUCTIONS, INDIA_DOCUMENT_INSTRUCTIONS, type InstructionTopic } from '../instructions';
 
 interface InstructionsDialogProps {
   topic: InstructionTopic;
@@ -13,7 +13,7 @@ interface InstructionsDialogProps {
 /** Upload criteria popup (600x270), loaded the first time one is opened. */
 export default function InstructionsDialog({ topic, onClose }: InstructionsDialogProps) {
   const { t, language } = useI18n();
-  const content = DOCUMENT_INSTRUCTIONS[language][topic];
+  const content = topic === 'general' ? DOCUMENT_INSTRUCTIONS[language].general : INDIA_DOCUMENT_INSTRUCTIONS[topic];
 
   return (
     <DialogShell

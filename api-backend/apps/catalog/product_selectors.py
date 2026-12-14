@@ -108,8 +108,6 @@ def _records(page: list[Product], language_id: int) -> list[dict]:
                 "product_name": p.product_name,
                 "product_code": d.get("product_code") or p.product_code,
                 "product_sku": p.product_sku,
-                "mpn": p.mpn,
-                "gtin": p.gtin,
                 "bar_code": d.get("bar_code"),
                 "brand": p.brand,
                 "manufacturer": p.manufacturer or p.brand,

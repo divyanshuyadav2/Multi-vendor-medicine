@@ -59,7 +59,7 @@ export function SearchBar({ className }: { className?: string }) {
         type="search"
         name="query"
         aria-label={t('Search')}
-        placeholder={t('Search by Products, Category, Store, Use & Application')}
+        placeholder={t('Search by Medicine, Salt, Brand, Category or Pharmacy')}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         className={cn(

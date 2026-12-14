@@ -18,10 +18,11 @@ from rest_framework.views import APIView
 
 from apps.authn.authentication import OptionalBearerTokenAuthentication
 from apps.authn.policy import PUBLIC
+from apps.common.api import INDIA_COUNTRY_ID
 
 _ASCII_INT = re.compile(r"^[0-9]{1,9}$")
 DEFAULT_LANGUAGE_ID = 1  # English
-DEFAULT_COUNTRY_ID = 1  # India, as Laravel
+DEFAULT_COUNTRY_ID = INDIA_COUNTRY_ID  # India, the only marketplace
 MAX_NUMBER = Decimal(10**9)  # no price, discount or rating comes anywhere near this
 
 
@@ -81,14 +82,10 @@ def positive_int(raw, default: int, maximum: int) -> int:
     return min(number, maximum)
 
 
-def country_id(request, *, allow_body: bool = False) -> int:
-    """The shopper's country: header `country-id` (the Angular interceptor), default 1."""
-    if allow_body:
-        wanted = ascii_int(value(request, "country_id"))
-        if wanted:
-            return wanted
-    wanted = ascii_int(request.headers.get("country-id", ""))
-    return wanted or DEFAULT_COUNTRY_ID
+def country_id(request) -> int:
+    """The shopper's country. India is the only marketplace: the `country-id` header (or a `country_id` in the body)
+    is not read, another country falls back to India."""
+    return DEFAULT_COUNTRY_ID
 
 
 def language_id(request) -> int:

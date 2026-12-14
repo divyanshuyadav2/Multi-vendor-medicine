@@ -278,7 +278,7 @@ function PaymentCard({ payment }: { payment: PaymentDetail }) {
           <div className={row}>
             <dt className="text-[#555]">{t('Estimated Tax')}</dt>
             <dd className={cn('font-semibold', amount(payment.estimated_tax) > 0 ? 'text-[#1e1e2f]' : 'text-[#16a34a]')}>
-              {amount(payment.estimated_tax) > 0 ? `+ ${dollars(payment.estimated_tax)}` : '$0.00'}
+              {amount(payment.estimated_tax) > 0 ? `+ ${dollars(payment.estimated_tax)}` : '₹0.00'}
             </dd>
           </div>
           <div className={row}>

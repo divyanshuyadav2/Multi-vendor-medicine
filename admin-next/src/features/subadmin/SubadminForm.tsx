@@ -28,7 +28,7 @@ import {
   type SubadminFormValues,
 } from "./subadminForm";
 
-/** Add (no id) or edit (with the person's user id) a sub admin. India's and Panama's old forms had the same fields. */
+/** Add (no id) or edit (with the person's user id) a sub admin. */
 export function SubadminForm({ subadminId }: { subadminId?: number }) {
   const signedIn = useSessionStore((s) => s.user !== null);
   return signedIn ? <SubadminFormBody subadminId={subadminId} /> : <Loader />;
@@ -37,14 +37,13 @@ export function SubadminForm({ subadminId }: { subadminId?: number }) {
 function SubadminFormBody({ subadminId }: { subadminId?: number }) {
   const router = useRouter();
   const editing = subadminId !== undefined;
-  const countryId = useSessionStore((s) => s.user?.country_id) ?? 1;
   /** The draft a new sub admin was saved as, so saving again changes it instead of adding another. */
   const [draftId, setDraftId] = useState<number | null>(null);
 
   const methods = useForm<SubadminFormValues>({
     resolver: zodResolver(subadminSchema),
     mode: "onChange", // an error goes away as soon as the field is filled in
-    defaultValues: emptySubadmin(countryId),
+    defaultValues: emptySubadmin(),
   });
   const {
     register,
@@ -61,8 +60,8 @@ function SubadminFormBody({ subadminId }: { subadminId?: number }) {
     enabled: editing,
   });
   useEffect(() => {
-    if (existing.data) reset(valuesFromSubadmin(existing.data, countryId));
-  }, [existing.data, reset, countryId]);
+    if (existing.data) reset(valuesFromSubadmin(existing.data));
+  }, [existing.data, reset]);
 
   const save = useApiMutation({
     run: saveSubadmin,

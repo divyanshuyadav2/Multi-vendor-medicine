@@ -25,7 +25,6 @@ export interface OrderAddress {
   address_1?: string | null;
   address?: string | null;
   landmark?: string | null;
-  township?: string | null;
   city?: string | null;
   state_name?: string | { name?: string | null } | null;
   zip_code?: string | null;

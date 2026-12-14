@@ -8,6 +8,7 @@ import { Field } from "@/shared/forms/Field";
 import { notify } from "@/shared/notify/notifier";
 import { Button } from "@/shared/ui/Button";
 import { NativeSelect } from "@/shared/ui/NativeSelect";
+import { wholeMoney } from "@/shared/utils/money";
 import { BreakdownCharts } from "./BreakdownCharts";
 import { SummaryTiles } from "./SummaryTiles";
 import {
@@ -139,11 +140,7 @@ export function ComparisonChart({ result }: { result: ComparisonResult }) {
             title: { text: label },
             labels: {
               formatter: (v: number | null) =>
-                v == null
-                  ? ""
-                  : isMoney(metric)
-                    ? `$${Math.round(v).toLocaleString("en-US")}`
-                    : String(Math.round(v)),
+                v == null ? "" : isMoney(metric) ? wholeMoney(v) : String(Math.round(v)),
             },
           },
           // A hidden series (a click on its name in the legend) has no value to show.

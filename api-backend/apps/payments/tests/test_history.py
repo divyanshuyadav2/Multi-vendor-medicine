@@ -21,7 +21,7 @@ ALL = ["VIEW", "ADD", "EDIT", "DELETE"]
 @pytest.fixture(autouse=True)
 def fake_gateway(settings, db):
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
     settings.PAYMENT_GATEWAY = "apps.payments.tests.fakes.FakeGateway"
     FakeGateway.customers, FakeGateway.invoices = {}, {}

@@ -83,19 +83,18 @@ def role_for(**modules) -> int:
 # ------------------------------------------------------------------------------- list
 def test_list_has_the_laravel_shape(world):
     size = attribute(world)
-    p = product(world, "XT-6", brand="Salomon", gtin="123", product_sku="SKU1")
+    p = product(world, "XT-6", brand="Salomon", product_sku="SKU1")
     value(world, size, "Small", product=p)
     body = api(user()).get(LIST, {"attribute_id": size.pk}).json()
     assert body["paginate"] == [{"total_records": 1, "current_page_records": 1}]
     r = body["records"][0]
-    assert (r["attribute_value_name"], r["attribute_name"], r["product_name"], r["gtin"]) == (
+    assert (r["attribute_value_name"], r["attribute_name"], r["product_name"]) == (
         "Small",
         "Size",
         "XT-6",
-        "123",
     )
     assert r["products"] == [
-        {"product_id": p.pk, "product_name": "XT-6", "brand": "Salomon", "gtin": "123", "mpn": "", "sku": "SKU1"}
+        {"product_id": p.pk, "product_name": "XT-6", "brand": "Salomon", "sku": "SKU1"}
     ]
     assert {"attribute_value_id", "image_url", "image_mime", "created_at"} <= set(r)
 
@@ -144,10 +143,11 @@ def test_paging(world):
 def test_country_rule_and_language(world):
     a = attribute(world)
     value(world, a, "India value", country="india")
-    value(world, a, "Panama value", country="panama")
+    value(world, a, "Old value", country="other")
     client = api(user())
+    # India is the only marketplace: a country-2 header is ignored and an old value of another country is never listed
     assert [r["attribute_value_name"] for r in client.get(LIST, HTTP_COUNTRY_ID="2").json()["records"]] == [
-        "Panama value"
+        "India value"
     ]
     assert [r["attribute_value_name"] for r in client.get(LIST, {"language_code": "es"}).json()["records"]] == [
         "India value es"
@@ -271,7 +271,7 @@ def test_a_link_is_kept_as_a_link(world):
 # ----------------------------------------------------------------------------- update
 def test_update_changes_the_names_and_keeps_country_and_picture(world):
     a = attribute(world)
-    v = value(world, a, "Old", country="panama", image_name="keep.png", image_data=png(), image_mime="image/png")
+    v = value(world, a, "Old", country="other", image_name="keep.png", image_data=png(), image_mime="image/png")
     res = post(
         api(user()),
         f"/api/v1/product/attribute/value/update/{v.pk}",
@@ -332,15 +332,14 @@ def test_delete_hides_the_value(world):
 
 # --------------------------------------------------------------------- product picker
 def test_product_basic_list_is_country_scoped_with_an_english_fallback_and_search(world):
-    p1 = product(world, "Red Boot", gtin="999")
+    p1 = product(world, "Red Boot", product_sku="RB-999")
     p2 = product(world, "Blue Shoe")
-    product(world, "Panama Boot", country="panama")
+    product(world, "Old Boot", country="other")
     ProductDescription.objects.create(product=p2, language=world["es"], product_name="Zapato Azul")
     client = api(user())
     base = client.get("/api/v1/product/basic/list").json()["records"]
     assert [r["product_name"] for r in base] == ["Blue Shoe", "Red Boot"] and {
         "product_id",
-        "gtin",
         "product_name",
     } == set(base[0])
     assert (
@@ -348,14 +347,14 @@ def test_product_basic_list_is_country_scoped_with_an_english_fallback_and_searc
         == "Zapato Azul"
     )
     assert [
-        r["product_name"] for r in client.get("/api/v1/product/basic/list", {"keyword": "999"}).json()["records"]
+        r["product_name"] for r in client.get("/api/v1/product/basic/list", {"keyword": "RB-999"}).json()["records"]
     ] == ["Red Boot"]
     assert [
         r["product_id"] for r in client.get("/api/v1/product/basic/list", {"keyword": str(p2.pk)}).json()["records"]
     ] == [p2.pk]
     assert [
         r["product_name"] for r in client.get("/api/v1/product/basic/list", HTTP_COUNTRY_ID="2").json()["records"]
-    ] == ["Panama Boot"]
+    ] == ["Blue Shoe", "Red Boot"]  # India only, whatever the header says
     assert p1.pk  # created
 
 

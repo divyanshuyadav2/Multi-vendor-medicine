@@ -23,11 +23,11 @@ const user = {
   first_name: "Ana",
   last_name: "Lopez",
   email: "ana@example.com",
-  country_id: 2,
+  country_id: 1,
   user_type: "staff",
   role: 1,
   permissions: [],
-  mobile: "61234567",
+  mobile: "9876543210",
   dob: "1990-02-03",
   gender: "female",
   employee_position_name: "Cashier",
@@ -51,7 +51,7 @@ describe("Account Settings", () => {
   it("starts on the profile with the person's details", () => {
     show();
     expect(screen.getByText("ana@example.com")).toBeInTheDocument();
-    expect(screen.getByText("Panama")).toBeInTheDocument();
+    expect(screen.getByText("India")).toBeInTheDocument();
     expect(screen.getByText("Cashier")).toBeInTheDocument();
   });
 
@@ -137,7 +137,7 @@ describe("Subscription plans (admin)", () => {
     id: "price_1",
     nickname: "Gold",
     unit_amount: 2500,
-    currency: "usd",
+    currency: "inr",
     active: true,
     recurring: { interval: "month", interval_count: 3 },
   };
@@ -196,7 +196,7 @@ describe("Subscription plans (admin)", () => {
     show();
     await userEvent.click(screen.getByRole("button", { name: "Subscription Plans" }));
     const card = await screen.findByRole("listitem", { name: "Gold" });
-    expect(card).toHaveTextContent("$25");
+    expect(card).toHaveTextContent("₹25");
     expect(card).toHaveTextContent("every 3 months");
     await userEvent.click(screen.getByRole("button", { name: "Edit" }));
     const name = screen.getByLabelText(/plan name/i);

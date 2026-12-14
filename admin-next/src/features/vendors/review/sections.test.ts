@@ -1,22 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { groupBySection } from "../comments";
-import { sectionsFor, valueOf } from "./sections";
+import { SECTIONS, valueOf } from "./sections";
 
-describe("sectionsFor", () => {
-  const labels = (country: number, key: string) =>
-    sectionsFor(country)
-      .find((s) => s.key === key)!
-      .groups.flatMap((g) => g.fields.map((f) => f.label));
+describe("SECTIONS", () => {
+  const labels = (key: string) =>
+    SECTIONS.find((s) => s.key === key)!.groups.flatMap((g) => g.fields.map((f) => f.label));
 
-  it("asks India vendors for an IFSC code and GST and PAN numbers, and Panama vendors for neither", () => {
-    expect(labels(1, "bank")).toContain("IFSC Code");
-    expect(labels(2, "bank")).not.toContain("IFSC Code");
-    expect(labels(1, "tax")).toContain("GST Number");
-    expect(labels(2, "tax")).not.toContain("GST Number");
+  it("asks vendors for an IFSC code and GST and PAN numbers", () => {
+    expect(labels("bank")).toContain("IFSC Code");
+    expect(labels("tax")).toEqual(expect.arrayContaining(["GST Number", "PAN Number"]));
+    expect(labels("tax")).not.toContain("Township");
   });
 
   it("shows the fields of the kind of taxpayer and the mailing address only when it differs", () => {
-    const tax = sectionsFor(2).find((s) => s.key === "tax")!;
+    const tax = SECTIONS.find((s) => s.key === "tax")!;
     const fields = tax.groups.flatMap((g) => g.fields);
     const shown = (data: Record<string, string | boolean>, label: string) =>
       fields.find((f) => f.label === label)!.when?.(data) ?? true;
@@ -27,8 +24,8 @@ describe("sectionsFor", () => {
   });
 
   it("joins the dialing code and the number", () => {
-    const phone = sectionsFor(2)[0].groups[0].fields.find((f) => f.label === "Phone Number")!;
-    expect(valueOf(phone, { calling_code: "+507", mobile: "123" })).toBe("+507 123");
+    const phone = SECTIONS[0].groups[0].fields.find((f) => f.label === "Phone Number")!;
+    expect(valueOf(phone, { calling_code: "+91", mobile: "123" })).toBe("+91 123");
     expect(valueOf(phone, { calling_code: null, mobile: null })).toBeNull();
   });
 });

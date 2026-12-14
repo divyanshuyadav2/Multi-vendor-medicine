@@ -7,6 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
+from apps.common.api import INDIA_COUNTRY_ID, ONLY_INDIA
 from apps.locations.models import Country, Language
 from apps.payments.models import Discount
 from apps.vendors.models import Store
@@ -48,14 +49,10 @@ def _discount_type_id(language_id: int, fixed: bool) -> int | None:
 
 
 def _find_existing(row: BulkRow, store_id: int) -> Product | None:
-    """The product this line is about: by SKU, else GTIN (or product code), else MPN, in the same store."""
+    """The product this line is about: by SKU in the same store."""
     live = Product.objects.filter(is_deleted=False, store_id=store_id)
     if row.sku and (found := live.filter(product_sku=row.sku).first()):
         return found
-    if row.gtin and (found := live.filter(gtin=row.gtin).first() or live.filter(product_code=row.gtin).first()):
-        return found
-    if row.mpn:
-        return live.filter(mpn=row.mpn).first()
     return None
 
 
@@ -137,10 +134,7 @@ def _save_product(row: BulkRow, *, user, store_id: int, country_id: int, transla
         "store_id": store_id,
         "product_sku": row.sku or None,
         "brand": row.brand or None,
-        "product_code_type": row.code_type or ("GTIN" if row.gtin else None),
-        "gtin": row.gtin or None,
-        "product_code": row.gtin or None,
-        "mpn": row.mpn or None,
+        "product_code_type": row.code_type or None,
         "price": row.price,
         # Laravel copied the price here and ignored the discount
         "special_price": float(special_price(row.price, row.discount, type_en) or 0),
@@ -194,8 +188,6 @@ def _save_product(row: BulkRow, *, user, store_id: int, country_id: int, transla
     return {
         "id": product.pk,
         "product_sku": row.sku,
-        "gtin": row.gtin,
-        "mpn": row.mpn,
         "name": row.name,
         "action": "updated" if existing else "created",
         "attributes": attributes,
@@ -259,6 +251,8 @@ def import_products(*, user, store_id: int, header_country_id: int, rows: list[l
         problem = (
             f"Row {index}: country {country_id} does not exist"
             if country_id not in countries
+            else f"Row {index}: {ONLY_INDIA}"  # India is the only marketplace
+            if country_id != INDIA_COUNTRY_ID
             else next(
                 (f"Row {index}: category {c} does not exist" for c in row.category_ids if c not in live_categories),
                 None,

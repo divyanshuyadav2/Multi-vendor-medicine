@@ -99,6 +99,8 @@ OMIT_COLUMNS: set[tuple[str, str]] = {
     ("staff_members", "store_id"),  # comma separated store ids -> StoreStaff
     ("stores", "staff_id"),  # the same relationship stored a second time -> StoreStaff
     ("categories", "attribute_id"),  # comma separated attribute ids -> CategoryAttribute
+    ("products", "gtin"),  # not used for medicines
+    ("products", "mpn"),  # not used for medicines
 }
 
 # Columns converted to a better type. spec: date | datetime | time | decimal:<digits>,<places> | text

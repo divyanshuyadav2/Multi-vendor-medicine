@@ -17,7 +17,7 @@ import { INDIA_NEXT_CLASS } from './styles';
 /** Step 3, "Bank details". */
 export const BankStep = memo(function BankStep({ saved, query, active, onPrevious, onComplete, onNext }: VendorStepProps<IndiaDetails>) {
   const t = useT();
-  const save = useSaveVendorStep(MARKETPLACE.india, query.email, { onComplete, onNext });
+  const save = useSaveVendorStep(query.email, { onComplete, onNext });
   const { data: banks } = useBanks(MARKETPLACE.india, active);
   const bankNames = useMemo(() => banks?.map((bank) => bank.bank_name) ?? [], [banks]);
   const [defaultValues] = useState(() => bankDefaults(saved?.userBankDetails));
@@ -35,7 +35,7 @@ export const BankStep = memo(function BankStep({ saved, query, active, onPreviou
     defaultValues,
   });
 
-  /** Unlike Panama, Save posts even while the account numbers differ. */
+  /** Save posts even while the account numbers differ. */
   const submit = (advance: boolean, complete: boolean) => save.submit(bankPayload(getValues(), query.userId), { complete, advance });
 
   return (

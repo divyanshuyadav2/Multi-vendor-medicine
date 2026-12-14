@@ -18,7 +18,7 @@ URL = "/api/v1/"
 @pytest.fixture(autouse=True)
 def world(db):
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
 
 
@@ -251,21 +251,21 @@ def test_the_default_role_is_the_admins_vendor_administrator_of_the_vendors_coun
     admin = make("admin", "admin@example.com")
     other = make("vendor", "boss@example.com", role=None)
     vendor_administrator(other)  # a vendor naming a role the same is not the admin's role
-    india, panama = vendor("in@example.com", country=1), vendor("pa@example.com", country=2)
-    for v in (india, panama):
-        post(api(admin, v.country_id), "admin/vendor/updateStatus", id=v.pk, status=2)
-        v.refresh_from_db()
-        assert (v.status, v.role) == (2, None)  # no admin-made role yet: the approval still goes through
-    mine_in, mine_pa = vendor_administrator(admin, 1), vendor_administrator(admin, 2, "vendor administrator")
+    india = vendor("in@example.com", country=1)
+    post(api(admin), "admin/vendor/updateStatus", id=india.pk, status=2)
+    india.refresh_from_db()
+    assert (india.status, india.role) == (2, None)  # no admin-made role yet: the approval still goes through
+    mine_in = vendor_administrator(admin, 1)
+    vendor_administrator(admin, 2, "vendor administrator")  # an old role of another country is never picked
     for v, role in (
         (vendor("in2@example.com", country=1), mine_in),
-        (vendor("pa2@example.com", country=2), mine_pa),
+        (vendor("in3@example.com", country=1), mine_in),
     ):
-        post(api(admin, v.country_id), "admin/vendor/updateStatus", id=v.pk, status=2)
+        post(api(admin, 2), "admin/vendor/updateStatus", id=v.pk, status=2)  # a country-2 header is ignored
         v.refresh_from_db()
         assert v.role == role.pk
     # vendors approved before the role existed are left as they are, and approving again does not change them
     post(api(admin), "admin/vendor/updateStatus", id=india.pk, status=2)
     india.refresh_from_db()
     assert india.role is None
-    assert len(mailoutbox) == 4
+    assert len(mailoutbox) == 3

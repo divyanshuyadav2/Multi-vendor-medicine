@@ -19,7 +19,7 @@ def world(db):
 
     cache.clear()  # the send limit counts in the cache, which the tests share
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
 
 
@@ -99,7 +99,9 @@ def test_each_kind_of_user_sees_only_the_people_they_may_write_to(team):
     }
     assert set(ids(api(t["admin"]))) == everyone  # vendors and staff of the country
     assert set(ids(api(t["sub"]))) == everyone
-    assert ids(api(t["admin"], country=2)) == []  # the selected country decides
+    assert set(ids(api(t["admin"], country=2))) == everyone  # India is the only marketplace: the header is ignored
+    make("vendor", "old@example.com", "Old", country=2)  # a vendor of a former marketplace is not a contact
+    assert set(ids(api(t["admin"]))) == everyone
 
 
 def test_a_search_finds_a_person_by_any_words_of_the_name_or_the_email(team):
@@ -187,7 +189,8 @@ def test_nobody_can_write_to_a_person_they_may_not(team, who, to):
 def test_an_admin_cannot_write_to_a_vendor_of_another_country_or_to_themselves_or_to_a_deleted_or_switched_off_person(
     team,
 ):
-    assert write(api(team["admin"], country=2), team["vendor"]).json()["status"] is False
+    old = make("vendor", "old@example.com", "Old", country=2)  # a vendor of a former marketplace
+    assert write(api(team["admin"], country=2), old).json()["status"] is False
     assert write(api(team["admin"]), team["admin"]).json()["status"] is False
     User.objects.filter(pk=team["vendor"].pk).update(is_deleted=True)
     assert write(api(team["admin"]), team["vendor"]).json()["status"] is False
@@ -572,7 +575,7 @@ def test_someone_who_wrote_from_another_country_stays_in_the_list_so_the_badge_c
     far = staff_of(make("vendor", "far-vendor@example.com", "Far", country=2), "far-staff@example.com", "Fay")
     far.country_id = 2
     far.save()
-    assert write(api(far), t["admin"], "hello from Panama").json()["status"] is True
+    assert write(api(far), t["admin"], "hello from far away").json()["status"] is True
     assert api(t["admin"], country=1).get(f"{BASE}/unread-count").json()["unread_count"] == 1
     found = api(t["admin"], country=1).get(f"{BASE}/contacts").json()["records"]
     row = next(c for c in found if c["id"] == far.pk)  # listed although the admin is looking at India

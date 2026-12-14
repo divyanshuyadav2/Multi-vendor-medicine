@@ -8,6 +8,7 @@ import { RichTextView } from "@/shared/ui/RichTextView";
 import { ImageGallery } from "@/shared/ui/ImageGallery";
 import { Tabs } from "@/shared/ui/Tabs";
 import { toEditorHtml } from "@/shared/utils/htmlText";
+import { money } from "@/shared/utils/money";
 import type { Product } from "./types";
 
 const TABS = [
@@ -91,10 +92,8 @@ export function ProductDetailsDialog({
               <div className="grid gap-3 sm:grid-cols-2">
                 <Line label="Product Name">{product.product_name}</Line>
                 <Line label="Brand">{product.brand}</Line>
-                <Line label="GTIN">{product.gtin}</Line>
-                <Line label="MPN">{product.mpn}</Line>
                 <Line label="SKU Code">{product.product_sku}</Line>
-                <Line label="Price">{product.price ? `$${product.price}` : ""}</Line>
+                <Line label="Price">{product.price ? money(product.price) : ""}</Line>
               </div>
               <Block title="Keywords/tags">{product.keywords.join(", ") || "—"}</Block>
               <Block title="Product Description">

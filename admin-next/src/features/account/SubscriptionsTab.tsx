@@ -12,6 +12,7 @@ import { useListParams } from "@/shared/list/useListParams";
 import { Button } from "@/shared/ui/Button";
 import { Modal } from "@/shared/ui/Modal";
 import { cn } from "@/shared/utils/cn";
+import { shortMoney } from "@/shared/utils/money";
 import { cycleText, type Membership } from "./accountForm";
 import {
   cancelMembership,
@@ -191,7 +192,7 @@ export function SubscriptionsTab({ admin = false }: { admin?: boolean }) {
                 ["Plan", viewing.plan_nickname],
                 [
                   "Price",
-                  `$${Number(viewing.plan_amount)} ${cycleText({ interval: viewing.plan_interval, interval_count: viewing.plan_interval_count })}`,
+                  `${shortMoney(viewing.plan_amount)} ${cycleText({ interval: viewing.plan_interval, interval_count: viewing.plan_interval_count })}`,
                 ],
                 ["Start Date", viewing.plan_period_start],
                 ["End Date", viewing.plan_period_end],

@@ -28,7 +28,7 @@ def test_ids_are_read_from_a_list_or_text():
 def test_storefront_reads_the_menus_without_signing_in(world):
     root = category(world, "Root")
     kid = category(world, "Kid", parent=root)
-    category(world, "Panama root", country="panama")
+    category(world, "Old country root", country="other")
     CategoryManageByAdmin.objects.create(
         category=kid, type=0, status=0, created_at=timezone.now(), updated_at=timezone.now()
     )
@@ -42,7 +42,7 @@ def test_storefront_reads_the_menus_without_signing_in(world):
     side = APIClient().post("/api/v1/sidebar_category", {}, format="json").json()["records"]
     assert side[0]["id"] == root.pk and side[0]["sub_category"][0]["id"] == kid.pk
     other = APIClient().post("/api/v1/dropdown_category", {}, format="json", HTTP_COUNTRY_ID="2").json()["records"]
-    assert [r["category_name"] for r in other] == ["Panama root"]
+    assert [r["category_name"] for r in other] == ["Root"]  # India only: the header is ignored
 
 
 def test_saving_shows_exactly_the_chosen_categories(world):

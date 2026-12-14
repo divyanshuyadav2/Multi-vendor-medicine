@@ -4,7 +4,7 @@ import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StaffMember } from "@/features/staff/types";
 import { StoreStaffStep } from "./StoreStaffStep";
-import { emptyStore, INDIA, type StoreFormValues } from "./storeForm";
+import { emptyStore, type StoreFormValues } from "./storeForm";
 
 const fetchStaffChoices = vi.fn();
 vi.mock("./storeFormApi", () => ({
@@ -47,7 +47,7 @@ function Chosen() {
 }
 
 function Harness() {
-  const methods = useForm<StoreFormValues>({ defaultValues: emptyStore(INDIA, "1") });
+  const methods = useForm<StoreFormValues>({ defaultValues: emptyStore("1") });
   return (
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}

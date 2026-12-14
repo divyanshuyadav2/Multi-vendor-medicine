@@ -168,7 +168,7 @@ class VariantByProductView(PublicStorefrontView):
             picks.append(Pick(**ids))
         if len({p.product_id for p in picks}) > 1:
             return fail("All attribute rows must belong to the same product.")
-        lang, country = language_id(request), country_id(request, allow_body=True)
+        lang, country = language_id(request), country_id(request)
         selected, records = variant_for(picks=picks, language_id=lang, country_id=country)
         # the stock of every option, so the page can hide what is sold out or switched off (a product that is not on
         # sale has no `selected` and no `records`, and no options either)

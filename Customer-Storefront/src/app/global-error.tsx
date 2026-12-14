@@ -12,7 +12,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   }, [error]);
   return (
     <html lang="en">
-      <body style={{ margin: 0, fontFamily: 'Roboto, Arial, sans-serif', color: '#212529', background: '#fff' }}>
+      <body style={{ margin: 0, fontFamily: 'Poppins, Arial, sans-serif', color: '#212529', background: '#fff' }}>
         <title>CureMedz</title>
         <main style={{ maxWidth: 560, margin: '0 auto', padding: '96px 16px', textAlign: 'center' }}>
           <h1 style={{ fontSize: 24, fontWeight: 600 }}>Something went wrong · Algo salió mal</h1>

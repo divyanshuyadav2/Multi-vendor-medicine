@@ -86,13 +86,12 @@ export const deliveryDate = (item: OrderItem) => item.delivery_date || item.expe
 
 const nameOf = (value: OrderAddress['state_name']) => (typeof value === 'object' && value ? value.name : value) || '';
 
-/** "Apt 4, Main St, Bella Vista, Panamá, Panamá 0801, Panama" */
+/** "Flat 4, MG Road, Bengaluru Urban, Karnataka 560001, India" */
 export function addressLine(address: OrderAddress | null | undefined) {
   if (!address) return '';
   return [
     address.address_1,
     address.address,
-    address.township,
     address.city,
     [nameOf(address.state_name), address.zip_code].filter(Boolean).join(' '),
     nameOf(address.country_name),

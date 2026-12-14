@@ -32,7 +32,7 @@ export function storageImageUrl(fileName: string | null | undefined, dirName?: s
 }
 
 /**
- * Price the way Angular printed it: "$" + the value as sent ("375.00" from the
+ * Price the way Angular printed it: "₹" + the value as sent ("375.00" from the
  * API, 85 from Algolia), no thousands separator. Computed numbers get 2 decimals.
  */
 export function formatPrice(value: string | number | null | undefined) {

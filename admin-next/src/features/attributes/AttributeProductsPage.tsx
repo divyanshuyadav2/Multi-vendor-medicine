@@ -39,7 +39,7 @@ export function AttributeProductsPage({ attributeId }: { attributeId: number }) 
     { key: "no", header: "S.No", cell: (_row, index) => index + 1, className: "w-20" },
     {
       key: "image",
-      header: "Product Image",
+      header: "Medicine Image",
       cell: (p) =>
         p.featured_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element -- stored or remote address, no fixed size
@@ -50,7 +50,7 @@ export function AttributeProductsPage({ attributeId }: { attributeId: number }) 
     },
     {
       key: "name",
-      header: "Product Name",
+      header: "Medicine Name",
       sortKey: "product_name",
       cell: (p) => (
         <span className="inline-flex items-center gap-2">
@@ -60,8 +60,6 @@ export function AttributeProductsPage({ attributeId }: { attributeId: number }) 
       ),
     },
     { key: "brand", header: "Brand", cell: (p) => p.brand },
-    { key: "gtin", header: "GTIN", cell: (p) => p.gtin },
-    { key: "mpn", header: "MPN", cell: (p) => p.mpn },
     {
       key: "store",
       header: "Store Name",
@@ -82,7 +80,7 @@ export function AttributeProductsPage({ attributeId }: { attributeId: number }) 
                 onClick={async () => {
                   if (
                     await confirm({
-                      title: "Remove Product",
+                      title: "Remove Medicine",
                       text: `Remove "${p.product_name}" from ${name ?? "this attribute"}? The values picked for it are removed too.`,
                       confirmText: "Remove",
                       tone: "danger",
@@ -103,10 +101,10 @@ export function AttributeProductsPage({ attributeId }: { attributeId: number }) 
   return (
     <>
       <PageTitle
-        title={name ? `Products of ${name}` : "Attribute Products"}
+        title={name ? `Medicines of ${name}` : "Attribute Medicines"}
         breadcrumbs={[
           { label: "Product Attribute", href: "/attribute/attribute-list" },
-          { label: "Products", active: true },
+          { label: "Medicines", active: true },
         ]}
       />
       {allowed && canAssign && <AddProductToAttribute attributeId={attributeId} />}
@@ -116,7 +114,7 @@ export function AttributeProductsPage({ attributeId }: { attributeId: number }) 
           fetcher={fetcher}
           columns={columns}
           getRowId={(p) => p.product_id}
-          emptyText="No product is assigned to this attribute"
+          emptyText="No medicine is assigned to this attribute"
         />
       ) : (
         <p role="alert" className="text-danger">

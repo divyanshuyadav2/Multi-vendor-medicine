@@ -31,7 +31,7 @@ ACCOUNTS = {"en": {}, "es": {"staff": "personal", "sub admin": "subadministrador
 HTML = {
     "en": {
         "hello": "Hello {name},",
-        "welcome": "Welcome to Pantheia!",
+        "welcome": "Welcome to CureMedz!",
         "created": "A {account} account was created for you ({email}).",
         "choose": (
             "To choose your password, open {forgot} and enter this email address. You will get a code by email."
@@ -49,7 +49,7 @@ HTML = {
     },
     "es": {
         "hello": "Hola {name},",
-        "welcome": "¡Bienvenido a Pantheia!",
+        "welcome": "¡Bienvenido a CureMedz!",
         "created": "Se creó una cuenta de {account} para ti ({email}).",
         "choose": ("Para elegir tu contraseña, abre {forgot} e ingresa este correo. Recibirás un código por correo."),
         "login": "Luego inicia sesión en {login}.",

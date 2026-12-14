@@ -103,7 +103,7 @@ def parse_id_list(value) -> tuple[list[int], int]:
 
 
 def parse_country(value, names: dict[str, int]) -> int | None:
-    """`country_id` was text: '1', or sometimes the name ('India', 'panama')."""
+    """`country_id` was text: '1', or sometimes the country's name in any case ('India', 'india')."""
     if value is None or str(value).strip() == "":
         return None
     text = str(value).strip()

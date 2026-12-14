@@ -166,14 +166,14 @@ def test_promo_code_refusals(world, seller, shop):
     client = fill(make_user(), product, 1)
     coupon("OLD", days=(-5, -1))
     coupon("USED", recurrence="0")
-    coupon("PANAMA", country=2)
+    coupon("ABROAD", country=2)  # a code of a former marketplace
     gone, _ = coupon("GONE")
     gone.is_deleted = True
     gone.save()
     said = lambda code: call(client, "post", "apply_promo_code", {"code": code, "subtotal": 1}).json()["message"]  # noqa: E731
     assert said("OLD") == "Promo code has been expired."
     assert said("USED") == "You can not use this promo code."
-    assert said("PANAMA") == "Your promo code is invalid."
+    assert said("ABROAD") == "Your promo code is invalid."
     assert said("GONE") == "Your promo code is invalid."
     assert said("nope") == "Your promo code is invalid."
     assert call(client, "post", "apply_promo_code", {"subtotal": 1}).json()["message"] == "The code field is required."

@@ -265,7 +265,7 @@ export function taxPayload(values: TaxValues, userId: string | null) {
 
 // ---------------------------------------------------------------- Representative verification
 
-/** Every field is validated, as on Panama. */
+/** Every field is validated. */
 export const verificationSchema = z.object({
   first_name: required('First name is required'),
   last_name: required('Last name is required'),

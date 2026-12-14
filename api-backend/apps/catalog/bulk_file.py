@@ -19,8 +19,6 @@ HEADERS = [
     "brand",
     "product_name",
     "product_code_type",
-    "gtin",
-    "mpn",
     "product_sku",
     "category_id",
     "price",
@@ -39,12 +37,10 @@ HEADERS = [
 ]
 SAMPLE = [
     "1",
-    "Sample Brand",
-    "Sample Product Name",
-    "UPC",
-    "1234567890123",
-    "MPN123",
-    "SKU123",
+    "Sample Pharma",
+    "Paracetamol 500 mg Tablets",
+    "EAN",
+    "MED-PARA-500",
     "1",
     "100.00",
     "percentage",
@@ -52,13 +48,13 @@ SAMPLE = [
     "5",
     "100",
     "1",
-    "This is a sample product description",
-    "Sample product specifications",
-    "sample, product, keywords",
-    "Color,Size,Material",
-    "Color:Red,Blue,Green;Size:L,XL;Material:Cotton,Steel",
-    "Sample Meta Title",
-    "Sample meta description for SEO",
+    "Paracetamol 500 mg tablets for fever and mild to moderate pain relief",
+    "Composition: Paracetamol IP 500 mg; Dosage form: Tablet; Schedule: OTC; Storage: below 25 C",
+    "paracetamol, fever, pain relief, tablet",
+    "Strength,Pack Size",
+    "Strength:500 mg,650 mg;Pack Size:10 tablets,15 tablets",
+    "Paracetamol 500 mg Tablets - Buy Online",
+    "Buy paracetamol 500 mg tablets online from a licensed pharmacy",
 ]
 
 
@@ -95,7 +91,7 @@ def read_rows(upload) -> list[list[str]]:
 
 def _text(cell) -> str:
     if isinstance(cell, float) and cell.is_integer():
-        return str(int(cell))  # Excel stores 100 as 100.0; a GTIN must not end in ".0"
+        return str(int(cell))  # Excel stores 100 as 100.0; a code must not end in ".0"
     return str(cell).strip()
 
 

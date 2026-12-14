@@ -21,9 +21,7 @@ class ProductInput:
     quantity: int | None
     total_quantity: int | None = None
     product_sku: str = ""
-    gtin: str = ""
     brand: str = ""
-    mpn: str = ""
     product_code_type: str = ""
     product_code: str = ""
     tax_on_product: float | None = None
@@ -177,9 +175,7 @@ def parse_product_input(data, *, creating: bool, draft: bool = False) -> Product
         quantity=quantity,
         total_quantity=total,
         product_sku=_text(data, "product_sku"),
-        gtin=_text(data, "gtin"),
         brand=_text(data, "brand"),
-        mpn=_text(data, "mpn"),
         product_code_type=_text(data, "product_code_type"),
         product_code=_text(data, "product_code"),
         tax_on_product=tax,

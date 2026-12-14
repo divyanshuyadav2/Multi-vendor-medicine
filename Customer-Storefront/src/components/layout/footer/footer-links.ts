@@ -22,14 +22,14 @@ export const STATIC_FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Terms of Use', href: ROUTES.termsOfUse },
       { label: 'Privacy & Security', href: ROUTES.privacyPolicy },
       { label: 'PrCA Privacy Rights' },
-      { label: 'Our Vendor Partners' },
+      { label: 'Our Pharmacy Partners' },
       { label: 'Community' },
       { label: 'Announcements' },
     ],
   },
   {
     title: 'Become a CureMedz Partner!',
-    links: [{ label: 'Become an Affiliated Vendor Partner', href: ROUTES.vendorSignUp }, { label: 'Advertise Your Products' }],
+    links: [{ label: 'Register Your Pharmacy', href: ROUTES.vendorSignUp }, { label: 'Advertise Your Pharmacy' }],
   },
   {
     title: 'Customer Services',

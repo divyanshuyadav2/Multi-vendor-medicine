@@ -24,6 +24,8 @@ export interface ProductSummary {
   store_id?: number;
   store_name?: string;
   sold_by?: string;
+  /** Present only when the listing API returns it. */
+  prescription_required?: boolean;
   /** Comma-separated shopping list ids that already contain this product (signed-in users). */
   added_shopping_list_ids?: string | null;
 }

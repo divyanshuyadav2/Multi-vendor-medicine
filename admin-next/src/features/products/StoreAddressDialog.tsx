@@ -20,10 +20,8 @@ export function StoreAddressDialog({
     ? [
         ["Store Name", store.store_name],
         ["Address line 1", store.address_1],
-        ["Street or Avenue", store.address_2],
-        ["District", store.city],
-        ["Township", store.township],
-        ["Neighborhood", store.neighborhood],
+        ["Address line 2", store.address_2],
+        ["City", store.city],
         ["State", store.state_name],
         ["Country", store.country_name],
         ["Email", store.email],

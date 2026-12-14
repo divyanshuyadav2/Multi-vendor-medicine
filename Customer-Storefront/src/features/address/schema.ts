@@ -1,14 +1,15 @@
 import { z } from 'zod';
 import { DEFAULT_DIAL_CODE } from '@/data/calling-codes';
 import type { Address, AddressPayload } from './types';
-import { defaultAvailability, neighbourhoodOf, normalizeAvailability, PANAMA_ID, phoneRule } from './utils';
+import { defaultAvailability, INDIA_ID, normalizeAvailability, phoneRule } from './utils';
 
 export const REQUIRED_MESSAGE = 'This field is required';
 export const PHONE_MESSAGE = 'Please enter a valid Phone Number';
+export const PIN_CODE_MESSAGE = 'Please enter a valid 6-digit PIN code';
 
 const required = z.string().trim().min(1, REQUIRED_MESSAGE);
 
-/** Same rules as Angular's AddAddressPopup form; Panama adds district/township/neighbourhood. */
+/** Same rules as Angular's AddAddressPopup form, for an Indian address (State, District / City, PIN code). */
 export const addressFormSchema = z
   .object({
     full_name: required,
@@ -18,13 +19,13 @@ export const addressFormSchema = z
     // Angular: required, though its label has no asterisk.
     address_1: required,
     landmark: z.string(),
+    /** Always India. */
     country_id: required,
     state_id: required,
-    /** City (India) or district name (Panama). */
+    /** District or city name. */
     city: required,
-    township: z.string(),
-    neighbourhood: z.string(),
-    zip_code: required.max(10, 'Zip code can be at most 10 characters'),
+    /** PIN code. */
+    zip_code: required.regex(/^\d{6}$/, PIN_CODE_MESSAGE),
     availability: z.array(
       z.object({
         day: z.string(),
@@ -49,21 +50,6 @@ export const addressFormSchema = z
         message: PHONE_MESSAGE,
       });
     }
-    if (values.country_id === PANAMA_ID) {
-      if (!values.township.trim())
-        ctx.addIssue({
-          code: 'custom',
-          path: ['township'],
-          message: REQUIRED_MESSAGE,
-        });
-      if (!values.neighbourhood.trim()) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['neighbourhood'],
-          message: REQUIRED_MESSAGE,
-        });
-      }
-    }
   });
 
 export type AddressFormValues = z.infer<typeof addressFormSchema>;
@@ -77,11 +63,9 @@ export function addressFormDefaults(address: Address | null): AddressFormValues 
       address: '',
       address_1: '',
       landmark: '',
-      country_id: '',
+      country_id: INDIA_ID,
       state_id: '',
       city: '',
-      township: '',
-      neighbourhood: '',
       zip_code: '',
       availability: defaultAvailability(),
     };
@@ -93,22 +77,18 @@ export function addressFormDefaults(address: Address | null): AddressFormValues 
     address: address.address ?? '',
     address_1: address.address_1 ?? '',
     landmark: address.landmark ?? '',
-    country_id: address.country_id != null ? String(address.country_id) : '',
+    country_id: INDIA_ID,
     state_id: address.state_id != null ? String(address.state_id) : '',
     city: address.city ?? '',
-    township: address.township ?? '',
-    neighbourhood: neighbourhoodOf(address),
     zip_code: String(address.zip_code ?? ''),
     availability: normalizeAvailability(address),
   };
 }
 
-/** Request body exactly as Angular built it: `{ ...form.value, ...form.value.item[0] }`. */
+/** Request body as Angular built it for an Indian address (`item` stays empty). */
 export function toAddressPayload(values: AddressFormValues): AddressPayload {
-  const panama = values.country_id === PANAMA_ID;
-  const item = panama ? [{ township: values.township, neighbourhood: values.neighbourhood }] : [];
   return {
-    country_id: values.country_id,
+    country_id: INDIA_ID,
     full_name: values.full_name.trim(),
     address: values.address.trim(),
     address_1: values.address_1.trim(),
@@ -124,7 +104,6 @@ export function toAddressPayload(values: AddressFormValues): AddressPayload {
       closing_time,
       status,
     })),
-    item,
-    ...item[0],
+    item: [],
   };
 }

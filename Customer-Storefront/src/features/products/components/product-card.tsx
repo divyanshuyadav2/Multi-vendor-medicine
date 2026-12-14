@@ -86,6 +86,9 @@ export function ProductCard({ product, bestSeller, priority, details }: ProductC
             </span>
           </span>
 
+          {product.prescription_required === true && (
+            <span className="mt-2 inline-block rounded bg-red-100 px-1.5 py-px text-[10px] font-semibold text-red-700">{t('Rx Required')}</span>
+          )}
           <h3 className="mt-2.5 truncate text-base leading-5 font-normal text-text max-[480px]:mt-2 max-[480px]:text-sm">{name}</h3>
 
           <p className="my-[5px] truncate max-[480px]:text-sm">

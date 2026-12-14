@@ -27,12 +27,12 @@ export function toAmount(value: unknown): number | string | null | undefined {
 export const num = (value: unknown) => Number(toAmount(value)) || 0;
 
 /** "12.50" (two decimals, thousands separators like Angular's number pipe). */
-export const money = (value: unknown) => num(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (value: unknown) => num(value).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function formatDiscount(value: unknown, type: string | null | undefined) {
   if (value === null || value === undefined || value === '') return '—';
   const kind = String(type || 'percentage').toLowerCase();
-  return kind === 'percentage' || kind === 'percent' ? `${value}% off` : `$${value} off`;
+  return kind === 'percentage' || kind === 'percent' ? `${value}% off` : `₹${value} off`;
 }
 
 /* ---------- delivery mode, remembered for the session when the API leaves it out ---------- */

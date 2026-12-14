@@ -11,7 +11,7 @@ vi.mock("@/features/roles/api", () => ({
 }));
 
 function Harness({ stores }: { stores?: React.ReactNode }) {
-  const methods = useForm<PersonValues>({ defaultValues: emptyPerson(1) });
+  const methods = useForm<PersonValues>({ defaultValues: emptyPerson() });
   return (
     <QueryClientProvider client={new QueryClient()}>
       <FormProvider {...methods}>

@@ -48,8 +48,6 @@ function valuesOf(p: ProductForEdit): ProductFormValues {
     store_id: text(p.store_id),
     product_name: text(p.product_name),
     product_sku: text(p.product_sku),
-    gtin: text(p.gtin),
-    mpn: text(p.mpn),
     brand: text(p.brand),
     manufacturer: text(p.manufacturer ?? p.brand),
     division_id: text(p.division_id),

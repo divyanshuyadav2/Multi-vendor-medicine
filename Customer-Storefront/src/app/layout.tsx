@@ -1,12 +1,12 @@
 import { Suspense } from 'react';
 import { env } from '@/config/env';
 import type { Metadata, Viewport } from 'next';
-import { Roboto } from 'next/font/google';
+import { Poppins } from 'next/font/google';
 import { AppProviders } from '@/components/providers/app-providers';
 import './globals.css';
 
 /** Same typeface as the Angular app (Angular Material typography). */
-const roboto = Roboto({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-roboto', display: 'swap' });
+const poppins = Poppins({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-poppins', display: 'swap' });
 
 export const metadata: Metadata = {
   ...(env.siteUrl && { metadataBase: new URL(env.siteUrl) }),
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     // translate="no": the site has its own English/Spanish switch, and browser
     // translation (Chrome/Google Translate) rewrites text React owns, breaking hydration.
-    <html lang="en" translate="no" className={roboto.variable}>
+    <html lang="en" translate="no" className={poppins.variable}>
       <body>
         {/* Providers read cookies (request-time data), so they stream inside this boundary. */}
         <Suspense>

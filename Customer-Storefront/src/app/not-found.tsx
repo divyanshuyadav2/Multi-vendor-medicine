@@ -6,7 +6,7 @@ import { ROUTES } from '@/config/routes';
 import { useT } from '@/i18n/i18n-provider';
 
 /** Same suggestions as Angular, pointed at real searches (Angular's links went to pages that don't exist). */
-const POPULAR_SEARCHES = ['Nike Shoes', 'Woodland Shoes', 'Adidas Shoes', 'Titan Watches', 'Fila Shoes', 'Puma Shoes', 'Fastrack Watches'];
+const POPULAR_SEARCHES = ['Paracetamol', 'Crocin', 'Azithromycin', 'Vitamin D3', 'Cough Syrup', 'Pantoprazole', 'Metformin'];
 
 /** Angular: PageNotFoundComponent. A client component so it follows the chosen language. */
 export default function NotFound() {
@@ -19,12 +19,12 @@ export default function NotFound() {
 
       <form action="/search" method="get" role="search" className="mt-[30px] inline-flex w-full max-w-[700px]">
         <label htmlFor="not-found-search" className="sr-only">
-          {t('Search products')}
+          {t('Search medicines')}
         </label>
         <input
           id="not-found-search"
           name="query"
-          placeholder={t('Shoes, T-shirts, Tops etc.')}
+          placeholder={t('Medicine name, salt or brand')}
           className="h-[42px] min-w-0 flex-1 border border-[#ccc] bg-white px-[5px] py-2.5 text-sm text-black focus:outline-none"
         />
         <button type="submit" className="h-[43px] cursor-pointer border border-l-0 border-[#ccc] bg-transparent px-5 text-base font-medium text-[#3466e8]">

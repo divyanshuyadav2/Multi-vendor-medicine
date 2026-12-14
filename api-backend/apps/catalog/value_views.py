@@ -110,7 +110,7 @@ class AttributeValueDeleteView(APIView):
 
 
 class ProductBasicListView(APIView):
-    """GET product/basic/list: id, gtin and name of the country's products (a picker, not a page)."""
+    """GET product/basic/list: id and name of the country's products (a picker, not a page)."""
 
     policy = requires(
         ATTRIBUTE,

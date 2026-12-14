@@ -48,7 +48,7 @@ def test_a_preflight_is_answered_before_the_gate_that_wants_a_token(db):
 @ALLOWED
 def test_the_custom_headers_of_the_api_are_allowed(db):
     wanted = "x-onboarding-token,x-profile-edit-token,country-id,authorization"
-    res = preflight("/api/v1/vendor-signup-panama-web", wanted_headers=wanted)
+    res = preflight("/api/v1/vendor-signup-india-web", wanted_headers=wanted)
     assert res.status_code in (200, 204)
     allowed_headers = res["access-control-allow-headers"].lower()
     for name in ("x-onboarding-token", "x-profile-edit-token", "country-id"):

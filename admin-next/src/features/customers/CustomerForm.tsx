@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { useSessionStore } from "@/core/auth";
+import { INDIA_COUNTRY_ID } from "@/core/config/country";
 import { PhotoField } from "@/features/people/PhotoField";
 import { Field } from "@/shared/forms/Field";
 import { PhoneInput } from "@/shared/forms/PhoneInput";
@@ -29,9 +30,7 @@ import {
   type CustomerFormValues,
 } from "./customerForm";
 
-const PANAMA = 2;
-
-/** Edit a customer (Angular `user-edit`, one form for India and one for Panama, with the same fields but the address). */
+/** Edit a customer (Angular `user-edit`). */
 export function CustomerForm({ customerId }: { customerId: number }) {
   const signedIn = useSessionStore((s) => s.user !== null);
   return signedIn ? <CustomerFormBody customerId={customerId} /> : <Loader />;
@@ -39,8 +38,6 @@ export function CustomerForm({ customerId }: { customerId: number }) {
 
 function CustomerFormBody({ customerId }: { customerId: number }) {
   const router = useRouter();
-  const countryId = useSessionStore((s) => s.user?.country_id) ?? 1;
-  const panama = countryId === PANAMA;
   const [yesterday] = useState(() => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10));
 
   const methods = useForm<CustomerFormValues>({
@@ -60,10 +57,10 @@ function CustomerFormBody({ customerId }: { customerId: number }) {
     queryFn: ({ signal }) => fetchCustomer(customerId, signal),
   });
   useEffect(() => {
-    if (existing.data) reset(valuesFromCustomer(existing.data, countryId));
-  }, [existing.data, reset, countryId]);
+    if (existing.data) reset(valuesFromCustomer(existing.data));
+  }, [existing.data, reset]);
 
-  const states = useStates(countryId);
+  const states = useStates(INDIA_COUNTRY_ID);
   // The new email waiting for its code; the rest of the form is already saved.
   const [confirming, setConfirming] = useState<string | null>(null);
   const goToList = () => router.push("/user-management/user-list");
@@ -154,9 +151,9 @@ function CustomerFormBody({ customerId }: { customerId: number }) {
                   <Field label="Address Line 1">
                     <Input placeholder="Address Line 1" {...register("address_1")} />
                   </Field>
-                  <Field label={panama ? "Province" : "State"}>
+                  <Field label="State">
                     <NativeSelect wrapperClassName="block" {...register("state_id")}>
-                      <option value="">Select {panama ? "Province" : "State"}</option>
+                      <option value="">Select State</option>
                       {(states.data ?? []).map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
@@ -164,23 +161,12 @@ function CustomerFormBody({ customerId }: { customerId: number }) {
                       ))}
                     </NativeSelect>
                   </Field>
-                  <Field label={panama ? "District" : "City"}>
-                    <Input placeholder={panama ? "District" : "City"} {...register("city")} />
+                  <Field label="City">
+                    <Input placeholder="City" {...register("city")} />
                   </Field>
-                  {panama ? (
-                    <>
-                      <Field label="Township">
-                        <Input placeholder="Township" {...register("township")} />
-                      </Field>
-                      <Field label="Neighborhood">
-                        <Input placeholder="Neighborhood" {...register("neighborhood")} />
-                      </Field>
-                    </>
-                  ) : (
-                    <Field label="Landmark">
-                      <Input placeholder="Landmark" {...register("landmark")} />
-                    </Field>
-                  )}
+                  <Field label="Landmark">
+                    <Input placeholder="Landmark" {...register("landmark")} />
+                  </Field>
                 </div>
 
                 <Controller

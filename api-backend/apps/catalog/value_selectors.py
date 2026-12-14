@@ -87,14 +87,11 @@ def _record(v: AttributeValue) -> dict:
         "attribute_value_name": v.attribute_value_name,
         "attribute_name": v.attribute_name or "",
         "product_name": name,
-        "gtin": (product.gtin or "") if product else "",
         "products": [
             {
                 "product_id": product.pk,
                 "product_name": name,
                 "brand": product.brand or "",
-                "gtin": product.gtin or "",
-                "mpn": product.mpn or "",
                 "sku": product.product_sku or "",
             }
         ]
@@ -105,7 +102,7 @@ def _record(v: AttributeValue) -> dict:
 
 
 def basic_products(*, country_id: int, language_id: int, keyword: str = "") -> list[dict]:
-    """Every product of the country as {product_id, gtin, product_name}: the picker in the value form."""
+    """Every product of the country as {product_id, product_name}: the picker in the value form."""
     english = Language.objects.filter(language_code="en").values_list("pk", flat=True).first() or 1
 
     def name_in(language: int):
@@ -117,9 +114,9 @@ def basic_products(*, country_id: int, language_id: int, keyword: str = "") -> l
         name=Coalesce(name_in(language_id), name_in(english))
     )
     if keyword:
-        match = Q(name__icontains=keyword) | Q(gtin__icontains=keyword)
+        match = Q(name__icontains=keyword) | Q(product_sku__icontains=keyword)
         qs = qs.filter(match | Q(pk=int(keyword))) if keyword.isdigit() else qs.filter(match)
     return [
-        {"product_id": pk, "gtin": gtin, "product_name": name}
-        for pk, gtin, name in qs.order_by("-pk").values_list("pk", "gtin", F("name"))
+        {"product_id": pk, "product_name": name}
+        for pk, name in qs.order_by("-pk").values_list("pk", F("name"))
     ]

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { matchPasswords, passwordSchema } from "@/shared/forms/password";
+import { shortMoney } from "@/shared/utils/money";
 
 /** Who sees an item: the vendor and their staff have a membership; the admin manages the plans and subscribers. */
 const EVERYONE = ["admin", "vendor", "staff", "sub_admin"] as const;
@@ -53,9 +54,6 @@ const TYPES: Record<string, string> = {
 };
 export const userTypeLabel = (type: string) => TYPES[type] ?? type;
 
-export const countryLabel = (countryId: number | null | undefined) =>
-  countryId === 1 ? "India" : countryId === 2 ? "Panama" : "";
-
 /** Profile: a name (a vendor's stays as their legal name, so the form disables it) and a picture (optional). */
 export const profileSchema = z.object({
   first_name: z.string().trim().min(1, "First name is required").max(255, "First name is too long"),
@@ -73,7 +71,7 @@ export const PLAN_INTERVALS = [
   { value: "year", label: "Yearly" },
 ] as const;
 
-/** A new plan: a name, an amount in dollars (at least 0.50, cents allowed) and a cycle. */
+/** A new plan: a name, an amount in rupees (at least 0.50, paise allowed) and a cycle. */
 export const planSchema = z.object({
   nickname: z.string().trim().min(1, "Plan Name is required").max(50, "Plan Name is too long"),
   amount: z
@@ -104,9 +102,8 @@ export interface Plan {
   recurring: { interval: string | null; interval_count: number };
 }
 
-/** "$25" or "$24.99" from the cents Stripe keeps. */
-export const planPrice = (cents: number) =>
-  `$${cents % 100 === 0 ? cents / 100 : (cents / 100).toFixed(2)}`;
+/** "₹25" or "₹24.99" from the smallest unit (paise) Stripe keeps. */
+export const planPrice = (paise: number) => shortMoney(paise / 100);
 
 /** "per month", "every 3 months": the line under the price. */
 export function cycleText({ interval, interval_count: count }: Plan["recurring"]) {
@@ -130,7 +127,7 @@ export interface Membership {
   stripe_subscription_id: string;
   stripe_plan_id: string;
   plan_nickname: string | null;
-  /** dollars, "30.00" */
+  /** rupees, "30.00" */
   plan_amount: string;
   plan_interval: string | null;
   plan_interval_count: number;
@@ -193,7 +190,7 @@ export function planChange(
   return want > have ? "upgrade" : "downgrade";
 }
 
-/** A $0 plan is the free trial every new vendor starts on (it ends after a year unless a paid plan is chosen). */
+/** A ₹0 plan is the free trial every new vendor starts on (it ends after a year unless a paid plan is chosen). */
 export const isFreeTrial = (m: Pick<Membership, "plan_amount">) => Number(m.plan_amount) === 0;
 
 /** The line under the title of an item, as the old Account Options page worded it. */

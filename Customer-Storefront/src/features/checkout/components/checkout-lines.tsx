@@ -96,8 +96,8 @@ function Line({
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <p className="text-right">
-            <span className="block text-sm font-bold text-[#1a1a2e]">${lineTotal.toFixed(2)}</span>
-            {(strike > lineTotal + 0.001 || selection) && <span className="block text-[11px] text-[#bbb] line-through">${strike.toFixed(2)}</span>}
+            <span className="block text-sm font-bold text-[#1a1a2e]">₹{lineTotal.toFixed(2)}</span>
+            {(strike > lineTotal + 0.001 || selection) && <span className="block text-[11px] text-[#bbb] line-through">₹{strike.toFixed(2)}</span>}
           </p>
           <span className="flex h-[30px] items-center rounded-[20px] border border-[#ddd] bg-white">
             <button

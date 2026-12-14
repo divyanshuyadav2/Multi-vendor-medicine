@@ -6,10 +6,11 @@ Four request shapes arrive and all of them become the same thing: `Sections`, a 
     business      -> user_business_details        bank   -> user_bank_details
     tax           -> user_tax_details             verify -> account_holder_information
 
-- `parse_web(data, marketplace)`: `vendor-signup-panama-web` / `vendor-signup-india-web` (JSON, forms named
-  `businessForm`, `bankDetailsForm`, `taxForm`, `verificationForm` and the India twins).
-- `parse_profile(data, marketplace)`: `vendor/save_user_details` and `vendor/india/save_user_details` (the signed-in
-  vendor; the forms may be JSON text or objects).
+- `parse_web(data)`: `vendor-signup-india-web` (JSON, forms named `businessFormIndia`, `bankDetailsFormIndia`,
+  `taxDetailsFormIndia`, `verificationFormIndia`).
+- `parse_profile(data)`: `vendor/india/save_user_details` (the signed-in vendor; the forms may be JSON text or objects).
+
+India is the only marketplace: every form is read with India's field names and rules.
 
 Only what was sent is returned, so saving one step never blanks another. Every value is checked for type and length
 (Laravel stored whatever it was given) and never comes back as an exception text. `mobile_verified` is NOT read: only the
@@ -22,12 +23,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 
+from apps.common.api import INDIA_COUNTRY_ID, ONLY_INDIA
 from apps.common.storefront import ascii_int, clean_text
 
 from .onboarding_auth import OnboardingError
 
-PANAMA, INDIA = 2, 1  # countries.id of the two marketplaces
-_ID = {PANAMA: "Panama", INDIA: "India"}
+INDIA = INDIA_COUNTRY_ID  # countries.id of the only marketplace
 MAX_TEXT = 255
 
 _MOBILE = re.compile(r"^[0-9]{6,15}$")
@@ -100,20 +101,6 @@ def _flag(raw) -> bool:
 
 T, MOB, CALL = "text", "mobile", "calling"
 
-BUSINESS_PANAMA = {
-    "store_name": ("store_name", T, 255),
-    "address": ("address_1", T, 255),
-    "district": ("city", T, 255),
-    "state": ("state", T, 100),
-    "township": ("township", T, 100),
-    "neighborhood": ("neighborhood", T, 200),
-    "street": ("street", T, 200),
-    "business_website": ("business_website", T, 200),
-    "calling_code": ("calling_code", CALL, 20),
-    "mobile": ("mobile", MOB, 255),
-    "lat": ("lat", T, 255),
-    "long": ("long", T, 255),
-}
 BUSINESS_INDIA = {
     "store_name": ("store_name", T, 255),
     "address_1": ("address_1", T, 255),
@@ -146,18 +133,6 @@ LEGAL_ENTITY = {
     "incorporation_country": ("incorporation_country", T, 255),
     "ruc": ("ruc", T, 255),
 }
-TAX_ADDRESS_PANAMA = {
-    "state": ("state", T, 255),
-    "district": ("district", T, 255),
-    "township": ("township", T, 255),
-    "country": ("country", T, 100),
-    "neighborhood": ("neighborhood", T, 255),
-    "street": ("street", T, 255),
-    "address": ("address", T, 255),
-    "po_box": ("po_box", T, 255),
-    "lat": ("lat", T, 255),
-    "long": ("long", T, 255),
-}
 TAX_ADDRESS_INDIA = {
     "state": ("state", T, 255),
     "city": ("district", T, 255),
@@ -169,20 +144,6 @@ TAX_ADDRESS_INDIA = {
     "address": ("address", T, 255),
     "lat": ("lat", T, 255),
     "long": ("long", T, 255),
-}
-MAILING_PANAMA = {
-    "mailing_state": ("mailing_state", T, 50),
-    "mailing_district": ("mailing_district", T, 255),
-    "district": ("mailing_district", T, 255),  # the signed-in form calls it just "district"
-    "country": ("mailing_country", T, 50),
-    "mailing_neighborhood": ("mailing_neighborhood", T, 200),
-    "mailing_township": ("mailing_township", T, 200),
-    "mailing_street": ("mailing_street", T, 200),
-    "mailing_address": ("mailing_address", T, 200),
-    "mailing_lat": ("mailing_lat", T, 50),
-    "mailing_long": ("mailing_long", T, 50),
-    "po_box": ("mailing_po_box", T, 50),
-    "region": ("region", T, 255),
 }
 MAILING_INDIA = {
     "mailing_state": ("mailing_state", T, 50),
@@ -253,20 +214,20 @@ def pick(data: Mapping, table: dict, form: str) -> dict:
 # ---- the four forms ----------------------------------------------------------------------------------------------
 
 
-def _business(data: Mapping, marketplace: int, form: str) -> dict:
-    return pick(data, BUSINESS_INDIA if marketplace == INDIA else BUSINESS_PANAMA, form)
+def _business(data: Mapping, form: str) -> dict:
+    return pick(data, BUSINESS_INDIA, form)
 
 
-def _bank(data: Mapping, marketplace: int, form: str) -> dict:
-    result = pick(data, BANK_INDIA if marketplace == INDIA else BANK, form)
+def _bank(data: Mapping, form: str) -> dict:
+    result = pick(data, BANK_INDIA, form)
     confirm = text(data.get("confirm_account_number"), "confirm_account_number", form=form)
     if confirm is not None and "account_number" in result and confirm.replace(" ", "") != result["account_number"]:
         raise OnboardingError(f"{form}The account numbers do not match")
     return result
 
 
-def _tax(data: Mapping, marketplace: int, form: str, *, flat_items: bool = False) -> tuple[dict, dict]:
-    """(tax columns, extra bank columns). `flat_items`: the signed-in form sends `individual` / `legal_entity` objects."""
+def _tax(data: Mapping, form: str) -> tuple[dict, dict]:
+    """(tax columns, extra bank columns: an individual's gst and pan are kept with the bank details)."""
     tax: dict = {}
     bank: dict = {}
     payer = text(data.get("tax_payer"), "tax_payer", max_len=20, form=form)
@@ -274,33 +235,29 @@ def _tax(data: Mapping, marketplace: int, form: str, *, flat_items: bool = False
         raise OnboardingError(f"{form}Tax payer is not valid")
     if payer:
         tax["tax_payer"] = payer
-    if flat_items:
-        item = _dict(data.get(payer or "individual"), "Tax detail") if payer else {}
-    else:
-        items = data.get("item")
-        if items not in (None, "") and (not isinstance(items, list) or not all(isinstance(i, Mapping) for i in items)):
-            raise OnboardingError(f"{form}Item is not valid")
-        item = dict(items[0]) if items else {}
+    items = data.get("item")
+    if items not in (None, "") and (not isinstance(items, list) or not all(isinstance(i, Mapping) for i in items)):
+        raise OnboardingError(f"{form}Item is not valid")
+    item = dict(items[0]) if items else {}
     if payer == "individual":
         tax.update(pick(item, INDIVIDUAL, form))
         tax.update({k: None for k in ("type_of_beneficial_owner", "organization", "incorporation_country", "ruc")})
-        if marketplace == INDIA:
-            for key, column in (("pan_number", "pan_number"), ("gst_number", "gst_number")):
-                value = text(item.get(key), key, max_len=20, form=form)
-                if value is not None and not _TAX_ID.match(value):
-                    raise OnboardingError(f"{form}{label(key)} is not valid")
-                if key in item:
-                    bank[column] = value.upper() if value else None
+        for key in ("pan_number", "gst_number"):
+            value = text(item.get(key), key, max_len=20, form=form)
+            if value is not None and not _TAX_ID.match(value):
+                raise OnboardingError(f"{form}{label(key)} is not valid")
+            if key in item:
+                bank[key] = value.upper() if value else None
     elif payer == "legal_entity":
         tax.update(pick(item, LEGAL_ENTITY, form))
         tax.update({k: None for k in ("fullname", "citizenship_country", "national_id_no")})
     permanent = _dict(data.get("permanent_address"), "Permanent address")
-    tax.update(pick(permanent, TAX_ADDRESS_INDIA if marketplace == INDIA else TAX_ADDRESS_PANAMA, form))
+    tax.update(pick(permanent, TAX_ADDRESS_INDIA, form))
     mailing = _dict(data.get("mailing_address"), "Mailing address")
     same = data.get("mailing_same_as_permanent", mailing.get("mailing_same_as_permanent"))
     if same is not None:
         tax["mailing_same_as_permanent"] = "true" if _flag(same) else "false"
-    tax.update(pick(mailing, MAILING_INDIA if marketplace == INDIA else MAILING_PANAMA, form))
+    tax.update(pick(mailing, MAILING_INDIA, form))
     if _flag(same):  # "same as permanent": the mailing columns are a copy of the permanent ones
         for source, target in (
             ("state", "mailing_state"),
@@ -332,40 +289,37 @@ def _verify(data: Mapping, form: str) -> dict:
 # ---- the two request shapes --------------------------------------------------------------------------------------
 
 
-def parse_web(data: Mapping, marketplace: int) -> Sections:
-    """`vendor-signup-panama-web` / `vendor-signup-india-web`."""
-    india = marketplace == INDIA
+def parse_web(data: Mapping) -> Sections:
+    """`vendor-signup-india-web`."""
     names = ("businessFormIndia", "bankDetailsFormIndia", "taxDetailsFormIndia", "verificationFormIndia")
-    if not india:
-        names = ("businessForm", "bankDetailsForm", "taxForm", "verificationForm")
     s = Sections(final=_flag(data.get("final_submit")))
     legal = _dict(data.get("LegalNameForm") or data.get("BusinessNameAgreementIndia"), "Legal name")
     s.legal_name = text(legal.get("legal_name"), "legal_name", form="LegalNameForm: ")
-    s.business = _business(_dict(data.get(names[0]), "Business form"), marketplace, "BusinessForm: ")
-    s.bank = _bank(_dict(data.get(names[1]), "Bank details form"), marketplace, "BankDetailsForm: ")
-    s.tax, extra_bank = _tax(_dict(data.get(names[2]), "Tax form"), marketplace, "TaxForm: ")
+    s.business = _business(_dict(data.get(names[0]), "Business form"), "BusinessForm: ")
+    s.bank = _bank(_dict(data.get(names[1]), "Bank details form"), "BankDetailsForm: ")
+    s.tax, extra_bank = _tax(_dict(data.get(names[2]), "Tax form"), "TaxForm: ")
     s.bank.update(extra_bank)
     s.verify = _verify(_dict(data.get(names[3]), "Verification form"), "VerificationForm: ")
     return s
 
 
-def parse_profile(data: Mapping, marketplace: int) -> Sections:
-    """`vendor/save_user_details` (Panama) and `vendor/india/save_user_details` (India), signed in."""
+def parse_profile(data: Mapping) -> Sections:
+    """`vendor/india/save_user_details`, signed in."""
     s = Sections(final=_flag(data.get("complete_registration")))
     s.legal_name = text(data.get("legal_name"), "legal_name", form="LegalNameForm: ")
-    s.business = _business(_dict(data.get("business_detail"), "Business detail"), marketplace, "BusinessForm: ")
-    s.bank = _bank(_dict(data.get("bank_detail"), "Bank detail"), marketplace, "BankDetailsForm: ")
+    s.business = _business(_dict(data.get("business_detail"), "Business detail"), "BusinessForm: ")
+    s.bank = _bank(_dict(data.get("bank_detail"), "Bank detail"), "BankDetailsForm: ")
     tax_raw = _dict(data.get("tax_detail"), "Tax detail")
-    if marketplace == INDIA:  # the India form carries gst / pan next to the addresses, not inside an item
-        s.tax, _ = _tax(tax_raw, marketplace, "TaxForm: ")
-        for key in ("gst_number", "pan_number"):
-            value = text(tax_raw.get(key), key, max_len=20, form="TaxForm: ")
-            if value is not None and not _TAX_ID.match(value):
-                raise OnboardingError(f"TaxForm: {label(key)} is not valid")
-            if key in tax_raw:
-                s.bank[key] = value.upper() if value else None
-    else:
-        s.tax, _ = _tax(tax_raw, marketplace, "TaxForm: ", flat_items=True)
+    s.tax, _ = _tax(tax_raw, "TaxForm: ")
+    for key in (
+        "gst_number",
+        "pan_number",
+    ):  # the signed-in form carries gst / pan next to the addresses, not in an item
+        value = text(tax_raw.get(key), key, max_len=20, form="TaxForm: ")
+        if value is not None and not _TAX_ID.match(value):
+            raise OnboardingError(f"TaxForm: {label(key)} is not valid")
+        if key in tax_raw:
+            s.bank[key] = value.upper() if value else None
     s.verify = _verify(_dict(data.get("verification_detail"), "Verification detail"), "VerificationForm: ")
     return s
 
@@ -410,11 +364,11 @@ def parse_basic(raw) -> dict:
 def parse_vendor_signup(data: Mapping) -> tuple[dict, Sections, int]:
     """`vendor/signup`: the one-call sign-up of the vendor app. Returns (basic, the forms it carries, marketplace).
 
-    Laravel demanded every field below, created a live account with them and fixed the country to India whatever
-    `country_id` said; here the country is the one sent (India or Panama) and the account starts as an application."""
+    Laravel demanded every field below and created a live account with them; here the account starts as an application.
+    India is the only marketplace: a `country_id` other than India's is refused."""
     marketplace = ascii_int(data.get("country_id")) or INDIA
-    if marketplace not in (INDIA, PANAMA):
-        raise OnboardingError("The selected country id is invalid.")
+    if marketplace != INDIA:
+        raise OnboardingError(ONLY_INDIA)
     basic = parse_basic({**data, "password_confirmation": data.get("password_confirmation", data.get("password"))})
     mobile = text(data.get("mobile"), "mobile", max_len=255)
     if not mobile:
@@ -449,7 +403,7 @@ def parse_vendor_signup(data: Mapping) -> tuple[dict, Sections, int]:
         },
         "BusinessForm: ",
     )
-    sections.bank = _bank(data, INDIA, "BankDetailsForm: ")
+    sections.bank = _bank(data, "BankDetailsForm: ")
     for key in ("gst_number", "pan_number"):
         value = text(data.get(key), key, max_len=20, form="TaxForm: ")
         if value is not None and not _TAX_ID.match(value):

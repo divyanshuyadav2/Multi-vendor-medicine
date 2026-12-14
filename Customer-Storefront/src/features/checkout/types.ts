@@ -13,7 +13,7 @@ export const DELIVERY_OPTIONS = [
   {
     value: 'Express Delivery',
     name: 'Express Delivery',
-    info: 'For an additional charge of $1.50,  you will receive your package within 30 to 60 minutes, weather and traffic permitting ',
+    info: 'For an additional charge, you will receive your package within 30 to 60 minutes, weather and traffic permitting',
   },
   {
     value: 'self_pickup',

@@ -7,7 +7,6 @@ import {
   fetchDemographics,
   fetchDistricts,
   fetchProducts,
-  fetchTownships,
   fetchVendors,
 } from "./api";
 
@@ -51,14 +50,6 @@ export const useDistricts = () =>
   useQuery({
     queryKey: key("districts"),
     queryFn: ({ signal }) => fetchDistricts(signal),
-    staleTime: 30 * MINUTE,
-  });
-
-export const useTownships = (districtId: string) =>
-  useQuery({
-    queryKey: key("townships", districtId),
-    queryFn: ({ signal }) => fetchTownships(districtId, signal),
-    enabled: Boolean(districtId),
     staleTime: 30 * MINUTE,
   });
 

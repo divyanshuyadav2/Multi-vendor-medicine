@@ -8,29 +8,24 @@ import { ROUTES } from '@/config/routes';
 import { Spinner } from '@/components/ui/spinner';
 import { useT } from '@/i18n/i18n-provider';
 import { PASSWORD_MISMATCH_MESSAGE, vendorAccountSchema, type VendorAccountValues } from '../schema';
-import { VendorButton, VendorError, VendorField, VendorInput, VendorRow, VendorSelect } from '../shared/components/fields';
+import { VendorButton, VendorError, VendorField, VendorInput, VendorRow } from '../shared/components/fields';
 import { VendorCard } from '../shared/components/vendor-card';
 import { useSaveVendorStep, useVendorDetails, useVendorQuery } from '../shared/hooks';
 import { vendorHref } from '../shared/href';
-import { MARKETPLACE, type Marketplace, type VendorDetails } from '../shared/types';
+import { MARKETPLACE, type VendorDetails } from '../shared/types';
 
 /** New accounts validate the password pair; a saved account has none. */
 const NEW_ACCOUNT_RESOLVER = zodResolver(vendorAccountSchema(true));
 const SAVED_ACCOUNT_RESOLVER = zodResolver(vendorAccountSchema(false));
 
-function isMarketplace(value: string): value is Marketplace {
-  return value === MARKETPLACE.india || value === MARKETPLACE.panama;
-}
-
-/** The registration form of each marketplace. */
-function marketplaceHref(marketplace: Marketplace, email: string, userId: string | number | null | undefined) {
-  const path = marketplace === MARKETPLACE.india ? ROUTES.vendorIndia : ROUTES.vendorCreateAccount;
-  return vendorHref(path, { email, user_id: userId });
+/** The registration form (CureMedz is India only). */
+function registrationHref(email: string, userId: string | number | null | undefined) {
+  return vendorHref(ROUTES.vendorIndia, { email, user_id: userId });
 }
 
 /**
  * /vendor-signup/info?email=&user_id=. A saved account (vendor-signup-details
- * answers) has no password fields, and Next just opens the chosen marketplace's form.
+ * answers) has no password fields, and Next just opens the registration form.
  */
 export function VendorAccountView() {
   const t = useT();
@@ -62,7 +57,6 @@ function VendorAccountForm({ saved, email, userId }: VendorAccountFormProps) {
     first_name: user?.first_name ?? '',
     last_name: user?.last_name ?? '',
     email: user?.email ?? email,
-    marketplace: user?.country_id ? String(user.country_id) : '',
     password: '',
     password_confirmation: '',
   }));
@@ -77,20 +71,15 @@ function VendorAccountForm({ saved, email, userId }: VendorAccountFormProps) {
     mode: 'onTouched',
     defaultValues,
   });
-  const [marketplace, password, confirmation] = useWatch({ control, name: ['marketplace', 'password', 'password_confirmation'] });
-  const save = useSaveVendorStep(isMarketplace(marketplace) ? marketplace : MARKETPLACE.panama, email);
+  const [password, confirmation] = useWatch({ control, name: ['password', 'password_confirmation'] });
+  const save = useSaveVendorStep(email);
 
   const onSubmit = handleSubmit((values) => {
-    if (!isMarketplace(values.marketplace)) {
-      window.alert(t('Please select marketplace'));
-      return;
-    }
-    const target = values.marketplace;
     save.submit(
       {
         BasicDetail: {
           email: values.email,
-          marketplace: values.marketplace,
+          marketplace: MARKETPLACE.india,
           device_type: user?.device_type ?? 'website',
           user_type: 'supplier',
           first_name: values.first_name,
@@ -100,7 +89,7 @@ function VendorAccountForm({ saved, email, userId }: VendorAccountFormProps) {
         },
         user_id: userId || null,
       },
-      { onSaved: (response) => router.push(marketplaceHref(target, email, response.user_id)) },
+      { onSaved: (response) => router.push(registrationHref(email, response.user_id)) },
     );
   });
 
@@ -110,11 +99,7 @@ function VendorAccountForm({ saved, email, userId }: VendorAccountFormProps) {
       window.alert(t('Email not found'));
       return;
     }
-    if (!isMarketplace(marketplace)) {
-      window.alert(t('Please select marketplace'));
-      return;
-    }
-    router.push(marketplaceHref(marketplace, email, userId));
+    router.push(registrationHref(email, userId));
   };
 
   const mismatch = Boolean(confirmation) && password !== confirmation;
@@ -132,13 +117,6 @@ function VendorAccountForm({ saved, email, userId }: VendorAccountFormProps) {
         </VendorRow>
         <VendorField spacing="both" error={errors.email?.message}>
           <VendorInput type="email" readOnly placeholder={t('Email')} aria-label={t('Email')} invalid={Boolean(errors.email)} {...register('email')} />
-        </VendorField>
-        <VendorField spacing="both" label={t('Marketplace')} htmlFor="vendor-marketplace">
-          <VendorSelect id="vendor-marketplace" className="bg-linear-to-b from-[#f7f8fa] to-[#e7e9ec] text-ink" {...register('marketplace')}>
-            <option value="">{t('Select marketplace')}</option>
-            <option value={MARKETPLACE.panama}>{t('Panama')}</option>
-            <option value={MARKETPLACE.india}>{t('India')}</option>
-          </VendorSelect>
         </VendorField>
         {!isEdit && (
           <>

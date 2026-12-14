@@ -16,9 +16,9 @@ import { vendorLabel } from "../vendorLabel";
 import { CommentsPanel } from "./CommentsPanel";
 import { DocumentsList } from "./DocumentsList";
 import { SectionFields } from "./SectionFields";
-import { sectionsFor } from "./sections";
+import { SECTIONS as sections } from "./sections";
 
-/** A vendor's application read part by part, with the comments on each part and the decision (Angular `VendordetailsPanama`). */
+/** A vendor's application read part by part, with the comments on each part and the decision (Angular `VendordetailsIndia`). */
 export function VendorReviewPage({ vendorId }: { vendorId: number }) {
   const router = useRouter();
   const canEdit = usePermission("User Management", "EDIT");
@@ -46,7 +46,6 @@ export function VendorReviewPage({ vendorId }: { vendorId: number }) {
     );
 
   const app = application.data;
-  const sections = sectionsFor(app.user.country_id);
   const section = sections[tab];
   // The comments not yet mailed to the vendor, with the part of the application each is about.
   const waiting = sections.flatMap((s) =>

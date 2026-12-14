@@ -55,8 +55,8 @@ export function ProductPicker({
         type="search"
         value={typed}
         onChange={(e) => setTyped(e.target.value)}
-        placeholder="Search products..."
-        aria-label="Search products"
+        placeholder="Search medicines..."
+        aria-label="Search medicines"
         className="w-full"
       />
       <p className="text-right text-sm text-muted">{value.length} selected</p>
@@ -69,9 +69,9 @@ export function ProductPicker({
           </button>
         </p>
       ) : pages.isPending ? (
-        <p className="text-sm text-muted">Loading products…</p>
+        <p className="text-sm text-muted">Loading medicines…</p>
       ) : products.length === 0 ? (
-        <p className="text-sm text-muted">No products found.</p>
+        <p className="text-sm text-muted">No medicines found.</p>
       ) : (
         <ul className="grid max-h-[40rem] grid-cols-2 gap-4 overflow-y-auto p-1 sm:grid-cols-3 md:grid-cols-6">
           {products.map((p) => {
@@ -111,11 +111,11 @@ export function ProductPicker({
                       className="mb-1 line-clamp-2 min-h-[34px] break-words text-[13px] font-medium leading-[1.3] text-[#333]"
                       title={label(p)}
                     >
-                      <strong>Product Name - </strong>
+                      <strong>Medicine Name - </strong>
                       {label(p)}
                     </span>
                     <span className="mb-0.5 text-[11px] italic text-[#666]">
-                      <strong>SKU - </strong>
+                      <strong>Product Code - </strong>
                       {p.product_sku ?? "N/A"}
                     </span>
                     {p.product_store?.store_name && (

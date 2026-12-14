@@ -62,10 +62,10 @@ HTML = {
     "en": {
         "hello": "Hello {name},",
         "dear": "Dear {name},",
-        "welcome": "Congratulations and welcome to the Pantheia community!",
+        "welcome": "Congratulations and welcome to the CureMedz India community!",
         "username": (
             "Please find below the Username to log into your Vendor Dashboard, where you can begin customizing your "
-            "stores, staff and products within the Pantheia universe to start selling!"
+            "stores, staff and products within the CureMedz India platform to start selling!"
         ),
         "login": "Use the following link to log in:",
         "videos": (
@@ -104,16 +104,16 @@ HTML = {
             "or status, please feel free to contact our {help} or email us at {support}."
         ),
         "more_notice": (
-            "NOTICE: Do not share your account application link with anyone, even if they claim to represent Pantheia."
+            "NOTICE: Do not share your account application link with anyone, even if they claim to represent CureMedz."
         ),
     },
     "es": {
         "hello": "Hola {name},",
         "dear": "Estimado {name},",
-        "welcome": "¡Felicidades y bienvenido a la comunidad de Pantheia!",
+        "welcome": "¡Felicidades y bienvenido a la comunidad de CureMedz!",
         "username": (
             "A continuación, encontrarás las credenciales para iniciar sesión en tu Panel de Proveedor, donde podrás "
-            "comenzar a personalizar tus tiendas, personal y productos dentro del universo Pantheia para empezar a "
+            "comenzar a personalizar tus tiendas, personal y productos dentro de la plataforma CureMedz India para empezar a "
             "vender."
         ),
         "login": "Usa el siguiente enlace para iniciar sesión:",
@@ -152,7 +152,7 @@ HTML = {
             "cuenta o su estado, no dudes en contactar a nuestro {help} o escribirnos a {support}."
         ),
         "more_notice": (
-            "AVISO: No compartas el enlace de tu solicitud de cuenta con nadie, aunque afirmen representar a Pantheia."
+            "AVISO: No compartas el enlace de tu solicitud de cuenta con nadie, aunque afirmen representar a CureMedz."
         ),
     },
 }

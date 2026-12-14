@@ -6,8 +6,8 @@ import { Search } from 'lucide-react';
 import { controlClassName } from '@/components/ui/input';
 import { cn } from '@/lib/cn';
 
-/** Countries the store delivers to (Angular: componentRestrictions). */
-const COUNTRIES = ['pa', 'in'];
+/** The store delivers in India only (componentRestrictions). */
+const COUNTRIES = ['in'];
 const DEBOUNCE_MS = 250;
 
 interface PlaceSearchProps {

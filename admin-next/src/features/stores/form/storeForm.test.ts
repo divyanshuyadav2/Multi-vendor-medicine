@@ -5,16 +5,14 @@ import {
   defaultHours,
   draftProblems,
   emptyStore,
-  INDIA,
   missingDocuments,
-  PANAMA,
-  phoneLimits,
+  PHONE_LIMITS,
   storeSchema,
   valuesFromDetail,
 } from "./storeForm";
 
 const india = () => ({
-  ...emptyStore(INDIA, "12345678"),
+  ...emptyStore("12345678"),
   store_name: "Kalyan",
   identity_type: "Aadhar",
   website: "www.kalyan.in",
@@ -34,48 +32,19 @@ const india = () => ({
   bank_address_1: "SBI Main",
   bank_city: "Kochi",
 });
-const panama = () => ({
-  ...emptyStore(PANAMA, "12345678"),
-  store_name: "Tienda",
-  ruc: "12-34",
-  email: "t@example.com",
-  website: "www.t.pa",
-  mobile: "5551234",
-  state_id: "49",
-  city: "Panamá",
-  township: "Bella Vista",
-  neighborhood: "El Cangrejo",
-  address_1: "Calle 50",
-  address_2: "Piso 2",
-  address_line_1: "Calle 50, Panamá",
-  latitude: "8.98",
-  longitude: "-79.5",
-  bank_name: "7",
-  bank_state_id: "49",
-  account_holder_name: "T",
-  account_number: "9",
-  account_type: "5",
-  bank_address_1: "Banco Main",
-  bank_address_2: "Piso 1",
-  bank_city: "Panamá",
-  bank_township: "Bella Vista",
-  bank_neighborhood: "El Cangrejo",
-});
-const problems = (countryId: number, values: object) => {
-  const r = storeSchema(countryId).safeParse(values);
+const problems = (values: object) => {
+  const r = storeSchema().safeParse(values);
   return r.success ? [] : r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
 };
 
 describe("store rules", () => {
-  it("accepts a finished store of each country", () => {
-    expect(problems(INDIA, india())).toEqual([]);
-    expect(problems(PANAMA, panama())).toEqual([]);
+  it("accepts a finished store", () => {
+    expect(problems(india())).toEqual([]);
   });
 
-  it("asks each country for the fields its old form marked required", () => {
-    const names = (countryId: number) =>
-      problems(countryId, emptyStore(countryId, "1")).map((p) => p.split(":")[0]);
-    expect(names(INDIA)).toEqual([
+  it("asks for the fields the old form marked required", () => {
+    const names = problems(emptyStore("1")).map((p) => p.split(":")[0]);
+    expect(names).toEqual([
       "store_name",
       "identity_type",
       "website",
@@ -95,116 +64,60 @@ describe("store rules", () => {
       "bank_address_1",
       "bank_city",
     ]);
-    const panamaOnly = [
-      "address_line_1",
-      "township",
-      "neighborhood",
-      "latitude",
-      "bank_township",
-      "bank_neighborhood",
-      "bank_address_2",
-    ];
-    expect(names(PANAMA)).toEqual(expect.arrayContaining(panamaOnly));
-    expect(names(INDIA)).not.toEqual(expect.arrayContaining(["township"]));
-    expect(names(INDIA)).not.toContain("latitude"); // India's form has no map
+    expect(names).not.toContain("latitude"); // the pin is optional
   });
 
-  it("asks for a longer phone number in India than in Panama, and a real website address", () => {
-    expect(problems(INDIA, { ...india(), mobile: "98765" })).toEqual([
+  it("asks for a 10 digit phone number and a real website address", () => {
+    expect(problems({ ...india(), mobile: "98765" })).toEqual([
       "mobile: Phone number must have 10 digits",
     ]);
-    expect(problems(PANAMA, { ...panama(), mobile: "5551234" })).toEqual([]); // 7 digits are enough in Panama
-    expect(problems(PANAMA, { ...panama(), mobile: "55512" })).toEqual([
-      "mobile: Phone number must have at least 7 digits",
-    ]);
-    expect(problems(INDIA, { ...india(), website: "not a site" })).toEqual([
+    expect(problems({ ...india(), website: "not a site" })).toEqual([
       "website: Enter a valid website address",
     ]);
-    expect(problems(INDIA, { ...india(), website: "https://www.kalyan.in/shop" })).toEqual([]);
+    expect(problems({ ...india(), website: "https://www.kalyan.in/shop" })).toEqual([]);
   });
 
-  it("allows at most 10 digits in India and 8 in Panama, even in a draft", () => {
-    expect(problems(INDIA, { ...india(), mobile: "98765432101" })).toEqual([
+  it("allows at most 10 digits, even in a draft", () => {
+    expect(problems({ ...india(), mobile: "98765432101" })).toEqual([
       "mobile: Phone number must have 10 digits",
     ]);
-    expect(problems(PANAMA, { ...panama(), mobile: "55512345" })).toEqual([]);
-    expect(problems(PANAMA, { ...panama(), mobile: "555123456" })).toEqual([
-      "mobile: Phone number must have at most 8 digits",
-    ]);
     // a draft may be unfinished, but a number that is too long is wrong however far along the form is
-    const draft = (countryId: number, mobile: string) =>
-      draftProblems({ ...emptyStore(countryId, "12345678"), mobile }, countryId).map(
-        (p) => p.message,
-      );
-    expect(draft(INDIA, "98765")).toEqual([]);
-    expect(draft(INDIA, "98765432101")).toEqual(["Phone number must have 10 digits"]);
-  });
-
-  it("knows how long a phone number may be", () => {
-    expect(phoneLimits(INDIA)).toEqual({ min: 10, max: 10 });
-    expect(phoneLimits(PANAMA)).toEqual({ min: 7, max: 8 });
-    expect(phoneLimits(999)).toEqual({ min: 10, max: 10 }); // an unknown country is treated like India
+    const draft = (mobile: string) =>
+      draftProblems({ ...emptyStore("12345678"), mobile }).map((p) => p.message);
+    expect(draft("98765")).toEqual([]);
+    expect(draft("98765432101")).toEqual(["Phone number must have 10 digits"]);
+    expect(PHONE_LIMITS).toEqual({ min: 10, max: 10 });
   });
 
   it("checks the email, the map pin and the opening hours", () => {
-    expect(problems(INDIA, { ...india(), email: "nope" })).toEqual([
-      "email: Enter a valid email address",
-    ]);
-    expect(problems(PANAMA, { ...panama(), latitude: "north" })).toEqual([
-      "latitude: Must be a number",
-    ]);
+    expect(problems({ ...india(), email: "nope" })).toEqual(["email: Enter a valid email address"]);
+    expect(problems({ ...india(), latitude: "north" })).toEqual(["latitude: Must be a number"]);
     const hours = defaultHours();
     hours[1] = { day: "Monday", status: "open", from: "18:00", to: "09:00" };
-    expect(problems(INDIA, { ...india(), open_hours: hours })).toEqual([
+    expect(problems({ ...india(), open_hours: hours })).toEqual([
       "open_hours.1.to: Monday must close after it opens",
     ]);
     hours[1] = { day: "Monday", status: "close", from: "18:00", to: "09:00" }; // closed days are not compared
-    expect(problems(INDIA, { ...india(), open_hours: hours })).toEqual([]);
+    expect(problems({ ...india(), open_hours: hours })).toEqual([]);
   });
 
   it("asks nothing of a draft, but what is filled in must be valid", () => {
-    expect(draftProblems(emptyStore(PANAMA, "1"), PANAMA)).toEqual([]);
-    expect(
-      draftProblems({ ...emptyStore(PANAMA, "1"), email: "nope", latitude: "north" }, PANAMA),
-    ).toEqual([
+    expect(draftProblems(emptyStore("1"))).toEqual([]);
+    expect(draftProblems({ ...emptyStore("1"), email: "nope", latitude: "north" })).toEqual([
       { field: "email", message: "Enter a valid email address" },
       { field: "latitude", message: "Must be a number" },
     ]);
     const hours = defaultHours();
     hours[2] = { day: "Tuesday", status: "open", from: "20:00", to: "08:00" };
-    expect(draftProblems({ ...emptyStore(INDIA, "1"), open_hours: hours }, INDIA)).toEqual([
+    expect(draftProblems({ ...emptyStore("1"), open_hours: hours })).toEqual([
       { field: "open_hours.2.to", message: "Tuesday must close after it opens" },
     ]);
   });
 
-  it("asks Panama for the four papers, and India for none", () => {
-    const withDoc = (kinds: string[]) => ({
-      ...panama(),
-      documents: Object.fromEntries(
-        ["bank_or_credit", "certificate", "license", "bill", "identity"].map((k) => [
-          k,
-          kinds.includes(k) ? [{ id: 1 }] : [],
-        ]),
-      ),
-    });
-    expect(missingDocuments(withDoc([]) as never, PANAMA)).toHaveLength(4);
-    expect(missingDocuments(withDoc(["license", "bill"]) as never, PANAMA)).toEqual([
-      "Bank Account or Credit Card Statement",
-      "Certificate of Public Registry",
-    ]);
-    expect(
-      missingDocuments(
-        withDoc(["bank_or_credit", "certificate", "license", "bill"]) as never,
-        PANAMA,
-      ),
-    ).toEqual([]);
-    // India needs the one identity paper instead
-    expect(missingDocuments(withDoc([]) as never, INDIA)).toEqual(["Store Document"]);
-    const withIdentity = {
-      ...withDoc([]),
-      documents: { ...withDoc([]).documents, identity: [{ id: 5 }] },
-    };
-    expect(missingDocuments(withIdentity as never, INDIA)).toEqual([]);
+  it("asks for the one identity paper", () => {
+    expect(missingDocuments(india())).toEqual(["Store Document"]);
+    const withIdentity = { ...india(), documents: { identity: [{ id: 5 }] } };
+    expect(missingDocuments(withIdentity as never)).toEqual([]);
   });
 });
 
@@ -236,11 +149,12 @@ describe("what is sent", () => {
       ],
     });
     expect(JSON.stringify(payload)).not.toContain("http://x/a.png"); // the address is for showing, not saving
-    expect(buildStorePayload({ ...panama() }, { storeId: 5 })).toMatchObject({
+    expect(buildStorePayload({ ...india() }, { storeId: 5 })).toMatchObject({
       store_id: 5,
-      state_id: 49,
-      bank_state_id: 49,
+      state_id: 1,
+      bank_state_id: 1,
     });
+    expect(payload).not.toHaveProperty("township"); // no township or neighborhood any more
   });
 });
 
@@ -248,29 +162,27 @@ describe("an existing store in the form", () => {
   const detail = {
     id: 5,
     increment_id: "777",
-    country_id: 2,
+    country_id: 1,
     status: 0,
     store_name: "Store5",
     ruc: "1",
     email: "s@x.com",
     website: "w",
-    calling_code: "+507",
+    calling_code: "+91",
     mobile: "123",
     address: {
-      state_id: 49,
-      city: "Panamá",
-      township: "Ancón",
-      neighborhood: "Albrook",
+      state_id: 12,
+      city: "Kochi",
       address_1: "Mall",
-      latitude: "8.9",
-      longitude: "-79",
+      latitude: "9.9",
+      longitude: "76.2",
     },
     bank_details: {
-      state_id: 49,
+      state_id: 12,
       bank_name: "B",
       account_number: "9",
       account_type: "SAVINGS ACCOUNT",
-      city: "Panamá",
+      city: "Kochi",
     },
     open_hours: [
       { day: "Monday", status: "open", from: "09:00", to: "17:00" },
@@ -282,32 +194,31 @@ describe("an existing store in the form", () => {
     ],
     staff: [{ id: 3 }, { id: 4 }],
     documents: {
-      bank_account_statement_or_credit_card_statement: [{ id: 1, image_name: "b.pdf", url: "u" }],
-      certificate_of_public_registry: [],
-      business_license: [],
-      utility_bill: [],
+      identity: [
+        { id: 1, image_name: "a.pdf", url: "u", doc_type: "Voter Id" },
+        { id: 2, image_name: "b.pdf", url: "u" },
+      ],
       store: [],
     },
   } as unknown as StoreDetail;
 
   it("fills the form from what the server holds", () => {
-    const v = valuesFromDetail(detail, PANAMA);
+    const v = valuesFromDetail(detail);
     expect(v).toMatchObject({
       increment_id: "777",
       store_name: "Store5",
-      state_id: "49",
-      city: "Panamá",
-      township: "Ancón",
-      neighborhood: "Albrook",
-      latitude: "8.9",
+      state_id: "12",
+      city: "Kochi",
+      latitude: "9.9",
       staff_ids: [3, 4],
-      bank_state_id: "49",
+      bank_state_id: "12",
       account_type: "SAVINGS ACCOUNT",
-      bank_city: "Panamá",
-      calling_code: "+507",
+      bank_city: "Kochi",
+      calling_code: "+91",
+      identity_type: "Voter card",
     });
     expect(v.images).toHaveLength(1); // a picture with no address cannot be shown
-    expect(v.documents.bank_or_credit).toHaveLength(1);
+    expect(v.documents.identity).toHaveLength(1); // a store has one identity paper
     expect(v.open_hours).toHaveLength(7);
     expect(v.open_hours.find((h) => h.day === "Monday")).toEqual({
       day: "Monday",
@@ -320,8 +231,6 @@ describe("an existing store in the form", () => {
   });
 
   it("starts from the default week when the store has no hours yet", () => {
-    expect(valuesFromDetail({ ...detail, open_hours: [] }, PANAMA).open_hours).toEqual(
-      defaultHours(),
-    );
+    expect(valuesFromDetail({ ...detail, open_hours: [] }).open_hours).toEqual(defaultHours());
   });
 });

@@ -57,19 +57,15 @@ function Files({ files }: { files: StoreDocumentFile[] }) {
   );
 }
 
-const panamaPlace = (p: { country_name?: string | null }) => p.country_name === "Panama";
-
 function DetailBody({ store }: { store: StoreDetail }) {
   const a = store.address;
   const b = store.bank_details;
   const place = (p: typeof a | typeof b): Row[] => [
     ["Country", p.country_name],
-    ["Province / State", p.state_name],
-    ["City / District", p.city],
-    ["Township", p.township],
-    ["Neighborhood", p.neighborhood],
-    [panamaPlace(p) ? "Street or Avenue" : "Address Line 1", p.address_1],
-    [panamaPlace(p) ? "Name of Building, Floor, Office No., etc." : "Address Line 2", p.address_2],
+    ["State", p.state_name],
+    ["City", p.city],
+    ["Address Line 1", p.address_1],
+    ["Address Line 2", p.address_2],
   ];
   const d = store.documents;
   return (
@@ -77,7 +73,7 @@ function DetailBody({ store }: { store: StoreDetail }) {
       <Section
         rows={[
           ["Store Name", store.store_name],
-          ["RUC", store.ruc],
+          ["GSTIN", store.ruc],
           ["Store Registration Id", store.store_reg_id],
           ["Email", store.email],
           ["Business Website", store.website],
@@ -94,21 +90,10 @@ function DetailBody({ store }: { store: StoreDetail }) {
       <Section
         title="Store Documents"
         rows={[
-          // each paper only when the store has one: India holds an identity paper, Panama four others
-          ...(
-            [
-              ["Document", d.identity],
-              [
-                "Bank Account or Credit Card Statement",
-                d.bank_account_statement_or_credit_card_statement,
-              ],
-              ["Certificate of Public Registry", d.certificate_of_public_registry],
-              ["Business License", d.business_license],
-              ["Utility Bill", d.utility_bill],
-            ] as [string, StoreDocumentFile[] | undefined][]
-          )
-            .filter(([, files]) => (files?.length ?? 0) > 0)
-            .map(([label, files]): Row => [label, <Files key={label} files={files!} />, "wide"]),
+          // the store's identity paper, when it has one
+          ...((d.identity?.length ?? 0) > 0
+            ? [["Document", <Files key="identity" files={d.identity!} />, "wide"] as Row]
+            : []),
         ]}
       />
       {store.open_hours.length > 0 && (

@@ -157,7 +157,6 @@ def _product_fields(data: dict) -> dict:
         "division_id": data.get("division_id"),
         "salt_id": data.get("salt_id"),
         "product_sku": data["product_sku"],
-        "gtin": data["gtin"] or None,
         "mrp": data.get("mrp"),
         "price": data["price"],
         "special_price": _special(data),
@@ -170,7 +169,6 @@ def _product_fields(data: dict) -> dict:
         "storage_instructions": data.get("storage_instructions") or None,
         "product_code_type": data["product_code_type"] or None,
         "product_code": data["product_code"] or None,
-        "mpn": data["mpn"] or None,
         "tax_on_product": data["tax_on_product"],
         "quantity": data["quantity"],
     }

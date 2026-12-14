@@ -12,8 +12,8 @@ import { useDeleteVendorDocument, useUploadVendorDocument } from '../hooks';
 import type { VendorDocument, VendorDocumentType } from '../types';
 
 const MAX_DOCUMENTS_PER_TYPE = 5;
-/** Panama accepts files up to 5 MB, India up to 10 MB. */
-export type MaxFileMb = 5 | 10;
+/** Files are accepted up to 10 MB. */
+export type MaxFileMb = 10;
 /** "jpeg,jpg" need their dots, or browsers ignore them and JPEGs can't be picked. */
 const ACCEPTED_FILES = '.pdf,.png,.tiff,.tif,.jpeg,.jpg';
 
@@ -32,7 +32,7 @@ const fileKey = (name: string) => {
 interface DocumentUploadProps {
   userId: string | null;
   type: VendorDocumentType;
-  /** Already translated button text, e.g. "Upload utility bill". */
+  /** Already translated button text, e.g. "Upload PAN Card". */
   label: string;
   /** Uploaded files of this type (get-documents). */
   documents: VendorDocument[];
@@ -65,7 +65,7 @@ export function DocumentUpload({ userId, type, label, documents, count, onShowIn
     event.target.value = '';
     if (!file || busy) return;
     if (file.size > maxFileMb * 1024 * 1024) {
-      void notify.toast(maxFileMb === 10 ? t('File size exceeds 10 MB.') : t('File size exceeds 5 MB'), 'error');
+      void notify.toast(t('File size exceeds 10 MB.'), 'error');
       return;
     }
     const key = fileKey(file.name);

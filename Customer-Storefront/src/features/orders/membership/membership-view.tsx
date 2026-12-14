@@ -23,7 +23,7 @@ const BADGE: Record<string, string> = {
 };
 
 const shortDate = (date: Date, language: string, withYear = false) =>
-  date.toLocaleDateString(language === 'es' ? 'es-PA' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', ...(withYear && { year: 'numeric' }) });
+  date.toLocaleDateString(language === 'es' ? 'es' : 'en-IN', { weekday: 'short', month: 'short', day: 'numeric', ...(withYear && { year: 'numeric' }) });
 
 /** /order/membership-orders: the shopper's subscriptions (Angular: MembershipOrdersComponent). */
 export function MembershipView() {
@@ -64,9 +64,9 @@ export function MembershipView() {
               </span>
               <div className="relative min-w-0">
                 <p className="text-[11.5px] font-semibold tracking-[0.4px] text-white/75 uppercase">{t('Estimated savings / month')}</p>
-                <p className="my-0.5 text-[26px] leading-[1.2] font-extrabold">${money(stats.monthlySavings)}</p>
+                <p className="my-0.5 text-[26px] leading-[1.2] font-extrabold">₹{money(stats.monthlySavings)}</p>
                 <p className="text-xs text-white/80">
-                  ${money(stats.savingsPerCycle)} {t('saved on every delivery cycle')}
+                  ₹{money(stats.savingsPerCycle)} {t('saved on every delivery cycle')}
                 </p>
               </div>
             </div>
@@ -189,7 +189,7 @@ function SubscriptionCard({
         )}
         {info.saving > 0 && !cancelled && (
           <span className="absolute top-2.5 right-2.5 rounded-full bg-brand-orange px-2.5 py-1 text-[11px] font-bold text-white shadow-[0_2px_6px_rgba(240,121,6,.35)]">
-            {t('Save')} ${money(info.saving)}
+            {t('Save')} ₹{money(info.saving)}
           </span>
         )}
         <span className="absolute inset-0 grid place-items-center bg-[#356186]/55 text-sm font-bold text-white opacity-0 transition-opacity group-hover/img:opacity-100 group-focus-visible/img:opacity-100">
@@ -201,7 +201,7 @@ function SubscriptionCard({
         <p className="mb-[3px] truncate text-sm font-bold text-[#0f1111]">{order.product?.product_name || '—'}</p>
         <p className="mb-2.5 text-xs text-[#356186]">{titleCase(order.product?.store_name)}</p>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="text-[15px] font-bold text-[#1e1e2f]">${paidPrice(order)}</span>
+          <span className="text-[15px] font-bold text-[#1e1e2f]">₹{paidPrice(order)}</span>
           <span className="rounded-full bg-[#356186] px-2 py-px text-xs font-semibold text-white">× {order.quantity || 1}</span>
           {plan.recurrence_title && (
             <span className="rounded-full bg-[#f3f7fa] px-2 py-0.5 text-[11px] font-semibold text-[#356186]">{plan.recurrence_title}</span>

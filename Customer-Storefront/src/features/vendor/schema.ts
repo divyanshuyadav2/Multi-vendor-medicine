@@ -25,7 +25,6 @@ export function vendorAccountSchema(passwordRequired: boolean) {
       first_name: z.string().min(1, 'First name is required'),
       last_name: z.string().min(1, 'Last name is required'),
       email: z.string().min(1, 'Please enter your email'),
-      marketplace: z.string(),
       password,
       password_confirmation: passwordRequired ? z.string().min(1, 'Confirm password is required') : z.string(),
     })
@@ -36,7 +35,7 @@ export function vendorAccountSchema(passwordRequired: boolean) {
 }
 export type VendorAccountValues = z.infer<ReturnType<typeof vendorAccountSchema>>;
 
-// ---------------------------------------------------------------- Helpers shared by the Panama and India steps
+// ---------------------------------------------------------------- Helpers shared by the registration steps
 
 /** Only an empty value fails; spaces pass. */
 export const required = (message: string) => z.string().min(1, message);
@@ -87,7 +86,7 @@ export function agreementDefaults(details: VendorDetails | null): AgreementValue
   return { legal_name: str(business?.business_name), terms: Boolean(business) };
 }
 
-/** The register keys each saved step is sent under, which differ per marketplace. */
+/** The register keys each saved step is sent under. */
 export interface StepFormKeys {
   business: string;
   verification: string;

@@ -61,8 +61,6 @@ export interface OrderDetail {
       address: string | null;
       address_1: string | null;
       landmark: string | null;
-      neighborhood: string | null;
-      township: string | null;
       city: string | null;
       state_name: string | null;
       country_name: string;

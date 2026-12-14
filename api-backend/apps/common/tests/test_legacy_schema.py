@@ -67,7 +67,7 @@ def test_foreign_keys_of_the_legacy_database_were_kept():
         ("users", "on_trial", models.BooleanField),  # was enum('1','0')
         ("users", "is_account_activate", models.BooleanField),
         ("users", "status", models.SmallIntegerField),  # a code 0 to 3, not a boolean
-        ("users", "country_id", models.ForeignKey),  # was text ("1", "India", "panama")
+        ("users", "country_id", models.ForeignKey),  # was text ("1", "India", "india")
         ("orders", "delivery_fee", models.DecimalField),  # was text ("free", "1.50")
         ("orders", "total_amount", models.DecimalField),  # was double
         ("account_holder_information", "dob", models.DateField),  # was text

@@ -235,7 +235,7 @@ export function PromoCodeForm({ promoId }: { promoId?: number }) {
                 </Field>
               </div>
 
-              <Field label="All Products" required error={errors.products?.message}>
+              <Field label="All Medicines" required error={errors.products?.message}>
                 <Controller
                   control={control}
                   name="products"

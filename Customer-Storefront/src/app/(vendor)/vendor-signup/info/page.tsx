@@ -4,7 +4,7 @@ import { VendorAccountView } from '@/features/vendor/views/vendor-account-view';
 
 export const metadata: Metadata = { title: 'Vendor sign up', robots: { index: false } };
 
-/** /vendor-signup/info?email=&user_id=&lang= : name, password and marketplace. */
+/** /vendor-signup/info?email=&user_id=&lang= : name and password. */
 export default function VendorInfoPage() {
   return (
     <Suspense>

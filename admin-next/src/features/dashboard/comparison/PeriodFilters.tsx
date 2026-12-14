@@ -12,7 +12,6 @@ import {
   useDemographics,
   useDistricts,
   useProducts,
-  useTownships,
   useVendors,
 } from "./lookups";
 import type { FilterState } from "./periods";
@@ -24,7 +23,7 @@ const titleCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /**
  * The filters of one period. A list that depends on another (customers and products on the vendors, subcategories on
- * the category, townships on the district) starts again when what it depends on changes. Only an admin picks vendors:
+ * the category) starts again when what it depends on changes. Only an admin picks vendors:
  * a vendor's sales are theirs alone, whatever is asked.
  */
 export function PeriodFilters({
@@ -44,7 +43,6 @@ export function PeriodFilters({
   const categories = useCategories("");
   const subcategories = useCategories(value.categoryId, Boolean(value.categoryId));
   const districts = useDistricts();
-  const townships = useTownships(value.districtId);
   const demographics = useDemographics();
 
   // Two vendors can share a name (the old list showed "Afraz sheikh" three times), so those get their email too.
@@ -69,8 +67,7 @@ export function PeriodFilters({
     () =>
       (products.data ?? []).map((p) => ({
         value: String(p.id),
-        label: p.product_name || p.gtin,
-        hint: p.gtin || undefined,
+        label: p.product_name,
       })),
     [products.data],
   );
@@ -85,10 +82,6 @@ export function PeriodFilters({
   const districtOptions = [
     { value: "", label: "All Districts" },
     ...asOptions(districts.data, (d) => d.name),
-  ];
-  const townshipOptions = [
-    { value: "", label: "All Townships" },
-    ...asOptions(townships.data, (t) => t.name),
   ];
 
   return (
@@ -136,11 +129,11 @@ export function PeriodFilters({
             disabled={!value.categoryId}
           />
         </Field>
-        <Field label="Products GTIN">
+        <Field label="Medicines">
           <MultiSelect
             options={productOptions}
             values={value.productIds}
-            allLabel="All Products"
+            allLabel="All Medicines"
             onChange={(productIds) => onChange({ productIds })}
           />
         </Field>
@@ -176,19 +169,9 @@ export function PeriodFilters({
           <Combobox
             options={districtOptions}
             value={value.districtId}
-            onChange={(districtId) => onChange({ districtId, townshipId: "" })}
+            onChange={(districtId) => onChange({ districtId })}
             aria-label="District"
             placeholder="All Districts"
-          />
-        </Field>
-        <Field label="Township">
-          <Combobox
-            options={townshipOptions}
-            value={value.townshipId}
-            onChange={(townshipId) => onChange({ townshipId })}
-            aria-label="Township"
-            placeholder="All Townships"
-            disabled={!value.districtId}
           />
         </Field>
       </div>

@@ -19,7 +19,7 @@ const row = 'flex items-center gap-3.5 border-b border-line-soft px-4 py-3.5 las
 function followedSince(value: string | null | undefined, language: string) {
   if (!value) return null;
   const date = new Date(value.replace(' ', 'T'));
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(language === 'es' ? 'es-PA' : 'en-US', { dateStyle: 'medium' });
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(language === 'es' ? 'es' : 'en-IN', { dateStyle: 'medium' });
 }
 
 function StoreAvatar({ store }: { store: FollowedStore }) {

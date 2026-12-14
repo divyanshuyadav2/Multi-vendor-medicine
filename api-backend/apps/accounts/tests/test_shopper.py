@@ -46,7 +46,7 @@ def world(db):
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
     Language.objects.create(id=2, language_name="Spanish", language_code="es", sort_order=2)
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     State.objects.create(id=1, name="Delhi", country_id=1)
 
 
@@ -89,10 +89,10 @@ def test_sign_up_creates_an_inactive_customer_with_a_primary_list_and_a_code(wor
         "code": 200,
     }
     user = User.objects.get(email="ana@example.com")
-    assert (user.user_type, user.status, user.is_account_activate, user.country_id) == ("user", 0, False, 2)
+    assert (user.user_type, user.status, user.is_account_activate, user.country_id) == ("user", 0, False, 1)  # India
     assert user.check_password("secret-pass") and user.password != "secret-pass"
     lst = ShoppingList.objects.get(user=user)
-    assert (lst.name, lst.is_primary, lst.country_id) == ("Pantheia List", 1, 2)
+    assert (lst.name, lst.is_primary, lst.country_id) == ("Pantheia List", 1, 1)
     assert len(mailoutbox) == 1 and mailoutbox[0].to == ["ana@example.com"] and code_in(mailoutbox[0])
     assert CaptureGateway.sent == []  # the e-mail code is never texted: it proves the e-mail, not a phone
     assert "Hola" not in mailoutbox[0].body
@@ -562,10 +562,10 @@ def test_profile_edit_status_needs_a_real_token(world):
 
 # ---------------------------------------------------------------- addresses
 ADDRESS = {
-    "full_name": "Ana Diaz", "city": "Panama City", "zip_code": "0801", "mobile": "6123-4567", "landmark": "Near park",
+    "full_name": "Ana Diaz", "city": "New Delhi", "zip_code": "110001", "mobile": "98765-43210", "landmark": "Near park",
     "availablity": [{"day": "Monday", "opening_time": "09:00", "closing_time": "17:30", "status": "true"}],
-    "address": "Calle 1", "state_id": 1, "lat": 8.98, "lng": -79.5, "calling_code": "+507", "country_id": 2,
-    "township": "Bella Vista", "neighbourhood": "Centro",
+    "address": "Janpath 1", "state_id": 1, "lat": 28.61, "lng": 77.21, "calling_code": "+91", "country_id": 1,
+    "neighbourhood": "Connaught Place",
 }  # fmt: skip
 
 
@@ -581,7 +581,7 @@ def test_addresses_need_a_login(world):
 def test_address_create_list_default_update_delete(world):
     me = shopper()
     client = signed_in(me)
-    first = post("address/create", ADDRESS, client, HTTP_COUNTRY_ID="2").json()
+    first = post("address/create", ADDRESS, client, HTTP_COUNTRY_ID="2").json()  # the header is ignored: India
     assert (
         first["status"] is True and first["message"] == "Address has been created successfully." and first["address_id"]
     )
@@ -594,7 +594,7 @@ def test_address_create_list_default_update_delete(world):
     assert (
         head["is_default"] == 1 and rows[1]["is_default"] == 0 and head["is_deleted"] == 0
     )  # the app compares with 1 / 0
-    assert head["country_name"] == "Panama" and head["state_name"] == "Delhi" and head["township"] == "Bella Vista"
+    assert head["country_name"] == "India" and head["state_name"] == "Delhi" and head["township"] == ""
     assert head["availablity"] == [
         {
             "address_id": head["id"],
@@ -642,7 +642,7 @@ def test_nobody_touches_another_shoppers_address(world):
     )
     assert post("address/create/default", {"address_id": mine}, other).json()["message"] == "Address not found."
     address = Address.objects.get(pk=mine)
-    assert (address.is_deleted, address.city, address.is_default) == (False, "Panama City", True)
+    assert (address.is_deleted, address.city, address.is_default) == (False, "New Delhi", True)
     assert list(AddressAvailability.objects.filter(address_id=mine).values_list("pk", flat=True)) == hours_before
     assert get("address/list", other).json()["records"] == []
 
@@ -675,7 +675,8 @@ def test_a_bad_default_id_does_not_remove_the_current_default(world):
         ({"lng": "nan"}, "The lng is out of range."),
         ({"lat": "abc"}, "The lat must be a number."),
         ({"state_id": 999}, "The selected state id is invalid."),
-        ({"country_id": 999}, "The selected country id is invalid."),
+        ({"country_id": 999}, "Only India is supported."),
+        ({"country_id": 2}, "Only India is supported."),
         ({"state_id": "²"}, "The state id must be an integer."),
         ({"calling_code": "abc"}, "The calling code is not valid."),
     ],
@@ -687,12 +688,12 @@ def test_address_validation(world, change, message):
     assert not Address.objects.exists()
 
 
-def test_address_limit_and_township_only_for_panama(world, monkeypatch):
+def test_address_limit_and_no_township_in_india(world, monkeypatch):
     from apps.locations import address_services
 
     client = signed_in(shopper())
-    post("address/create", {**ADDRESS, "country_id": 1}, client)
-    assert get("address/list", client).json()["records"][0]["township"] == ""  # kept for Panama (country 2) only
+    post("address/create", {**ADDRESS, "township": "Somewhere"}, client)
+    assert get("address/list", client).json()["records"][0]["township"] == ""  # India has no townships
     monkeypatch.setattr(address_services, "MAX_ADDRESSES", 2)
     post("address/create", ADDRESS, client)
     assert "up to 50" in post("address/create", ADDRESS, client).json()["message"]
@@ -710,7 +711,7 @@ def test_address_messages_in_spanish(world):
 # ---------------------------------------------------------------- self pickup
 PICKUP = {
     "receiver": "Luis", "identification_no": "8-123-456", "receiver_email": "luis@example.com", "pickup_date": "2026-12-24",
-    "pickup_from": "10:00", "pickup_to": "12:30", "calling_code": "+507", "phone_number": "61234567",
+    "pickup_from": "10:00", "pickup_to": "12:30", "calling_code": "+91", "phone_number": "9876543210",
 }  # fmt: skip
 
 
@@ -862,18 +863,15 @@ def test_hostile_text_never_crashes_public_or_signed_in_account_calls(world):
         assert raw(url, json.dumps(payload), client).status_code in (200, 400), (url, payload)
 
 
-def test_pickup_with_a_junk_country_header_or_a_long_email_is_a_message_not_a_crash(world):
+def test_pickup_with_a_junk_country_header_falls_back_to_india_and_a_long_email_is_a_message(world):
     client = signed_in(shopper())
-    assert post("add/self_pickup-address", PICKUP, client, HTTP_COUNTRY_ID="99999").json() == {
-        "status": False, "message": "The selected country id is invalid.", "code": 200,
-    }  # fmt: skip
+    assert post("add/self_pickup-address", PICKUP, client, HTTP_COUNTRY_ID="99999").json()["status"] is True
     long = {**PICKUP, "receiver_email": "a" * 95 + "@example.com"}
     assert post("add/self_pickup-address", long, client).json()["message"] == (
         "The receiver email may not be greater than 100 characters."
     )
-    assert (
-        post("user_signup", SIGNUP, HTTP_COUNTRY_ID="99999").json()["message"] == "The selected country id is invalid."
-    )
+    assert post("user_signup", SIGNUP, HTTP_COUNTRY_ID="99999").json()["status"] is True
+    assert User.objects.get(email=SIGNUP["email"]).country_id == 1  # India, the only marketplace
 
 
 def test_guest_phone_proof_is_for_vendor_applicants_only(world):

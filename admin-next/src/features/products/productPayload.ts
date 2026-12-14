@@ -19,8 +19,6 @@ export function buildProductPayload(
     category_id: v.category?.id ?? "",
     product_name: v.product_name,
     product_sku: v.product_sku,
-    gtin: v.gtin,
-    mpn: v.mpn,
     brand: v.brand,
     manufacturer: v.manufacturer || v.brand,
     division_id: v.division_id ? Number(v.division_id) : "",

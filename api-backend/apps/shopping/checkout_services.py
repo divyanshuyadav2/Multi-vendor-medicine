@@ -102,7 +102,7 @@ def addresses_of(user: User) -> list[dict]:
         row = dict(row)
         row.pop("availablity", None)
         row["availability"] = hours.get(row["id"], [])
-        row["country_name"] = "India" if row.get("country_id") == 1 else "Panama"  # Laravel's two-country shortcut
+        row["country_name"] = row.get("country_name") or "India"  # the country's own name; India, the only marketplace
         out.append(row)
     return out
 

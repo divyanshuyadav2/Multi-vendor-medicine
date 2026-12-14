@@ -13,9 +13,11 @@ import { useApiMutation } from "@/shared/hooks/useApiMutation";
 import { Button } from "@/shared/ui/Button";
 import { Loader } from "@/shared/ui/Loader";
 import { cn } from "@/shared/utils/cn";
+import { money } from "@/shared/utils/money";
 import { planPrice, type Membership, type Plan, type PlanPreview } from "./accountForm";
 
-const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+/** Stripe keeps amounts in paise. */
+const rupees = (paise: number) => money(paise / 100);
 const BLUE = "#0672cb";
 
 /** The lines above the cards: what the plan costs, the credit for the unused days and what is due now. */
@@ -45,10 +47,10 @@ function Figures({ plan, preview }: { plan: Plan; preview: PlanPreview | undefin
       <p className="pt-2">New plan: {planPrice(plan.unit_amount)}</p>
       {action === "upgrade" && preview && (
         <p className="text-success">
-          Credit for {preview.days_left} days remaining: -{dollars(preview.credit)}
+          Credit for {preview.days_left} days remaining: -{rupees(preview.credit)}
         </p>
       )}
-      {preview && <p className="font-semibold">Total due now: {dollars(preview.due_now)}</p>}
+      {preview && <p className="font-semibold">Total due now: {rupees(preview.due_now)}</p>}
     </div>
   );
 }

@@ -15,7 +15,7 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture(autouse=True)
 def countries(db):
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
 
 
@@ -68,7 +68,8 @@ def test_the_list_has_one_row_per_vendor_with_latest_store_and_role():
     )
     assert bob["role_name"] is None and bob["store_name"] is None
     assert "password" not in vera and "token" not in vera
-    assert api(admin, country=2).get("/api/v1/admin/vendors").json()["records"][0]["first_name"] == "Pan"
+    # India is the only marketplace: a country-2 header still lists India's vendors, never the old one
+    assert "Pan" not in [r["first_name"] for r in api(admin, country=2).get("/api/v1/admin/vendors").json()["records"]]
 
 
 def test_search_sort_and_paging():

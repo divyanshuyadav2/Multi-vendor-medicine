@@ -12,9 +12,13 @@ import { Card, CardBody } from "@/shared/ui/Card";
 import { Input } from "@/shared/ui/Input";
 import { Loader } from "@/shared/ui/Loader";
 import { Switch } from "@/shared/ui/Switch";
-import type { Envelope } from "@/core/api";
 import { http } from "@/core/auth";
 import { INVENTORY_KEY } from "./formApi";
+
+interface SaveEnvelope {
+  status?: boolean;
+  message?: string;
+}
 
 interface PackingChoice {
   id: number;
@@ -119,7 +123,7 @@ export function InventoryPage({ productId }: { productId: number }) {
         images: never[];
       }[];
     }) => {
-      return http.post<Envelope>("product/inventory/manage", payload);
+      return http.post<SaveEnvelope>("product/inventory/manage", payload);
     },
     refresh: [[INVENTORY_KEY, productId]],
     onDone: () => setDraftRows(null),

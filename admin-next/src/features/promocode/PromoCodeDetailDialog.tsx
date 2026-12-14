@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/shared/ui/Button";
 import { Modal } from "@/shared/ui/Modal";
 import { StatusDot } from "@/shared/ui/StatusDot";
+import { money } from "@/shared/utils/money";
 import { discountText, shortDate, typeText } from "./display";
 import type { PromoCode } from "./types";
 
@@ -41,10 +42,7 @@ function Details({ promo }: { promo: PromoCode }) {
     ["End Date", shortDate(promo.end_date)],
     ["Recurrence", promo.recurrence ?? "Does not repeat"],
     ["Recurring Days", promo.recurring_days ?? "-"],
-    [
-      "Max Amount",
-      promo.max_value === null ? "No limit" : `$${Number(promo.max_value).toFixed(2)}`,
-    ],
+    ["Max Amount", promo.max_value === null ? "No limit" : money(promo.max_value)],
     ["Max Frequency", unlimited(promo.max_frequency)],
     ["Max Frequency per user", unlimited(promo.max_user_frequency)],
     ["Description", promo.description || "-"],
@@ -65,12 +63,12 @@ function Details({ promo }: { promo: PromoCode }) {
       </dl>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Products ({promo.products.length})</h3>
+        <h3 className="mb-2 text-sm font-semibold">Medicines ({promo.products.length})</h3>
         <div className="max-h-56 overflow-auto rounded-md border border-border">
           <table className="w-full text-left text-sm">
             <thead className="bg-surface-muted">
               <tr>
-                <th className="px-3 py-2">Product Name</th>
+                <th className="px-3 py-2">Medicine Name</th>
                 <th className="px-3 py-2">SKU</th>
                 <th className="px-3 py-2">Store Branch</th>
               </tr>

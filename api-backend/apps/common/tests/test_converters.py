@@ -73,8 +73,8 @@ def test_id_lists_from_comma_separated_text():
 
 
 def test_country_by_number_or_name():
-    names = {"india": 1, "panama": 2}
-    assert [c.parse_country(v, names) for v in ("1", "2", "India", "panama", "Mars", "", None)] == [
+    names = {"india": 1, "other": 2}
+    assert [c.parse_country(v, names) for v in ("1", "2", "India", "OTHER", "Mars", "", None)] == [
         1,
         2,
         1,

@@ -45,9 +45,6 @@ export const fetchProducts = (vendorIds: string[], signal?: AbortSignal) =>
 export const fetchDistricts = (signal?: AbortSignal) =>
   list<DistrictChoice>("get-districts-by-country", {}, signal);
 
-export const fetchTownships = (districtId: string, signal?: AbortSignal) =>
-  list<DistrictChoice>("get-townships-by-district", { district_id: districtId }, signal);
-
 export async function fetchCustomers(
   vendorIds: string[],
   signal?: AbortSignal,

@@ -12,14 +12,15 @@ from datetime import date, time
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 
-from apps.common.messages import invalid, required
+from apps.common.api import INDIA_COUNTRY_ID, ONLY_INDIA
+from apps.common.messages import invalid, required, say
 from apps.common.storefront import clean_text
 
 from .person_input import GENDERS, PersonInputError
 
 MIN_PASSWORD = 8
 MAX_PASSWORD = 128  # hashing a megabyte password is a cheap way to burn CPU
-_CALLING_CODE = re.compile(r"^\+?[0-9]{1,4}(-[0-9]{1,4})?$")  # "+507", "+1-809" (the app's picker values)
+_CALLING_CODE = re.compile(r"^\+?[0-9]{1,4}(-[0-9]{1,4})?$")  # "+91", "+1-809" (the app's picker values)
 _MOBILE = re.compile(r"^[0-9]{8,12}$")
 _TIME = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$")
 _DAYS = 14
@@ -231,8 +232,9 @@ def parse_availability(raw, language: str) -> list[dict]:
     return out
 
 
-def parse_address(data, language: str, *, updating: bool, header_country: int) -> dict:
-    """Create: landmark optional. Update: landmark required (as Laravel). Township is kept for Panama (country 2) only."""
+def parse_address(data, language: str, *, updating: bool) -> dict:
+    """Create: landmark optional. Update: landmark required (as Laravel). Addresses are in India, the only marketplace:
+    a `country_id` naming another country is refused, and there is no township."""
     full_name = _text(data, "full_name", "full name", language)
     landmark = _text(data, "landmark", "landmark", language, need=updating)
     city = _text(data, "city", "city", language)
@@ -243,7 +245,9 @@ def parse_address(data, language: str, *, updating: bool, header_country: int) -
     if data.get("availablity") in (None, "", []):
         raise InputError(required("availablity", language))
     availability = parse_availability(data["availablity"], language)
-    country = _id(data, "country_id", "country id", language) or header_country
+    country = _id(data, "country_id", "country id", language) or INDIA_COUNTRY_ID
+    if country != INDIA_COUNTRY_ID:
+        raise InputError(say(ONLY_INDIA, language))
     calling = _calling_code(data, language, need=False)
     return {
         "full_name": full_name,
@@ -257,7 +261,7 @@ def parse_address(data, language: str, *, updating: bool, header_country: int) -
         "address": _text(data, "address", "address", language, need=False) or None,
         "address_1": _text(data, "address_1", "address 1", language, need=False) or None,
         "neighborhood": _text(data, "neighbourhood", "neighbourhood", language, need=False) or None,
-        "township": (_text(data, "township", "township", language, need=False) if country == 2 else ""),
+        "township": "",  # India has no townships (the column stays for old addresses)
         "state_id": _id(data, "state_id", "state id", language),
         "state_name": _text(data, "state_name", "state name", language, limit=30, need=False) or None,
         "lat": _float(data, "lat", "lat", language, -90, 90),

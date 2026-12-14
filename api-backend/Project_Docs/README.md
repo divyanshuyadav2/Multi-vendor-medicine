@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Project** | Pantheia e-commerce platform migration (Laravel / Angular to Django / Next.js) |
+| **Project** | CureMedz India multi-retailer medicine platform migration (Laravel / Angular to Django / Next.js) |
 | **Repository scope** | `API-Backend-Django` (this repository) and its companion `Admin-Vendor-Login-NextJS` |
 | **Document set version** | 1.0 |
 | **Status of the documents** | Draft for management review |

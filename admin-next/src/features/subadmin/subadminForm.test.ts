@@ -10,7 +10,7 @@ import {
 import type { Subadmin } from "./types";
 
 const complete = (): SubadminFormValues => ({
-  ...emptySubadmin(2),
+  ...emptySubadmin(),
   image: { image_name: "me.png", dir_name: "uploads", url: "http://x/me.png" },
   first_name: "Wendy",
   last_name: "Wu",
@@ -19,15 +19,13 @@ const complete = (): SubadminFormValues => ({
   employee_position_name: "Manager",
   role: "12",
   email: "wendy@example.com",
-  mobile: "65551234",
+  mobile: "9876543210",
   ID_type: "passport",
   ID_number: "P123",
-  state: "Panamá",
-  city: "Panamá",
-  township: "Bella Vista",
-  neighborhood: "El Cangrejo",
-  address_1: "Calle 1",
-  address_2: "Piso 2",
+  state: "Kerala",
+  city: "Kochi",
+  address_1: "MG Road 1",
+  address_2: "Floor 2",
 });
 const problems = (values: object) => {
   const r = subadminSchema.safeParse(values);
@@ -37,7 +35,7 @@ const problems = (values: object) => {
 describe("sub admin rules", () => {
   it("accepts a finished sub admin and asks for every required field of an empty one", () => {
     expect(problems(complete())).toEqual([]);
-    expect(problems(emptySubadmin(1)).map((p) => p.split(":")[0])).toEqual([
+    expect(problems(emptySubadmin()).map((p) => p.split(":")[0])).toEqual([
       "image",
       "first_name",
       "last_name",
@@ -56,24 +54,17 @@ describe("sub admin rules", () => {
     ]);
   });
 
-  it("asks Panama for a township and a neighborhood, and other countries for neither", () => {
-    expect(problems({ ...complete(), township: "", neighborhood: "" })).toEqual([
-      "township: Township is required",
-      "neighborhood: Neighborhood is required",
-    ]);
-    expect(problems({ ...complete(), country: "India", township: "", neighborhood: "" })).toEqual(
-      [],
-    );
+  it("is always in India, and asks for no township or neighborhood", () => {
+    expect(emptySubadmin()).toMatchObject({ country: "India", calling_code: "+91" });
+    expect(problems({ ...complete(), township: "", neighborhood: "" })).toEqual([]);
     expect(problems({ ...complete(), country: "" })).toEqual(["country: Country is required"]);
-    expect(emptySubadmin(1)).toMatchObject({ country: "India", calling_code: "+91" });
-    expect(emptySubadmin(2)).toMatchObject({ country: "Panama", calling_code: "+507" });
   });
 
   it("asks nothing of a draft but an email", () => {
-    expect(draftProblems(emptySubadmin(1))).toEqual([
+    expect(draftProblems(emptySubadmin())).toEqual([
       { field: "email", message: "Email is required" },
     ]);
-    expect(draftProblems({ ...emptySubadmin(1), email: "a@b.co" })).toEqual([]);
+    expect(draftProblems({ ...emptySubadmin(), email: "a@b.co" })).toEqual([]);
   });
 });
 
@@ -88,9 +79,10 @@ describe("what is sent and what is shown", () => {
       dir_name: "uploads",
       ID_type: "passport",
       ID_number: "P123",
-      country: "Panama",
-      state: "Panamá",
-      address_2: "Piso 2",
+      country: "India",
+      state: "Kerala",
+      township: "",
+      address_2: "Floor 2",
     });
   });
 
@@ -125,9 +117,10 @@ describe("what is sent and what is shown", () => {
       created_by_email: null,
       created_at: null,
     } as Subadmin;
-    expect(valuesFromSubadmin(m, 1)).toMatchObject({
+    expect(valuesFromSubadmin({ ...m, country: null } as unknown as Subadmin)).toMatchObject({
       first_name: "Sam",
       role: "7",
+      country: "India",
       state: "Kerala",
       township: "",
       ID_type: "passport",

@@ -2,9 +2,7 @@ import { api } from '@/lib/api/client';
 import { ENDPOINTS } from '@/lib/api/endpoints';
 import { ApiError, type ApiResponse, type RecordsResponse } from '@/lib/api/types';
 import {
-  MARKETPLACE,
   type Bank,
-  type BankAccountType,
   type EditTokenResponse,
   type Marketplace,
   type RegisterResponse,
@@ -51,9 +49,8 @@ export const vendorApi = {
   /** alreadyExists 0 = the legal name is free, 1 = taken (`message` says so). */
   verifyLegalName: (legalName: string) => postReadingFailures<LegalNameResponse>(ENDPOINTS.vendor.verifyLegalName, { legal_name: legalName }),
 
-  /** Saves one step (or the account info) for the chosen marketplace. */
-  register: (marketplace: Marketplace, body: unknown) =>
-    api.post<RegisterResponse>(marketplace === MARKETPLACE.india ? ENDPOINTS.vendor.indiaWebRegister : ENDPOINTS.vendor.panamaWebRegister, body),
+  /** Saves one step (or the account info) of the India registration. */
+  register: (body: unknown) => api.post<RegisterResponse>(ENDPOINTS.vendor.indiaWebRegister, body),
 
   /** `profile_update_status` 1 opens an edit link, 0 closes it after the final submit. */
   editTokenStatus: <T extends VendorDetails = VendorDetails>(body: {
@@ -65,12 +62,6 @@ export const vendorApi = {
 
   banks: async (countryId: Marketplace): Promise<Bank[]> => {
     const res = await api.post<RecordsResponse<Bank[]>>(ENDPOINTS.vendor.banks, { country_id: Number(countryId) });
-    return res.records ?? [];
-  },
-
-  /** This POST takes country_id in the query string. */
-  accountTypes: async (countryId: Marketplace): Promise<BankAccountType[]> => {
-    const res = await api.post<RecordsResponse<BankAccountType[]>>(ENDPOINTS.vendor.bankAccountTypes, {}, { country_id: countryId });
     return res.records ?? [];
   },
 

@@ -6,7 +6,7 @@ import { ROUTES } from '@/config/routes';
 import { AddressFormDialog } from '@/features/address/components/address-form-dialog';
 import { useAddresses, useMakeDefaultAddress, useRemoveAddress } from '@/features/address/hooks';
 import type { Address } from '@/features/address/types';
-import { isDefaultAddress, neighbourhoodOf, stateNameOf } from '@/features/address/utils';
+import { isDefaultAddress, stateNameOf } from '@/features/address/utils';
 import { useT } from '@/i18n/i18n-provider';
 import { errorMessage } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
@@ -36,8 +36,6 @@ function AddressCard({
     address.landmark,
     address.city,
     stateNameOf(address),
-    address.township,
-    neighbourhoodOf(address),
     address.country_name,
   ];
   const link = cn(

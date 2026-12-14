@@ -58,7 +58,7 @@ function VerifyEmailForm({ data }: { data: VerifyEmailToken }) {
         onSuccess: (response) => {
           void notify.success(response.message, t('Success'));
           if (isVendor) {
-            router.push(vendorHref(ROUTES.vendorCreateAccount, { email: data.email, user_id: data.user_id }));
+            router.push(vendorHref(ROUTES.vendorIndia, { email: data.email, user_id: data.user_id }));
           } else {
             router.push(withQuery(ROUTES.login));
           }

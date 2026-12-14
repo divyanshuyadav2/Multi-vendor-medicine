@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
+import { useT } from '@/i18n/i18n-provider';
 import { api } from '@/lib/api/client';
 import type { ProductDetails } from '../types';
 
@@ -22,8 +23,12 @@ interface SameSaltPeer {
 }
 
 export function MedicineMeta({ product }: { product: ProductDetails }) {
+  const t = useT();
   const hasMeta =
-    product.prescription_required ||
+    product.prescription_required !== undefined && product.prescription_required !== null ||
+    product.brand ||
+    product.hsn_code ||
+    product.storage_instructions ||
     product.division ||
     product.salt ||
     product.manufacturer ||
@@ -36,18 +41,19 @@ export function MedicineMeta({ product }: { product: ProductDetails }) {
   return (
     <div className="mt-3 space-y-2.5 rounded-lg border border-[#e5e7eb] bg-[#f8fafc] p-3 text-[13px]">
       <div className="flex flex-wrap items-center gap-2">
-        {product.prescription_required ? (
+        {product.prescription_required === true && (
           <span className="rounded bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
-            Rx Required
+            {t('Rx Required')}
           </span>
-        ) : (
+        )}
+        {product.prescription_required === false && (
           <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-            OTC Medicine
+            {t('OTC Medicine')}
           </span>
         )}
         {product.division && (
           <span className="rounded bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-800">
-            Division: {product.division.name}
+            {t('Division')}: {product.division.name}
           </span>
         )}
         {product.dosage_form && (
@@ -59,23 +65,38 @@ export function MedicineMeta({ product }: { product: ProductDetails }) {
 
       {product.salt && (
         <p className="text-slate-700">
-          <strong className="text-slate-900">Salt:</strong> {product.salt.name}
+          <strong className="text-slate-900">{t('Salt')}:</strong> {product.salt.name}
         </p>
       )}
       {product.composition && (
         <p className="text-slate-700">
-          <strong className="text-slate-900">Composition:</strong> {product.composition}
+          <strong className="text-slate-900">{t('Composition')}:</strong> {product.composition}
         </p>
       )}
-      {(product.manufacturer || product.brand) && (
+      {product.brand && (
         <p className="text-slate-700">
-          <strong className="text-slate-900">Manufacturer / Brand:</strong> {product.manufacturer || product.brand}
+          <strong className="text-slate-900">{t('Brand')}:</strong> {product.brand}
+        </p>
+      )}
+      {product.manufacturer && (
+        <p className="text-slate-700">
+          <strong className="text-slate-900">{t('Manufacturer')}:</strong> {product.manufacturer}
+        </p>
+      )}
+      {product.hsn_code && (
+        <p className="text-slate-700">
+          <strong className="text-slate-900">{t('HSN Code')}:</strong> {product.hsn_code}
+        </p>
+      )}
+      {product.storage_instructions && (
+        <p className="text-slate-700">
+          <strong className="text-slate-900">{t('Storage')}:</strong> {product.storage_instructions}
         </p>
       )}
 
       {product.packings && product.packings.length > 0 && (
         <div className="pt-1">
-          <p className="mb-1.5 font-semibold text-slate-900">Available Packings & Batches:</p>
+          <p className="mb-1.5 font-semibold text-slate-900">{t('Available Packings & Batches')}:</p>
           <div className="grid gap-1.5 sm:grid-cols-2">
             {product.packings.map((pk) => (
               <div
@@ -84,8 +105,8 @@ export function MedicineMeta({ product }: { product: ProductDetails }) {
               >
                 <div>
                   <span className="font-semibold text-slate-900">{pk.packing_name}</span>
-                  {pk.batch_number && <span className="ml-1.5 text-slate-500">Batch: {pk.batch_number}</span>}
-                  {pk.expiry_date && <span className="block text-[11px] text-slate-500">Exp: {pk.expiry_date}</span>}
+                  {pk.batch_number && <span className="ml-1.5 text-slate-500">{t('Batch')}: {pk.batch_number}</span>}
+                  {pk.expiry_date && <span className="block text-[11px] text-slate-500">{t('Exp')}: {pk.expiry_date}</span>}
                 </div>
                 <div className="text-right">
                   <span className="font-bold text-teal-700">₹{pk.price}</span>
@@ -101,6 +122,7 @@ export function MedicineMeta({ product }: { product: ProductDetails }) {
 }
 
 export function SameSaltBrands({ productId, saltName }: { productId: number; saltName?: string | null }) {
+  const t = useT();
   const { data = [] } = useQuery({
     queryKey: ['product', 'same-salt', productId],
     queryFn: async () => {
@@ -115,7 +137,7 @@ export function SameSaltBrands({ productId, saltName }: { productId: number; sal
   return (
     <section className="mt-6 rounded-lg border border-[#e5e7eb] bg-white p-4">
       <h2 className="mb-3 text-[18px] font-bold text-slate-900">
-        Same Salt, Different Brands ({saltName})
+        {t('Same Salt, Different Brands')} ({saltName})
       </h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {data.map((peer) => (

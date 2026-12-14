@@ -1,4 +1,4 @@
-"""The look of every mail the system sends: the Pantheia logo, a dark blue title bar, the message, the thank-you
+"""The look of every mail the system sends: the CureMedz logo, a dark blue title bar, the message, the thank-you
 signature, the notices, the app badges and the footer links. It is the Laravel layout (`Supplier/email/partials/
 header_en|es` and `footer_en|es` plus the bottom of each template) in one place, so a mail has the same design whatever
 it says.
@@ -20,10 +20,10 @@ LOGO_WIDTH = 226  # as wide as in the mails people receive from the live system
 TEXT = {
     "en": {
         "thanks": "Thank you,",
-        "team": "The Pantheia Team",
+        "team": "The CureMedz Team",
         "automated": "This is an automated message. Please do not reply.",
         "notice": (
-            "NOTICE: All emails sent to or from the Pantheia.com corporate email system are subject to archival, "
+            "NOTICE: All emails sent to or from the CureMedz India corporate email system are subject to archival, "
             "monitoring and/or review by affiliated personnel."
         ),
         "confidential": (
@@ -34,15 +34,15 @@ TEXT = {
         "address_book": "To ensure delivery to your inbox, please add {email} to your address book.",
         "download": "Download the App!",
         "links": ("Conditions of Use", "Privacy Notice", "Help", "www.pantheia.com"),
-        "copyright": "© {year}, Pantheia.com, Inc. or its affiliates",
+        "copyright": "© {year}, CureMedz India or its affiliates",
         "help_center": "Help Center",
     },
     "es": {
         "thanks": "Gracias,",
-        "team": "El Equipo de Pantheia",
+        "team": "El Equipo de CureMedz",
         "automated": "Este es un mensaje automatizado. Por favor, no respondas.",
         "notice": (
-            "AVISO: Todos los correos electrónicos enviados desde o hacia el sistema corporativo de Pantheia.com están "
+            "AVISO: Todos los correos electrónicos enviados desde o hacia el sistema corporativo de CureMedz India están "
             "sujetos a archivo, monitoreo y/o revisión por parte del personal afiliado."
         ),
         "confidential": (
@@ -55,7 +55,7 @@ TEXT = {
         ),
         "download": "¡Descarga la aplicación!",
         "links": ("Condiciones de Uso", "Aviso de Privacidad", "Ayuda", "www.pantheia.com"),
-        "copyright": "© {year}, Pantheia.com, Inc. or its affiliates",
+        "copyright": "© {year}, CureMedz India or its affiliates",
         "help_center": "Centro de Atención",
     },
 }
@@ -118,7 +118,7 @@ def _header(subject: str) -> str:
     title = escape(subject)
     return (
         '<div style="color: white; text-align: center">'
-        f'<img src="{escape(_asset("logo-2.png"), quote=True)}" alt="Pantheia" width="{LOGO_WIDTH}" '
+        f'<img src="{escape(_asset("logo-2.png"), quote=True)}" alt="CureMedz" width="{LOGO_WIDTH}" '
         f'style="width: {LOGO_WIDTH}px; max-width: 100%; height: auto; margin-top: 20px; display: inline-block" />'
         '<div style="background-color: #002855">'
         '<h1 style="margin: 10px 0 0 0; padding: 15px 0; font-size: 20px; color: white; '

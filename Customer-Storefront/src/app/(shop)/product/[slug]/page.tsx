@@ -8,7 +8,7 @@ import { safeDecode } from '@/lib/format';
 export async function generateMetadata({ params }: PageProps<'/product/[slug]'>): Promise<Metadata> {
   const [{ slug }, language] = await Promise.all([params, getServerLanguage()]);
   const meta = await getProductMeta(safeDecode(slug), language);
-  if (!meta) return { title: 'Product' };
+  if (!meta) return { title: 'Medicine' };
   return {
     title: meta.title,
     description: meta.description,

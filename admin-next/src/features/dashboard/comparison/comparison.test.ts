@@ -58,7 +58,7 @@ describe("toApiFilters", () => {
         categoryId: "7",
         ageGroup: "26-35",
         gender: "female",
-        townshipId: "0",
+        districtId: "0",
       }),
     ).toEqual({ vendor_ids: [3], category_id: 7, age_group: "26-35", gender: "female" });
   });
@@ -181,8 +181,8 @@ describe("comparisonChart", () => {
     ]);
   });
 
-  it("shows money with a dollar sign and counts without", () => {
-    expect(formatMetric("total_sales", 1234.5)).toBe("$1,234.50");
+  it("shows money in rupees and counts without a sign", () => {
+    expect(formatMetric("total_sales", 1234.5)).toBe("₹1,234.50");
     expect(formatMetric("total_orders", 1234)).toBe("1,234");
   });
 });

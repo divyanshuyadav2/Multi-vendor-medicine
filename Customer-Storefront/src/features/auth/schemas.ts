@@ -63,7 +63,7 @@ export const signUpSchema = z
     password: strongPassword,
     password_confirmation: z.string().min(1, 'Password confirmation is required'),
   })
-  // Length depends on the country (Panama: 8 digits). `when` shows it while other fields are still invalid.
+  // Length depends on the country (India: 10 digits). `when` shows it while other fields are still invalid.
   .refine((v) => isValidPhoneLength(v.calling_code, v.mobile), {
     path: ['mobile'],
     message: 'Please enter a valid Phone Number',

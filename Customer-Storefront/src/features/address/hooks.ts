@@ -15,13 +15,6 @@ export const addressKeys = {
   list: (userId: string) => [...addressKeys.all, userId] as const,
 };
 
-export const countriesQuery = (language: string) =>
-  queryOptions({
-    queryKey: ['address-countries', language],
-    queryFn: addressApi.countries,
-    staleTime: REFERENCE_STALE_TIME,
-  });
-
 export const statesQuery = (countryId: string, language: string) =>
   queryOptions({
     queryKey: ['address-states', countryId, language],
@@ -40,12 +33,7 @@ export function useAddresses() {
   });
 }
 
-export function useCountries() {
-  const { language } = useI18n();
-  return useQuery(countriesQuery(language));
-}
-
-/** States of a country, with their districts and townships. Idle until a country is chosen. */
+/** States of a country, with their districts. Idle until a country is chosen. */
 export function useStates(countryId: string) {
   const { language } = useI18n();
   return useQuery(statesQuery(countryId, language));

@@ -102,11 +102,11 @@ describe("what is sent and shown", () => {
       country: "India",
       zip_code: null,
     } as Customer;
-    expect(valuesFromCustomer(c, 2)).toMatchObject({
+    expect(valuesFromCustomer(c)).toMatchObject({
       first_name: "Cam",
       active: false,
       state_id: "7",
-      calling_code: "+507",
+      calling_code: "+91",
       image: null,
       address_1: "",
     });

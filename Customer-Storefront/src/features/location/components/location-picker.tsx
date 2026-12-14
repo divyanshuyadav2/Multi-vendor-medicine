@@ -46,7 +46,7 @@ function PickerBody({ onDone }: { onDone: () => void }) {
 
   const save = (location: UserLocation) => {
     setLocation(location);
-    // Products, prices and stock depend on the country-id header.
+    // Products, prices and stock depend on the location.
     void queryClient.invalidateQueries();
     onDone();
   };

@@ -57,7 +57,7 @@ function DetailBody({ order, onConfirm }: { order: MembershipOrder; onConfirm: (
         <span className="size-2 shrink-0 rounded-full bg-[#16a34a]" aria-hidden />
         {label}
       </span>
-      <span className="font-semibold text-[#16a34a]">− ${money(value)}</span>
+      <span className="font-semibold text-[#16a34a]">− ₹{money(value)}</span>
     </div>
   );
 
@@ -95,14 +95,14 @@ function DetailBody({ order, onConfirm }: { order: MembershipOrder; onConfirm: (
                 </span>
               ) : null}
             </span>
-            <span className="font-semibold text-[#1e1e2f]">${s.subTotal !== null ? money(s.subTotal) : '0.00'}</span>
+            <span className="font-semibold text-[#1e1e2f]">₹{s.subTotal !== null ? money(s.subTotal) : '0.00'}</span>
           </div>
           <div className={row}>
             <span className="text-[#555]">{t('Delivery')}</span>
             {s.delivery === 'free' || s.delivery === null || num(s.delivery) === 0 ? (
               <span className="font-semibold text-[#16a34a]">{t('Free')}</span>
             ) : (
-              <span className="font-semibold text-[#1e1e2f]">${money(s.delivery)}</span>
+              <span className="font-semibold text-[#1e1e2f]">₹{money(s.delivery)}</span>
             )}
           </div>
           {s.isRecurring && num(s.firstDisc) > 0 && discountRow(t('1st Order Discount'), s.firstDisc)}
@@ -111,7 +111,7 @@ function DetailBody({ order, onConfirm }: { order: MembershipOrder; onConfirm: (
           {num(s.taxes) > 0 && (
             <div className={row}>
               <span className="text-[#555]">{t('Tax')}</span>
-              <span className="font-semibold text-[#1e1e2f]">+ ${money(s.taxes)}</span>
+              <span className="font-semibold text-[#1e1e2f]">+ ₹{money(s.taxes)}</span>
             </div>
           )}
           {num(s.theians) > 0 && (
@@ -120,13 +120,13 @@ function DetailBody({ order, onConfirm }: { order: MembershipOrder; onConfirm: (
                 <Image src="/images/orders/wings.png" alt="" width={16} height={16} className="size-4 object-contain" />
                 {t('Theians Used')}
               </span>
-              <span className="font-semibold text-[#7c3aed]">− ${money(s.theians)}</span>
+              <span className="font-semibold text-[#7c3aed]">− ₹{money(s.theians)}</span>
             </div>
           )}
           <div className="my-2 border-t border-dashed border-[#c5d4e0]" />
           <div className={cn(row, 'pt-2')}>
             <span className="text-[13.5px] font-bold text-[#0f1111]">{t('Total Paid')}</span>
-            <span className="text-[17px] font-extrabold text-[#356186]">${paidPrice(order)}</span>
+            <span className="text-[17px] font-extrabold text-[#356186]">₹{paidPrice(order)}</span>
           </div>
         </div>
       </section>

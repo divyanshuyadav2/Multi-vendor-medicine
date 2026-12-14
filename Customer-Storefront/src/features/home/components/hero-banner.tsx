@@ -8,9 +8,9 @@ import { cn } from '@/lib/cn';
 
 /** Static promo banners (1680x320), same as Angular. Move to the CMS when the API supports it. */
 const SLIDES = [
-  { src: '/images/banners/banner-1.jpg', alt: 'CureMedz promotion' },
-  { src: '/images/banners/banner-2.jpg', alt: 'Dairy delights' },
-  { src: '/images/banners/banner-3.jpg', alt: 'Summer collection' },
+  { src: '/images/banners/banner-1.svg', alt: 'Genuine medicines from licensed pharmacies, delivered to your home' },
+  { src: '/images/banners/banner-2.svg', alt: 'Search by medicine name, salt or brand' },
+  { src: '/images/banners/banner-3.svg', alt: 'Never run out of your medicines with recurring orders' },
 ];
 
 const AUTOPLAY_MS = 2500;

@@ -38,7 +38,6 @@ export const ENDPOINTS = {
   common: {
     countries: 'country/list-all',
     statesByCountry: 'state_by_country/list',
-    panamaProvinces: 'panama_province',
     cms: 'cms',
   },
 
@@ -126,7 +125,7 @@ export const ENDPOINTS = {
     makeDefault: 'address/create/default',
     /** GET { type: 'default' } -> the countries we deliver to. */
     countries: 'country/list',
-    /** GET { country_id } -> states with their districts and townships. */
+    /** GET { country_id } -> states with their districts. */
     states: 'state_by_country/list',
   },
 
@@ -169,13 +168,8 @@ export const ENDPOINTS = {
   vendor: {
     /** POST { email } -> mail_exists 0 (new), 1 (unverified, OTP sent) or 2 (taken). */
     verifyEmail: 'verify_email',
-    panamaSignup: 'vendor/signup',
-    panamaSaveDetails: 'vendor/save_user_details',
-    panamaRegister: 'vendor/panama_signup',
-    panamaWebRegister: 'vendor-signup-panama-web',
-    /** POST { email } -> the saved registration (both marketplaces). */
+    /** POST { email } -> the saved registration. */
     signupDetails: 'vendor-signup-details',
-    panamaSavedDetails: 'vendor/panama/user_details',
     indiaSaveDetails: 'vendor/india/save_user_details',
     indiaSavedDetails: 'vendor/india/user_details',
     indiaWebRegister: 'vendor-signup-india-web',

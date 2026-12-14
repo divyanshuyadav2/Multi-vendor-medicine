@@ -14,8 +14,6 @@ class BulkRow:
     brand: str
     name: str
     code_type: str
-    gtin: str
-    mpn: str
     sku: str
     category_ids: list[int]
     price: Decimal
@@ -117,8 +115,6 @@ def parse_row(cells: dict[str, str], number: int) -> BulkRow | str | None:
         brand=cells.get("brand", "").strip(),
         name=name,
         code_type=cells.get("product_code_type", "").strip(),
-        gtin=cells.get("gtin", "").strip(),
-        mpn=cells.get("mpn", "").strip(),
         sku=sku,
         category_ids=category_ids,
         price=price,

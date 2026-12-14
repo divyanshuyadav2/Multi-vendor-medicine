@@ -3,13 +3,15 @@ district and one per state; here the districts, townships and regions of the wan
 
 from collections import defaultdict
 
+from apps.common.api import INDIA_COUNTRY_ID
+
 from .models import Bank, BankAccountType, Country, District, Region, State, Township
 
 
 def countries(*, default_only: bool = False, keyword: str = "") -> list[dict]:
     qs = Country.objects.filter(is_deleted=False, name__icontains=keyword)
-    if default_only:
-        qs = qs.filter(default=True)
+    if default_only:  # the marketplaces: India is the only one
+        qs = qs.filter(pk=INDIA_COUNTRY_ID)
     return [{"id": c.pk, "name": c.name, "code": c.code, "default": c.default} for c in qs.order_by("name")]
 
 

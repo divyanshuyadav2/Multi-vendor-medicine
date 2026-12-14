@@ -54,7 +54,7 @@ def test_list_has_parent_names_attributes_and_a_path(world):
 def test_list_filters_sort_and_country(world):
     category(world, "Banana")
     category(world, "Apple", status=False)
-    category(world, "Other country", country="panama")
+    category(world, "Other country", country="other")
     admin = make_user()
     names = lambda q: [r["category_name"] for r in api(admin).get(f"/api/v1/category/list?{q}").json()["records"]]  # noqa: E731
     assert names("orderby=category_name&orderto=asc") == ["Apple", "Banana"]
@@ -62,10 +62,8 @@ def test_list_filters_sort_and_country(world):
     assert names("keyword=ppl") == ["Apple"]
     assert names("status=0") == ["Apple"]
     assert names("orderby=name;drop") == ["Apple", "Banana"]  # unknown column: newest first
-    assert (
-        api(admin).get("/api/v1/category/list", HTTP_COUNTRY_ID="2").json()["records"][0]["category_name"]
-        == "Other country"
-    )
+    other = [r["category_name"] for r in api(admin).get("/api/v1/category/list", HTTP_COUNTRY_ID="2").json()["records"]]
+    assert "Other country" not in other  # India is the only marketplace: the header is ignored
     assert api(admin).get("/api/v1/category/list?per_page=1&page=2").json()["paginate"][0]["total_records"] == 2
 
 
@@ -122,7 +120,7 @@ def test_parent_rules(world):
     assert same["status"] is False and "same category" in same["message"]
     loop = client.post(f"/api/v1/category/update/{a.pk}", {**form, "parent_id": b.pk}, format="json").json()
     assert loop["status"] is False and "own sub-categories" in loop["message"]
-    other = category(world, "Pan", country="panama")
+    other = category(world, "Pan", country="other")
     assert (
         client.post("/api/v1/category/create", {**form, "parent_id": other.pk}, format="json").json()["status"] is False
     )
@@ -188,7 +186,7 @@ def test_category_tree_is_nested_and_shows_inactive(world):
     root = category(world, "Root")
     kid = category(world, "Kid", parent=root, status=False)
     category(world, "Grand", parent=kid)
-    category(world, "Other country", country="panama")
+    category(world, "Other country", country="other")
     category(world, "Deleted", parent=root, is_deleted=True)
     tree = api(make_user()).get("/api/v1/category/tree").json()["records"]
     assert [n["category_name"] for n in tree] == ["Root"]

@@ -31,19 +31,16 @@ urlpatterns = [
     path("admin/comments", VendorCommentsView.as_view()),
     path("admin/comments/update-status", VendorCommentStatusView.as_view()),
     # Vendor onboarding (storefront Phase 6)
-    path("vendor-signup-panama-web", onboarding.PanamaWebSignupView.as_view()),
     path("vendor-signup-india-web", onboarding.IndiaWebSignupView.as_view()),
     path("vendor/signup", onboarding.VendorSignupView.as_view()),
-    path("vendor/panama_signup", onboarding.PanamaSignupView.as_view()),
     path("vendor-signup-details", onboarding.SignupDetailsView.as_view()),
     path("vendor-legal-name/verify", onboarding.LegalNameView.as_view()),
     path("verify/ifsc", onboarding.VerifyIfscView.as_view()),
     path("vendor-document-upload", onboarding.DocumentUploadView.as_view()),
     path("get-documents", onboarding.DocumentListView.as_view()),
     path("delete-document", onboarding.DocumentDeleteView.as_view()),
-    path("vendor/save_user_details", onboarding.SavePanamaDetailsView.as_view()),
+    path("vendor/save_user_details", onboarding.OtherMarketplaceDetailsView.as_view()),  # refused: India only
     path("vendor/india/save_user_details", onboarding.SaveIndiaDetailsView.as_view()),
-    path("vendor/panama/user_details", onboarding.PanamaDetailsView.as_view()),
     path("vendor/india/user_details", onboarding.IndiaDetailsView.as_view()),
     # Storefront: follow a store (Phase 5)
     path("store/follow", follows.StoreFollowView.as_view()),

@@ -3,8 +3,6 @@ export interface StoreRow {
   id: number;
   store_name: string;
   city: string;
-  township: string;
-  neighborhood: string;
   email: string | null;
   calling_code: string | null;
   mobile: string | null;
@@ -29,15 +27,12 @@ export interface StorePlace {
   state_id: number | null;
   state_name: string | null;
   city: string | null;
-  township: string | null;
-  neighborhood: string | null;
   address_1: string | null;
   address_2: string | null;
 }
 
 export interface StoreAddress extends StorePlace {
   store_name: string;
-  address_line_1: string | null;
   latitude: string | null;
   longitude: string | null;
   store_logo_url: string | null;
@@ -87,13 +82,5 @@ export interface StoreDetail {
   open_hours: StoreHours[];
   images: StoreFile[];
   staff: StoreStaffMember[];
-  documents: Record<
-    | "bank_account_statement_or_credit_card_statement"
-    | "certificate_of_public_registry"
-    | "business_license"
-    | "utility_bill"
-    | "identity"
-    | "store",
-    StoreDocumentFile[]
-  >;
+  documents: Partial<Record<"identity" | "store", StoreDocumentFile[]>>;
 }

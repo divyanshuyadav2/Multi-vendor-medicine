@@ -62,6 +62,8 @@ def clean_permission(raw, user) -> str:
         actions = {}
         for item in module.get("permission") or []:
             action = str(item.get("name", "")) if isinstance(item, dict) else ""
+            if name == "Select Marketplace" and name in catalog and action not in catalog[name]:
+                continue  # an old role still names a marketplace that is gone (India is the only one): dropped
             if name in catalog and action not in catalog[name]:
                 raise RoleError(f"Unknown action '{action}' for '{name}'.")
             actions[action] = bool(item.get("is_checked")) if isinstance(item, dict) else False

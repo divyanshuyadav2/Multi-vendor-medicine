@@ -48,7 +48,7 @@ interface VendorSignupShellProps<TDetails, TLegalName> {
 }
 
 /**
- * A marketplace's registration steps under ?email=&user_id=[&tkn=]. Waits for
+ * The registration steps under ?email=&user_id=[&tkn=]. Waits for
  * the saved registration so every step starts pre-filled and the stepper
  * resumes where the vendor left off.
  */

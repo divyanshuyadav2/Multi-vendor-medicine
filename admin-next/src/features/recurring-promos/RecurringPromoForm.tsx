@@ -213,7 +213,7 @@ export function RecurringPromoForm({ promoId }: { promoId?: number }) {
                 />
               </Field>
 
-              <Field label="Select Products" required error={errors.products?.message}>
+              <Field label="Select Medicines" required error={errors.products?.message}>
                 <Controller
                   control={control}
                   name="products"

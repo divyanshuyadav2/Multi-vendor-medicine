@@ -4,8 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type 
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
 import { cn } from '@/lib/cn';
 
-/** Angular: componentRestrictions { country: ['pa', 'in'] }, types ['address']. */
-const COUNTRIES = ['pa', 'in'];
+/** Addresses in India only (componentRestrictions), types ['address']. */
+const COUNTRIES = ['in'];
 const DEBOUNCE_MS = 250;
 
 interface StreetAutocompleteProps extends Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'onSelect'> {

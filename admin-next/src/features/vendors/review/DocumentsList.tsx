@@ -11,6 +11,15 @@ const NAMES: Record<string, string> = {
   certificate: "Business Certificate",
   license: "Business License",
   bill: "Proof of Address",
+  drug_licence: "Drug Licence (Form 20/21, 20A/21A, 20B/21B)",
+  pharmacist_registration: "Registered Pharmacist Certificate",
+  gst_certificate: "GST Registration Certificate",
+  pan_card: "PAN Card",
+  aadhaar_card: "Aadhaar Card",
+  passport_photo: "Passport-size Photograph",
+  cancelled_cheque: "Cancelled Cheque / Bank Statement",
+  shop_establishment: "Shop & Establishment / Trade Licence",
+  address_proof: "Shop Address Proof",
 };
 const typeName = (type: string) =>
   NAMES[type] ?? type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());

@@ -12,12 +12,12 @@ export const DIMENSIONS: { id: Dimension; label: string }[] = [
   { id: "gender", label: "Gender" },
   { id: "age_group", label: "Age Group" },
   { id: "state", label: "State" },
-  { id: "product", label: "Top Products" },
+  { id: "product", label: "Top Medicines" },
 ];
 
 export type Measure = "sales" | "orders" | "units";
 export const MEASURES: { id: Measure; label: string }[] = [
-  { id: "sales", label: "Sales ($)" },
+  { id: "sales", label: "Sales (₹)" },
   { id: "orders", label: "Orders" },
   { id: "units", label: "Units" },
 ];

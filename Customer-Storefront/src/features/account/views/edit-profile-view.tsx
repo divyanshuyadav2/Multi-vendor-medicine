@@ -279,9 +279,7 @@ function MobileForm({ profile }: { profile: Profile }) {
     : !mobile
       ? t('Please enter Phone Number')
       : mobile.length < rule.min || mobile.length > rule.max
-        ? rule.min === 8 && rule.max === 8
-          ? t('Panama phone number must be exactly 8 digits')
-          : t('Please enter a valid Phone Number')
+        ? t('Please enter a valid Phone Number')
         : undefined;
 
   const close = () => {

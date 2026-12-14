@@ -23,7 +23,7 @@ def world(db, settings):
         setattr(FakeGateway, name, {})
     FakeGateway.plans, FakeGateway.plan_calls, FakeGateway.cancelled, FakeGateway.plan_decline = [], [], [], None
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
     now = timezone.now()
     GeneralSetting.objects.create(key_name="product_id", value="prod_members", created_at=now, updated_at=now)
@@ -304,20 +304,16 @@ def test_staff_see_their_vendors_membership_but_cannot_change_it():
 
 def test_a_vendor_sees_only_their_own_subscriptions_and_an_admin_sees_the_countrys_vendors():
     v, w = vendor(), vendor("w@e.com")
-    panama = vendor("p@e.com", country=2)
-    for who in (v, w, panama):
+    old = vendor("p@e.com", country=2)  # a vendor of a former marketplace
+    for who in (v, w, old):
         started(who) if who is v else subscribe(who, "Basic", card_for(who, f"pm_{who.pk}"))
     assert len(api(v).get("/api/v1/admin/subscription-list").json()["records"]) == 1
     admin = person("admin", "a@e.com")
     seen = api(admin).get("/api/v1/admin/subscription-list").json()
     assert {r["vendor_email"] for r in seen["records"]} == {"v@e.com", "w@e.com"}  # India only
     assert seen["active_subscription"] is None
-    assert (
-        api(person("admin", "a2@e.com"), country=2)
-        .get("/api/v1/admin/subscription-list")
-        .json()["records"][0]["vendor_email"]
-        == "p@e.com"
-    )
+    other = api(person("admin", "a2@e.com"), country=2).get("/api/v1/admin/subscription-list").json()["records"]
+    assert {r["vendor_email"] for r in other} == {"v@e.com", "w@e.com"}  # the country-2 header is ignored
 
 
 def test_the_list_filters_sorts_and_pages():

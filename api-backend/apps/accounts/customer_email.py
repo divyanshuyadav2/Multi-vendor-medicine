@@ -30,7 +30,7 @@ TOKEN_TYPE = "login_token"  # noqa: S105 (the name of a kind of token, not a pas
 
 TEXT = {
     "en": {
-        "code_subject": "OTP for Edit Profile, Pantheia!!",
+        "code_subject": "OTP for Edit Profile, CureMedz!!",
         "code_body": (
             "Hello {name},\n\nYour verification code to change your email is {code}. "
             "It is valid for {minutes} minutes.\nIf you did not ask for it, ignore this email."
@@ -39,7 +39,7 @@ TEXT = {
         "done_body": "Hello {name},\n\nThe email of your account was changed to {email}.",
     },
     "es": {
-        "code_subject": "¡OTP para editar el perfil, Pantheia!",
+        "code_subject": "¡OTP para editar el perfil, CureMedz!",
         "code_body": (
             "Hola {name},\n\nTu código de verificación para cambiar tu correo es {code}. "
             "Es válido durante {minutes} minutos.\nSi no lo pediste, ignora este correo."

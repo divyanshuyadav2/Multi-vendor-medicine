@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { CountrySelect, StateSelect } from "@/shared/reference/ReferenceSelects";
+import { StateSelect } from "@/shared/reference/ReferenceSelects";
 import { Checkbox } from "@/shared/ui/Checkbox";
 import { Input } from "@/shared/ui/Input";
 import { Switch } from "@/shared/ui/Switch";
@@ -81,16 +81,13 @@ describe("digits only", () => {
 });
 
 describe("PhoneInput", () => {
-  it("offers India and Panama codes and reports changes", () => {
-    const onDialCodeChange = vi.fn();
-    render(<PhoneInput dialCode="+91" onDialCodeChange={onDialCodeChange} aria-label="mobile" />);
+  it("offers only India's code", () => {
+    render(<PhoneInput dialCode="+91" onDialCodeChange={vi.fn()} aria-label="mobile" />);
     const select = screen.getByLabelText("Country calling code");
     expect(Array.from(select.querySelectorAll("option")).map((o) => o.textContent)).toEqual([
       "IN +91",
-      "PA +507",
     ]);
-    fireEvent.change(select, { target: { value: "+507" } });
-    expect(onDialCodeChange).toHaveBeenCalledWith("+507");
+    expect(select).toHaveValue("+91");
   });
   it("inside a Field, the label belongs to the number input and ids stay unique", () => {
     const { container } = render(
@@ -179,7 +176,7 @@ describe("react-hook-form + zod together", () => {
   });
 });
 
-describe("Country and state selects", () => {
+describe("State select", () => {
   const wrap = (ui: React.ReactNode) => (
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -188,20 +185,6 @@ describe("Country and state selects", () => {
     </QueryClientProvider>
   );
   beforeEach(() => get.mockReset());
-
-  it("loads countries from country/list", async () => {
-    get.mockResolvedValue({
-      status: true,
-      records: [
-        { id: 1, name: "India" },
-        { id: 2, name: "Panama" },
-      ],
-    });
-    render(wrap(<CountrySelect aria-label="country" />));
-    expect(await screen.findByRole("option", { name: "Panama" })).toBeInTheDocument();
-    expect(get.mock.calls[0][0]).toBe("country/list");
-    expect(screen.getByRole("option", { name: "Country" })).toHaveValue("");
-  });
 
   it("does not request states until a country is chosen, then asks for that country", async () => {
     get.mockResolvedValue({ status: true, records: [{ id: 9, name: "Goa" }] });

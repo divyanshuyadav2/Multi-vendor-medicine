@@ -16,7 +16,7 @@ import { membershipApi } from './api';
 
 /** Stripe needs ISO country codes (Angular cardCountries). */
 const COUNTRIES = [
-  { code: 'PA', name: 'Panama' },
+  { code: 'IN', name: 'India' },
   { code: 'US', name: 'United States' },
 ];
 
@@ -41,7 +41,7 @@ function initialBilling(card: SavedCard | null): Billing {
   return {
     name: details.name ?? '',
     exp: card?.card?.exp_month ? `${String(card.card.exp_month).padStart(2, '0')}/${String(card.card.exp_year ?? '').slice(-2)}` : '',
-    country: COUNTRIES.find((c) => c.code.toLowerCase() === country || c.name.toLowerCase() === country)?.code ?? 'PA',
+    country: COUNTRIES.find((c) => c.code.toLowerCase() === country || c.name.toLowerCase() === country)?.code ?? 'IN',
     line1: address.line1 ?? '',
     line2: address.line2 ?? '',
     city: address.city ?? '',

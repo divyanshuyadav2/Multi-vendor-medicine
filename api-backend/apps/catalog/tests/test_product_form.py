@@ -50,8 +50,6 @@ def form(shop, **over):
         "category_id": shop["category"].pk,
         "product_name": "Phone X",
         "product_sku": "SKU-1",
-        "gtin": "123",
-        "mpn": "M1",
         "brand": "Acme",
         "price": "100",
         "quantity": 5,
@@ -148,7 +146,7 @@ def test_update_replaces_gallery_and_attributes_and_keeps_status_and_country(sho
     client = api(make_user())
     client.post("/api/v1/product/create", form(shop), format="json")
     p = Product.objects.get()
-    Product.objects.filter(pk=p.pk).update(status=False, country=world["panama"])
+    Product.objects.filter(pk=p.pk).update(status=False, country=world["other"])
     body = form(
         shop,
         product_name="Phone Y",

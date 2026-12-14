@@ -1,26 +1,7 @@
 import { z } from "zod";
+import { INDIA_CALLING_CODE } from "@/core/config/country";
 import type { StoredImage } from "@/shared/upload/uploadApi";
 import type { StoreDetail, StoreDocumentFile } from "../types";
-
-export const INDIA = 1;
-export const PANAMA = 2;
-
-/** The papers a store has. `kind` is what the server stores, `key` is the name in a store's record. */
-export const DOCUMENT_KINDS = [
-  {
-    kind: "bank_or_credit",
-    key: "bank_account_statement_or_credit_card_statement",
-    label: "Bank Account or Credit Card Statement",
-  },
-  {
-    kind: "certificate",
-    key: "certificate_of_public_registry",
-    label: "Certificate of Public Registry",
-  },
-  { kind: "license", key: "business_license", label: "Business License" },
-  { kind: "bill", key: "utility_bill", label: "Utility Bill" },
-] as const;
-export type DocumentKind = (typeof DOCUMENT_KINDS)[number]["kind"];
 
 export const DAYS = [
   "Sunday",
@@ -54,18 +35,15 @@ export interface StoreFormValues {
   mobile: string;
   state_id: string;
   city: string;
-  township: string;
-  neighborhood: string;
-  address_line_1: string;
   address_1: string;
   address_2: string;
   latitude: string;
   longitude: string;
   open_hours: OpeningHour[];
   images: StoredImage[];
-  /** India's identity paper: which it is (Aadhar or Voter card), and the file in `documents.identity`. */
+  /** The store's identity paper: which it is (Aadhar or Voter card), and the file in `documents.identity`. */
   identity_type: string;
-  documents: Record<DocumentKind | "identity", StoreDocumentFile[]>;
+  documents: { identity: StoreDocumentFile[] };
   staff_ids: number[];
   bank_state_id: string;
   bank_name: string;
@@ -76,20 +54,10 @@ export interface StoreFormValues {
   bank_address_1: string;
   bank_address_2: string;
   bank_city: string;
-  bank_township: string;
-  bank_neighborhood: string;
 }
 
-const emptyDocuments = (): StoreFormValues["documents"] => ({
-  bank_or_credit: [],
-  certificate: [],
-  license: [],
-  bill: [],
-  identity: [],
-});
-
 /** A new store: an 8 digit number ties the uploads to it before it exists (the old form made one the same way). */
-export function emptyStore(countryId: number, incrementId: string): StoreFormValues {
+export function emptyStore(incrementId: string): StoreFormValues {
   return {
     increment_id: incrementId,
     store_name: "",
@@ -98,20 +66,17 @@ export function emptyStore(countryId: number, incrementId: string): StoreFormVal
     identity_type: "",
     email: "",
     website: "",
-    calling_code: countryId === PANAMA ? "+507" : "+91",
+    calling_code: INDIA_CALLING_CODE,
     mobile: "",
     state_id: "",
     city: "",
-    township: "",
-    neighborhood: "",
-    address_line_1: "",
     address_1: "",
     address_2: "",
     latitude: "",
     longitude: "",
     open_hours: defaultHours(),
     images: [],
-    documents: emptyDocuments(),
+    documents: { identity: [] },
     staff_ids: [],
     bank_state_id: "",
     bank_name: "",
@@ -122,69 +87,35 @@ export function emptyStore(countryId: number, incrementId: string): StoreFormVal
     bank_address_1: "",
     bank_address_2: "",
     bank_city: "",
-    bank_township: "",
-    bank_neighborhood: "",
   };
 }
 
 export const newIncrementId = () => String(Math.floor(10_000_000 + Math.random() * 90_000_000));
 
 // ------------------------------------------------------------------------------------------ checking
-/** What a store needs before it goes live, by country (the same rules the server applies). */
-const BANK_REQUIRED: [keyof StoreFormValues, string][] = [
+/** What a store needs before it goes live (the same rules the server applies). */
+const REQUIRED: [keyof StoreFormValues, string][] = [
+  ["store_name", "Store name"],
+  ["identity_type", "Document type"],
+  ["website", "Website url"],
+  ["ruc", "GSTIN"],
+  ["store_reg_id", "Store registration id"],
+  ["email", "Email"],
+  ["mobile", "Phone number"],
+  ["state_id", "State"],
+  ["address_1", "Address line 1"],
+  ["address_2", "Address line 2"],
+  ["city", "City"],
   ["bank_name", "Bank"],
   ["account_holder_name", "Account holder name"],
   ["account_number", "Account number"],
   ["account_type", "Account type"],
+  ["bank_state_id", "Bank state"],
+  ["bank_address_1", "Bank address line 1"],
+  ["bank_city", "Bank city"],
 ];
-const REQUIRED: Record<number, [keyof StoreFormValues, string][]> = {
-  [INDIA]: [
-    ["store_name", "Store name"],
-    ["identity_type", "Document type"],
-    ["website", "Website url"],
-    ["ruc", "RUC"],
-    ["store_reg_id", "Store registration id"],
-    ["email", "Email"],
-    ["mobile", "Phone number"],
-    ["state_id", "State"],
-    ["address_1", "Address line 1"],
-    ["address_2", "Address line 2"],
-    ["city", "City"],
-    ...BANK_REQUIRED,
-    ["bank_state_id", "Bank state"],
-    ["bank_address_1", "Bank address line 1"],
-    ["bank_city", "Bank city"],
-  ],
-  [PANAMA]: [
-    ["store_name", "Store name"],
-    ["ruc", "RUC"],
-    ["email", "Email"],
-    ["website", "Business website"],
-    ["mobile", "Phone number"],
-    ["address_line_1", "Store pin location"],
-    ["state_id", "Province"],
-    ["city", "District"],
-    ["township", "Township"],
-    ["neighborhood", "Neighborhood"],
-    ["address_1", "Street or avenue"],
-    ["address_2", "Name of building, floor, office no., etc."],
-    ["latitude", "Map pin latitude"],
-    ["longitude", "Map pin longitude"],
-    ...BANK_REQUIRED,
-    ["bank_state_id", "Bank province"],
-    ["bank_address_1", "Bank street or avenue"],
-    ["bank_address_2", "Bank name of building, floor, office no., etc."],
-    ["bank_city", "Bank district"],
-    ["bank_township", "Bank township"],
-    ["bank_neighborhood", "Bank neighborhood"],
-  ],
-};
-/** How many digits a phone number may have in each country: India has exactly 10, Panama 7 or 8. */
-const PHONE_DIGITS: Record<number, { min: number; max: number }> = {
-  [INDIA]: { min: 10, max: 10 },
-  [PANAMA]: { min: 7, max: 8 },
-};
-export const phoneLimits = (countryId: number) => PHONE_DIGITS[countryId] ?? PHONE_DIGITS[INDIA];
+/** How many digits a store's (Indian) phone number has: exactly 10. */
+export const PHONE_LIMITS = { min: 10, max: 10 } as const;
 const WEBSITE = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/\S*)?$/i;
 
 const text = z.string().trim();
@@ -203,9 +134,6 @@ const base = z.object({
   ),
   state_id: text,
   city: text,
-  township: text,
-  neighborhood: text,
-  address_line_1: text,
   address_1: text,
   address_2: text,
   latitude: text.refine((v) => v === "" || Number.isFinite(Number(v)), "Must be a number"),
@@ -230,24 +158,22 @@ const base = z.object({
   bank_address_1: text,
   bank_address_2: text,
   bank_city: text,
-  bank_township: text,
-  bank_neighborhood: text,
 });
 
 /**
- * The rules for a store. A finished store needs the fields of its country; a draft (`draft: true`) needs none, but
- * what is filled in must still be valid. Opening hours must close after they open.
+ * The rules for a store. A finished store needs every required field; a draft (`draft: true`) needs none, but what is
+ * filled in must still be valid. Opening hours must close after they open.
  */
-export function storeSchema(countryId: number, draft = false) {
+export function storeSchema(draft = false) {
   return base.superRefine((v, ctx) => {
     if (!draft) {
-      for (const [field, label] of REQUIRED[countryId] ?? REQUIRED[INDIA]) {
+      for (const [field, label] of REQUIRED) {
         if (!String(v[field as keyof typeof v] ?? "").trim())
           ctx.addIssue({ code: "custom", path: [field], message: `${label} is required` });
       }
     }
     const digits = v.mobile.replace(/\D/g, "").length;
-    const { min, max } = phoneLimits(countryId);
+    const { min, max } = PHONE_LIMITS;
     const phone = (message: string) => ctx.addIssue({ code: "custom", path: ["mobile"], message });
     if (digits > max) {
       phone(
@@ -274,8 +200,8 @@ export function storeSchema(countryId: number, draft = false) {
 }
 
 /** What is wrong with a draft: the field and the message, nothing when it can be saved. */
-export function draftProblems(values: StoreFormValues, countryId: number) {
-  const result = storeSchema(countryId, true).safeParse(values);
+export function draftProblems(values: StoreFormValues) {
+  const result = storeSchema(true).safeParse(values);
   return result.success
     ? []
     : result.error.issues.map((i) => ({ field: i.path.join("."), message: i.message }));
@@ -290,11 +216,8 @@ export const DETAILS_FIELDS = [
   "email",
   "website",
   "mobile",
-  "address_line_1",
   "state_id",
   "city",
-  "township",
-  "neighborhood",
   "address_1",
   "address_2",
   "latitude",
@@ -311,16 +234,11 @@ export const BANK_FIELDS = [
   "bank_address_1",
   "bank_address_2",
   "bank_city",
-  "bank_township",
-  "bank_neighborhood",
 ] as const satisfies readonly (keyof StoreFormValues)[];
 
-/** The papers a store must upload before it is published: four in Panama, one identity paper in India. */
-export function missingDocuments(v: StoreFormValues, countryId: number): string[] {
-  if (countryId !== PANAMA) return v.documents.identity.length === 0 ? ["Store Document"] : [];
-  return DOCUMENT_KINDS.filter(({ kind }) => v.documents[kind].length === 0).map(
-    ({ label }) => label,
-  );
+/** The paper a store must upload before it is published: its identity paper. */
+export function missingDocuments(v: StoreFormValues): string[] {
+  return v.documents.identity.length === 0 ? ["Store Document"] : [];
 }
 
 // ------------------------------------------------------------------------------------------ to and from the server
@@ -341,12 +259,9 @@ export function buildStorePayload(v: StoreFormValues, extra: { storeId?: number 
     latitude: v.latitude,
     longitude: v.longitude,
     state_id: num(v.state_id),
-    address_line_1: v.address_line_1,
     address_1: v.address_1,
     address_2: v.address_2,
     city: v.city,
-    township: v.township,
-    neighborhood: v.neighborhood,
     open_hours: v.open_hours.map(({ day, status, from, to }) =>
       status === "open" ? { day, status, from, to } : { day, status },
     ),
@@ -361,8 +276,6 @@ export function buildStorePayload(v: StoreFormValues, extra: { storeId?: number 
     bank_address_1: v.bank_address_1,
     bank_address_2: v.bank_address_2,
     bank_city: v.bank_city,
-    bank_township: v.bank_township,
-    bank_neighborhood: v.bank_neighborhood,
   };
 }
 
@@ -374,11 +287,9 @@ export const identityType = (docType: string | null | undefined) =>
   !docType ? "" : docType.toLowerCase().includes("voter") ? "Voter card" : "Aadhar";
 
 /** The form's values for a store that already exists. */
-export function valuesFromDetail(d: StoreDetail, countryId: number): StoreFormValues {
-  const blank = emptyStore(countryId, s(d.increment_id));
-  const docs = emptyDocuments();
-  for (const { kind, key } of DOCUMENT_KINDS) docs[kind] = d.documents[key] ?? [];
-  docs.identity = (d.documents.identity ?? []).slice(0, 1);
+export function valuesFromDetail(d: StoreDetail): StoreFormValues {
+  const blank = emptyStore(s(d.increment_id));
+  const docs = { identity: (d.documents.identity ?? []).slice(0, 1) };
   const hours = d.open_hours.length
     ? DAYS.map((day) => {
         const found = d.open_hours.find((h) => h.day === day);
@@ -406,9 +317,6 @@ export function valuesFromDetail(d: StoreDetail, countryId: number): StoreFormVa
     mobile: s(d.mobile),
     state_id: s(a.state_id),
     city: s(a.city),
-    township: s(a.township),
-    neighborhood: s(a.neighborhood),
-    address_line_1: s(a.address_line_1),
     address_1: s(a.address_1),
     address_2: s(a.address_2),
     latitude: s(a.latitude),
@@ -428,7 +336,5 @@ export function valuesFromDetail(d: StoreDetail, countryId: number): StoreFormVa
     bank_address_1: s(b.address_1),
     bank_address_2: s(b.address_2),
     bank_city: s(b.city),
-    bank_township: s(b.township),
-    bank_neighborhood: s(b.neighborhood),
   };
 }

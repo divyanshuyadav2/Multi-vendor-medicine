@@ -13,7 +13,6 @@ import { TaxPayerSelect } from '../../shared/components/tax-payer-select';
 import { VendorCard } from '../../shared/components/vendor-card';
 import type { VendorStepProps } from '../../shared/components/vendor-signup-shell';
 import { useSaveVendorStep, useVendorCountries } from '../../shared/hooks';
-import { MARKETPLACE } from '../../shared/types';
 import { BENEFICIAL_OWNER_TYPES, EMPTY_PAYER, emptyTaxMailing, taxDefaults, taxPayload, taxSchema, type TaxValues } from '../schema';
 import type { IndiaDetails } from '../types';
 import { INDIA_NEXT_CLASS } from './styles';
@@ -25,7 +24,7 @@ const MAILING: AddressFields<TaxValues> = { state: 'mailing_address.mailing_stat
 /** Step 4, "Tax Details". */
 export const TaxStep = memo(function TaxStep({ saved, query, active, onPrevious, onComplete, onNext }: VendorStepProps<IndiaDetails>) {
   const t = useT();
-  const save = useSaveVendorStep(MARKETPLACE.india, query.email, { onComplete, onNext });
+  const save = useSaveVendorStep(query.email, { onComplete, onNext });
   const { data: countries } = useVendorCountries(active);
   const countryNames = useMemo(() => countries?.map((country) => country.name) ?? [], [countries]);
   const [defaultValues] = useState(() => taxDefaults(saved?.userTaxDetails, saved?.userBankDetails));

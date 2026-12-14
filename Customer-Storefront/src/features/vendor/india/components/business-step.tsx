@@ -11,7 +11,6 @@ import { StepActions } from '../../shared/components/step-actions';
 import { VendorCard } from '../../shared/components/vendor-card';
 import type { BusinessStepProps } from '../../shared/components/vendor-signup-shell';
 import { useSaveVendorStep } from '../../shared/hooks';
-import { MARKETPLACE } from '../../shared/types';
 import { businessDefaults, businessPayload, businessSchema, type BusinessValues } from '../schema';
 import type { IndiaDetails, IndiaLegalNameForm } from '../types';
 import { INDIA_NEXT_CLASS } from './styles';
@@ -29,7 +28,7 @@ export const BusinessStep = memo(function BusinessStep({
   onNext,
 }: BusinessStepProps<IndiaDetails, IndiaLegalNameForm>) {
   const t = useT();
-  const save = useSaveVendorStep(MARKETPLACE.india, query.email, { onComplete, onNext });
+  const save = useSaveVendorStep(query.email, { onComplete, onNext });
   const [defaultValues] = useState(() => businessDefaults(saved?.userBusinessDetails));
   const form = useForm<BusinessValues>({
     resolver: zodResolver(businessSchema),

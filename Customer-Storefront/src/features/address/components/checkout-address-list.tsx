@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { notify } from '@/lib/notify';
 import { useMakeDefaultAddress, useRemoveAddress } from '../hooks';
 import type { Address } from '../types';
-import { isDefaultAddress, neighbourhoodOf, stateNameOf, titleCase } from '../utils';
+import { isDefaultAddress, stateNameOf, titleCase } from '../utils';
 import { AddressFormDialog } from './address-form-dialog';
 
 export interface CheckoutAddressListProps {
@@ -248,13 +248,9 @@ function AddressLines({ address, name, variant }: { address: Address; name: stri
         {address.address_1} {address.address}
       </div>
       {variant === 'default' ? (
-        // Angular: "city, township neighborhood state - zip"
+        // "district / city, state - PIN code"
         <span>
-          {address.city},{' '}
-          <span>
-            {address.township} {neighbourhoodOf(address)}
-          </span>{' '}
-          {stateNameOf(address)} - {address.zip_code}
+          {address.city}, {stateNameOf(address)} - {address.zip_code}
         </span>
       ) : (
         <>

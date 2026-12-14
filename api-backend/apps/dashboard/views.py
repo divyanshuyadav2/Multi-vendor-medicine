@@ -119,13 +119,12 @@ class SubcategoriesView(APIView):
 
 
 class DistrictsView(APIView):
-    """GET get-districts-by-country?country_id= (default: the selected country)."""
+    """GET get-districts-by-country: India's districts (India is the only marketplace; a `country_id` is not read)."""
 
     policy = requires("Dashboard", "VIEW")
 
     def get(self, request):
-        asked = request.query_params.get("country_id", "")
-        return ok(records=lookups.districts_of(int(asked) if asked.isdigit() else country_id_from(request)))
+        return ok(records=lookups.districts_of(country_id_from(request)))
 
 
 class TownshipsView(APIView):

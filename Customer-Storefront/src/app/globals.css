@@ -24,11 +24,33 @@
   --color-body: #525252;
   --color-line: #989898;
   --color-line-soft: #ebecee;
-  --color-danger: #f10505;
+  --color-danger: #f46a6a;
 
-  /* Angular body text: Roboto 14px/20px, Bootstrap's #212529. */
-  --font-sans: var(--font-roboto), 'Helvetica Neue', sans-serif;
-  --color-text: #212529;
+  /* Same semantic tokens as the admin panel's theme (admin-next/src/core/theme/theme.css), so both apps look alike. */
+  --color-background: #f8f8fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eff2f7;
+  --color-foreground: #495057;
+  --color-heading: #212529;
+  --color-muted: #74788d;
+  --color-border: #e6e9f0;
+  --color-input: #ced4da;
+  --color-primary: #006a63;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #74788d;
+  --color-success: #34c38f;
+  --color-info: #50a5f1;
+  --color-warning: #f1b44c;
+  --color-highlight: #006a63;
+  --color-ring: #006a63;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-card: 0 0.5rem 1.5rem rgb(18 38 63 / 0.06);
+  --shadow-pop: 0 1rem 3rem rgb(0 0 0 / 0.15);
+
+  /* Poppins, as in the admin panel. */
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --color-text: #495057;
   /* Inline links matching Curemedz theme. */
   --color-link: #006a63;
 }
@@ -70,7 +92,7 @@
   }
 
   body {
-    @apply bg-white font-sans text-text antialiased;
+    @apply bg-background font-sans text-text antialiased;
     font-size: 14px;
     line-height: 20px;
   }
@@ -83,6 +105,16 @@
   body::-webkit-scrollbar {
     width: 10px;
   }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-heading);
+    font-weight: 600;
+  }
+
   body::-webkit-scrollbar-track {
     box-shadow: inset 0 0 6px #0000004d;
   }

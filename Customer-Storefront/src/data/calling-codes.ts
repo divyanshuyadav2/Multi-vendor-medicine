@@ -170,7 +170,6 @@ export const CALLING_CODES: CallingCode[] = [
   { name: 'Pakistan', dial_code: '+92', code: 'PK' },
   { name: 'Palau', dial_code: '+680', code: 'PW' },
   { name: 'Palestine', dial_code: '+970', code: 'PS' },
-  { name: 'Panama', dial_code: '+507', code: 'PA' },
   { name: 'Papua New Guinea', dial_code: '+675', code: 'PG' },
   { name: 'Paraguay', dial_code: '+595', code: 'PY' },
   { name: 'Peru', dial_code: '+51', code: 'PE' },

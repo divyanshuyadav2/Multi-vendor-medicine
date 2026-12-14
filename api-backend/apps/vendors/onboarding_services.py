@@ -1,8 +1,10 @@
 # ruff: noqa: E501
 """Starting, saving and submitting a vendor application (storefront Phase 6).
 
-Laravel sources: `VendorController@vendor_signup_panama_web`, `vendor_signup_india_web`, `save_user_details`,
-`save_india_user_details`, `verifyVendorLegalName` and `UserController@VerifyIfsc`. What changed, and why:
+Laravel sources: `VendorController@vendor_signup_india_web`, `save_india_user_details`, `verifyVendorLegalName` and
+`UserController@VerifyIfsc`. What changed, and why:
+
+- India is the only marketplace: an application for any other country is refused ("Only India is supported.").
 
 - An existing e-mail address can no longer be "signed up again" to take the account over. A new address makes a new
   applicant; the address of an unsubmitted applicant can be resumed only with that applicant's password (counted like
@@ -24,6 +26,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.accounts.models import User, UserDevice
+from apps.common.api import ONLY_INDIA
 from apps.common.attempts import bump, count
 from apps.common.storefront import ascii_int
 from apps.locations.models import Country
@@ -31,7 +34,7 @@ from apps.locations.models import Country
 from . import vendor_mail
 from .models import AccountHolderInformation, UserBankDetail, UserBusinessDetail, UserDocument, UserTaxDetail
 from .onboarding_auth import OnboardingError, ensure_editable
-from .onboarding_input import IFSC_PATTERN, INDIA, PANAMA, Sections
+from .onboarding_input import IFSC_PATTERN, INDIA, Sections
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +43,17 @@ TOO_MANY = "Too many attempts. Please try again later."
 MAX_RESUME_FAILURES = 10
 RESUME_LOCK_SECONDS = 15 * 60
 MAX_STARTS_PER_HOUR = 20  # new applications from one address
-REQUIRE_DOCUMENTS = True  # at least one identity paper must be uploaded before the application is submitted
+REQUIRE_DOCUMENTS = True  # the papers must be uploaded before the application is submitted
+# India: a medical retailer or supplier needs these papers (the `document_type` the upload form sends), each with a name for the message.
+INDIA_REQUIRED_DOCUMENTS = (
+    ("drug_licence", "Drug Licence"),
+    ("pharmacist_registration", "Registered Pharmacist Certificate"),
+    ("gst_certificate", "GST Registration Certificate"),
+    ("pan_card", "PAN Card"),
+    ("aadhaar_card", "Aadhaar Card"),
+    ("passport_photo", "Passport-size Photograph"),
+    ("cancelled_cheque", "Cancelled Cheque or Bank Statement"),
+)
 
 IFSC_LOOKUP = "https://ifsc.razorpay.com/"
 IFSC_TIMEOUT_SECONDS = 5
@@ -55,7 +68,9 @@ def _resume_keys(email: str, ip: str) -> tuple[str, str]:
 
 def start(basic: dict, *, marketplace: int, ip: str) -> User:
     """The applicant of this e-mail address: a new one, or the unsubmitted one this password belongs to."""
-    if marketplace not in (INDIA, PANAMA) or not Country.objects.filter(pk=marketplace, is_deleted=False).exists():
+    if marketplace != INDIA:
+        raise OnboardingError(ONLY_INDIA)
+    if not Country.objects.filter(pk=marketplace, is_deleted=False).exists():
         raise OnboardingError("The selected country id is invalid.")
     email, now = basic["email"], timezone.now()
     try:
@@ -143,6 +158,8 @@ def _write(model, user: User, values: dict, now: datetime, **defaults):
 
 def save(user: User, sections: Sections, *, marketplace: int, language_id: int) -> None:
     """Writes the parts that were sent. The caller has proven who the applicant is; this checks the application may change."""
+    if marketplace != INDIA:
+        raise OnboardingError(ONLY_INDIA)
     ensure_editable(user)
     now = timezone.now()
     with transaction.atomic():
@@ -190,34 +207,21 @@ _BUSINESS_COMMON = [
     ("calling_code", "Calling code"),
     ("mobile", "Mobile"),
 ]
-REQUIRED_BUSINESS = {
-    PANAMA: [*_BUSINESS_COMMON, ("city", "District"), ("state", "State"), ("township", "Township"), ("neighborhood", "Neighborhood"), ("street", "Street")],
-    INDIA: [*_BUSINESS_COMMON, ("address_2", "Address 2"), ("city", "City"), ("state", "State"), ("neighborhood", "Neighborhood"), ("pin_code", "Pincode")],
-}  # fmt: skip
-REQUIRED_BANK = {
-    PANAMA: [("user_bank_name", "User bank name"), ("account_number", "Account number"), ("account_type", "Account type"), ("account_holder", "Account holder")],
-    INDIA: [("user_bank_name", "User bank name"), ("account_number", "Account number"), ("account_type", "Account type"), ("account_holder", "Account holder"), ("ifsc_code", "IFSC code")],
-}  # fmt: skip
+REQUIRED_BUSINESS = [*_BUSINESS_COMMON, ("address_2", "Address 2"), ("city", "City"), ("state", "State"), ("neighborhood", "Neighborhood"), ("pin_code", "Pincode")]  # fmt: skip
+REQUIRED_BANK = [("user_bank_name", "User bank name"), ("account_number", "Account number"), ("account_type", "Account type"), ("account_holder", "Account holder"), ("ifsc_code", "IFSC code")]  # fmt: skip
 TAX_INDIVIDUAL = [
     ("fullname", "Full name"),
     ("citizenship_country", "Citizenship country"),
     ("national_id_no", "National ID number"),
 ]
 TAX_ENTITY = [("type_of_beneficial_owner", "Type of beneficial owner"), ("organization", "Organization"), ("incorporation_country", "Incorporation country"), ("ruc", "RUC")]  # fmt: skip
-REQUIRED_TAX_ADDRESS = {
-    PANAMA: [("state", "State"), ("district", "District"), ("country", "Country"), ("neighborhood", "Neighborhood"), ("street", "Street"), ("address", "Address")],
-    INDIA: [("state", "State"), ("district", "City"), ("country", "Country"), ("neighborhood", "Neighborhood"), ("address", "Address"), ("pincode", "Pincode")],
-}  # fmt: skip
-_VERIFY_COMMON = [
+REQUIRED_TAX_ADDRESS = [("state", "State"), ("district", "City"), ("country", "Country"), ("neighborhood", "Neighborhood"), ("address", "Address"), ("pincode", "Pincode")]  # fmt: skip
+REQUIRED_VERIFY = [
     ("first_name", "First name"), ("last_name", "Last name"), ("dob", "Date of birth"), ("identity_type", "Identity type"),
     ("id_no", "ID number"), ("id_expiry_date", "ID expiry date"), ("issuance_country", "Country"), ("email", "Email"),
     ("mobile", "Mobile"), ("calling_code", "Calling code"), ("state", "State"), ("city", "District"), ("country", "Country"),
-    ("address", "Address"),
+    ("address", "Address"), ("middle_name", "Middle name"),
 ]  # fmt: skip
-REQUIRED_VERIFY = {
-    PANAMA: [*_VERIFY_COMMON, ("neighborhood", "Neighborhood"), ("street", "Street")],
-    INDIA: [*_VERIFY_COMMON, ("middle_name", "Middle name")],
-}  # fmt: skip
 
 
 def _missing(row, fields, form: str) -> str | None:
@@ -228,29 +232,40 @@ def _missing(row, fields, form: str) -> str | None:
     return None
 
 
-def problem_with(user: User, marketplace: int) -> str | None:
-    """The first thing missing from the application as it is stored, or None when it can be submitted."""
+def problem_with(user: User, marketplace: int = INDIA) -> str | None:
+    """The first thing missing from the application as it is stored, or None when it can be submitted (India's rules)."""
+    if marketplace != INDIA:
+        return ONLY_INDIA
     business = _row_plain(UserBusinessDetail, user)
     bank = _row_plain(UserBankDetail, user)
     tax = _row_plain(UserTaxDetail, user)
     verify = _row_plain(AccountHolderInformation, user)
-    found = _missing(business, REQUIRED_BUSINESS[marketplace], "BusinessForm")
+    found = _missing(business, REQUIRED_BUSINESS, "BusinessForm")
     # The phone code is optional, as it was in Laravel (which only needed the field to exist, 0 was accepted).
     # A proven number is still recorded in `mobile_verified` for the administrators to see.
-    found = found or _missing(bank, REQUIRED_BANK[marketplace], "BankDetailsForm")
+    found = found or _missing(bank, REQUIRED_BANK, "BankDetailsForm")
     if found is None:
         found = _missing(tax, [("tax_payer", "Tax payer")], "TaxForm")
     if found is None:
         payer = TAX_ENTITY if tax.tax_payer == "legal_entity" else TAX_INDIVIDUAL
-        found = _missing(tax, payer, "TaxForm") or _missing(tax, REQUIRED_TAX_ADDRESS[marketplace], "TaxForm")
-    if found is None and marketplace == INDIA and tax.tax_payer == "individual":
+        found = _missing(tax, payer, "TaxForm") or _missing(tax, REQUIRED_TAX_ADDRESS, "TaxForm")
+    if found is None and tax.tax_payer == "individual":
         found = _missing(bank, [("pan_number", "PAN number"), ("gst_number", "GST number")], "TaxForm")
-    found = found or _missing(verify, REQUIRED_VERIFY[marketplace], "VerificationForm")
-    if found is None and REQUIRE_DOCUMENTS and not UserDocument.objects.filter(user=user, is_deleted=False).exists():
-        found = "Please upload your identity documents."
+    found = found or _missing(verify, REQUIRED_VERIFY, "VerificationForm")
+    if found is None and REQUIRE_DOCUMENTS:
+        found = _missing_documents(user)
     if found is None and legal_name_taken(business.business_name, exclude=user):
         found = "Legal Name already exists!"
     return found
+
+
+def _missing_documents(user: User) -> str | None:
+    papers = UserDocument.objects.filter(user=user, is_deleted=False)
+    have = set(papers.values_list("document_type", flat=True))
+    for kind, name in INDIA_REQUIRED_DOCUMENTS:
+        if kind not in have:
+            return f"Please upload {name}."
+    return None
 
 
 def _row_plain(model, user: User):

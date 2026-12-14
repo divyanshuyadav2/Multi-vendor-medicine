@@ -20,7 +20,7 @@ class Command(BaseCommand):
         parser.add_argument("--email", required=True)
         parser.add_argument("--first-name", required=True)
         parser.add_argument("--last-name", default="")
-        parser.add_argument("--country", type=int, default=2, help="1 India, 2 Panama (needs the reference data)")
+        parser.add_argument("--country", type=int, default=1, help="1 India, the only marketplace (reference data)")
 
     def handle(self, *args, email, first_name, last_name, country, **options):
         email = email.strip().lower()

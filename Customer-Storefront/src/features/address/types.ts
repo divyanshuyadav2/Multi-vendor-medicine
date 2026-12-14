@@ -17,12 +17,8 @@ export interface Address {
   /** Apartment, suite, building... */
   address_1?: string | null;
   landmark?: string | null;
-  /** City (India) or district name (Panama). */
+  /** District or city name. */
   city?: string | null;
-  township?: string | null;
-  /** The API returns `neighborhood`; the request sends `neighbourhood`. */
-  neighborhood?: string | null;
-  neighbourhood?: string | null;
   state_name?: string | { name?: string | null } | null;
   state_id?: number | string | null;
   zip_code?: string | null;
@@ -42,14 +38,9 @@ export interface Country {
   name: string;
 }
 
-export interface Township {
-  name: string;
-}
-
 export interface District {
   id: number;
   name: string;
-  townships?: Township[];
 }
 
 export interface State {
@@ -77,8 +68,6 @@ export interface AddressPayload {
     closing_time: string;
     status: boolean;
   }[];
-  item: { township: string; neighbourhood: string }[];
-  /** Panama only (spread from item[0], as Angular did). */
-  township?: string;
-  neighbourhood?: string;
+  /** Always empty for an Indian address; the API still expects the key. */
+  item: never[];
 }

@@ -14,7 +14,7 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture(autouse=True)
 def countries(db):
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
 
 
@@ -197,7 +197,7 @@ def test_list_filters_and_sorting(db):
         "Banana",
         "Apple",
     ]  # the creator's name
-    assert client.get("/api/v1/roles", HTTP_COUNTRY_ID="2").json()["Roles"][0]["name"] == "Other country"
+    assert "Other country" not in [r["name"] for r in client.get("/api/v1/roles", HTTP_COUNTRY_ID="2").json()["Roles"]]
     assert names("orderby=name;drop") == ["Apple", "Banana"]  # unknown column: newest first (Apple was made last)
 
 
@@ -311,9 +311,12 @@ def test_only_an_admin_can_look_at_the_built_in_roles_and_only_when_asked(db):
     assert [r["name"] for r in admin.get("/api/v1/roles", {"system": 1, "keyword": "supp"}).json()["Roles"]] == [
         "supplier"
     ]
-    assert (
-        admin.get("/api/v1/roles", {"system": 1}, HTTP_COUNTRY_ID="2").json()["Roles"] == []
-    )  # the country still decides
+    assert sorted(
+        r["name"] for r in admin.get("/api/v1/roles", {"system": 1}, HTTP_COUNTRY_ID="2").json()["Roles"]
+    ) == [
+        "Mine",
+        "supplier",
+    ]  # India only: a country-2 header is ignored
 
 
 def test_vendors_staff_and_sub_admins_never_see_the_built_in_roles_or_other_peoples_roles(db):
@@ -393,3 +396,15 @@ def test_a_role_can_carry_order_management_view_and_edit_and_it_opens_the_orders
     assert vendor.get("/api/v1/admin/orders/list").status_code == 200
     nobody = api(vendor_with(Product=["VIEW"]))
     assert nobody.get("/api/v1/admin/orders/list").status_code == 403
+
+
+def test_india_is_the_only_marketplace_and_an_old_one_in_a_saved_role_is_dropped(db):
+    assert ADMIN_MODULES["Select Marketplace"] == ("India",)
+    admin = api(user())
+    sent = perm(ADMIN_MODULES, **{"Select Marketplace": ["India"]})
+    market = next(m for m in sent if m["name"] == "Select Marketplace")
+    market["permission"].append({"name": "Gone", "is_checked": True})  # a marketplace that no longer exists
+    assert admin.post("/api/v1/role/create", {"name": "Old", "permission": sent}, format="json").json()["status"]
+    saved = json.loads(Role.objects.get(name="Old").permission)
+    kept = next(m for m in saved if m["name"] == "Select Marketplace")["permission"]
+    assert kept == [{"name": "India", "is_checked": True}]

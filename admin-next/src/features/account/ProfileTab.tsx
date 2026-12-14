@@ -3,12 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { useSessionStore } from "@/core/auth";
+import { INDIA_NAME } from "@/core/config/country";
 import { PhotoField } from "@/features/people/PhotoField";
 import { Field } from "@/shared/forms/Field";
 import { useApiMutation } from "@/shared/hooks/useApiMutation";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
-import { countryLabel, profileSchema, userTypeLabel, type ProfileValues } from "./accountForm";
+import { profileSchema, userTypeLabel, type ProfileValues } from "./accountForm";
 import { saveProfile } from "./api";
 
 function Row({ label, value }: { label: string; value: string | null | undefined }) {
@@ -79,7 +80,7 @@ export function ProfileTab() {
           <Row label="Email" value={user.email} />
           <Row label="User Type" value={userTypeLabel(user.user_type)} />
           <Row label="Phone Number" value={user.mobile} />
-          <Row label="Country" value={countryLabel(user.country_id)} />
+          <Row label="Country" value={INDIA_NAME} />
           {staff && <Row label="Date of Birth" value={user.dob} />}
           {staff && <Row label="Gender" value={user.gender} />}
           {staff && <Row label="Employee Position" value={user.employee_position_name} />}

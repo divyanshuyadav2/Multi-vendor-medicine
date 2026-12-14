@@ -14,7 +14,7 @@ ADMIN_MODULES: dict[str, tuple[str, ...]] = {
     "Subscriptions": CRUD,
     "Order Management": ("VIEW", "EDIT"),
     "Dashboard": ("VIEW",),
-    "Select Marketplace": ("India", "Panama"),
+    "Select Marketplace": ("India",),  # India is the only marketplace
     "Chat": ("VIEW",),
 }
 OTHER_MODULES: dict[str, tuple[str, ...]] = {

@@ -105,12 +105,12 @@ def test_each_user_sees_only_the_order_items_of_their_own_products_and_their_cou
     admin, buyer = person("admin", "admin@example.com"), person("user", "buyer@example.com")
     vera, wes = person("vendor", "vera@example.com"), person("vendor", "wes@example.com")
     mine, theirs = product(world, "Mine", vera), product(world, "Theirs", wes)
-    pana = product(world, "Pana", wes, country="panama")
+    pana = product(world, "Pana", wes, country="other")
     order(world, buyer, [(mine, 2, "10"), (theirs, 1, "5")], code="A1")
-    order(world, buyer, [(pana, 1, "7")], code="P1", country="panama")
+    order(world, buyer, [(pana, 1, "7")], code="P1", country="other")
 
     everything = api(admin).get(URL + "admin/orders/list").json()
-    assert everything["paginate"][0]["total_records"] == 2  # the Panama item belongs to the other country
+    assert everything["paginate"][0]["total_records"] == 2  # the old item belongs to a former marketplace
     assert {r["product"]["name"] for r in everything["records"]} == {"Mine", "Theirs"}
     row = next(r for r in everything["records"] if r["product"]["name"] == "Mine")
     assert (row["line_total"], row["quantity"], row["customer_name"], row["payment_type"]) == (

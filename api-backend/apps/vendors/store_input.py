@@ -1,8 +1,8 @@
 """Reading and checking what the store form sends (Laravel `CreateStore`, `SaveInDraft`, `updateStore`).
 
-Laravel's three entry points repeated one list of rules and demanded fields the India form does not have (state,
-latitude, bank state), so an India store could not be published. The rules here depend on the country, and a draft
-only needs what ties it to its uploads."""
+Laravel's three entry points repeated one list of rules and demanded fields the India form does not have (latitude,
+bank address line 2), so an India store could not be published. India is the only marketplace: these are India's
+rules, and a draft only needs what ties it to its uploads."""
 
 import json
 import re
@@ -11,11 +11,10 @@ from datetime import time
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 
-PANAMA = 2
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _TIME = re.compile(r"^(\d{1,2}):(\d{2})(?::\d{2})?$")
 
-# What a published store must have, by country: (field, label). These are the fields the old forms marked required.
+# What a published store must have: (field, label). These are the fields the India form marked required.
 _COMMON = (("store_name", "store name"), ("email", "email"), ("mobile", "mobile"), ("city", "city"))
 _BANK = (
     ("bank_name", "bank name"),
@@ -23,30 +22,8 @@ _BANK = (
     ("account_number", "account number"),
     ("account_type", "account type"),
 )
-REQUIRED = {
-    PANAMA: (
-        *_COMMON,
-        ("ruc", "ruc"),
-        ("website", "website"),
-        ("address_line_1", "store pin location"),
-        ("latitude", "map pin location"),
-        ("longitude", "map pin location"),
-        ("state_id", "state"),
-        ("township", "township"),
-        ("neighborhood", "neighborhood"),
-        ("address_1", "address line 1"),
-        ("address_2", "address line 2"),
-        *_BANK,
-        ("bank_address_1", "bank address line 1"),
-        ("bank_address_2", "bank address line 2"),
-        ("bank_city", "bank city"),
-        ("bank_state_id", "bank state"),
-        ("bank_township", "bank township"),
-        ("bank_neighborhood", "bank neighborhood"),
-    ),
-}
-# India (and any other country): no map, but a registration id, a full address and the bank's address
-REQUIRED_DEFAULT = (
+# no map, but a registration id, a full address and the bank's address
+REQUIRED = (
     *_COMMON,
     ("ruc", "ruc"),
     ("website", "website"),
@@ -59,8 +36,7 @@ REQUIRED_DEFAULT = (
     ("bank_city", "bank city"),
     ("bank_state_id", "bank state"),
 )
-MIN_PHONE_DIGITS = {PANAMA: 7}  # India's form asked for 10, Panama's for 7
-DEFAULT_MIN_PHONE_DIGITS = 10
+MIN_PHONE_DIGITS = 10  # an Indian mobile number
 
 
 class StoreInputError(ValueError):
@@ -159,7 +135,7 @@ def _images(data: dict) -> list[dict] | None:
     return out
 
 
-def parse_store_input(data: dict, *, country_id: int, draft: bool) -> dict:
+def parse_store_input(data: dict, *, draft: bool) -> dict:
     email = _text(data, "email")
     if email:
         try:
@@ -190,7 +166,6 @@ def parse_store_input(data: dict, *, country_id: int, draft: bool) -> dict:
         "staff_sent": data.get("staff_id") is not None,  # sent (even empty) replaces the staff; absent leaves it
         "staff_ids": _ids(data.get("staff_id")),
         "images": _images(data),
-        "bank_country_id": _number(data, "bank_country_id"),
         "bank_state_id": _number(data, "bank_state_id"),
         "bank_name": _text(data, "bank_name"),
         "account_holder_name": _text(data, "account_holder_name"),
@@ -208,10 +183,10 @@ def parse_store_input(data: dict, *, country_id: int, draft: bool) -> dict:
     if not parsed["increment_id"]:
         raise StoreInputError("The increment id field is required.")
     if not draft:
-        for key, label in REQUIRED.get(country_id, REQUIRED_DEFAULT):
+        for key, label in REQUIRED:
             if not parsed[key]:
                 raise StoreInputError(f"The {label} field is required.")
-        if len(re.sub(r"\D", "", parsed["mobile"])) < MIN_PHONE_DIGITS.get(country_id, DEFAULT_MIN_PHONE_DIGITS):
+        if len(re.sub(r"\D", "", parsed["mobile"])) < MIN_PHONE_DIGITS:
             raise StoreInputError("The mobile number is too short.")
         if not parsed["open_hours"]:
             raise StoreInputError("The open hours field is required.")

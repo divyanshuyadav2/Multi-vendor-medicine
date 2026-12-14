@@ -3,7 +3,6 @@ import {
   accountItemsFor,
   accountNavFor,
   changePasswordSchema,
-  countryLabel,
   monthlyCents,
   planChange,
   userTypeLabel,
@@ -49,11 +48,9 @@ describe("change password", () => {
 });
 
 describe("labels", () => {
-  it("names the user types and countries", () => {
+  it("names the user types", () => {
     expect(userTypeLabel("sub_admin")).toBe("Sub Admin");
     expect(userTypeLabel("vendor")).toBe("Vendor");
-    expect(countryLabel(2)).toBe("Panama");
-    expect(countryLabel(null)).toBe("");
   });
 });
 
@@ -103,7 +100,7 @@ describe("comparing plans", () => {
     id: "p",
     nickname: "P",
     unit_amount: cents,
-    currency: "usd",
+    currency: "inr",
     active: true,
     recurring: { interval, interval_count: count },
   });

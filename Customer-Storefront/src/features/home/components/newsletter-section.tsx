@@ -28,7 +28,7 @@ export function NewsletterSection() {
   };
 
   return (
-    <section aria-labelledby="newsletter-title" className="mt-[30px] bg-[#19232f] py-[25px]">
+    <section aria-labelledby="newsletter-title" className="mt-[30px] bg-panel-dark py-[25px]">
       <div className="grid bs-container items-center gap-4 lg:grid-cols-[7fr_5fr]">
         <div className="flex items-center gap-4">
           <Image src="/images/msg-icon.png" alt="" width={67} height={51} className="w-[60px] sm:w-[67px]" />
@@ -36,7 +36,7 @@ export function NewsletterSection() {
             <h2 id="newsletter-title" className="text-2xl leading-7 font-semibold tracking-[0.5px] text-white uppercase">
               {t('NEWSLETTER')}
             </h2>
-            <p className="text-[15px] font-semibold tracking-[0.5px] text-[#a6a6a6]">
+            <p className="text-[15px] font-semibold tracking-[0.5px] text-footer-text">
               {t('Join our CureMedz Community! Be connected and get periodic updates')}.
             </p>
           </div>
@@ -59,17 +59,17 @@ export function NewsletterSection() {
                 setEmail(event.target.value);
                 setError(null);
               }}
-              className="h-[50px] min-w-0 flex-1 rounded-l-sm bg-white px-4 text-sm font-medium tracking-[0.5px] text-ink focus:outline-2 focus:outline-brand-orange"
+              className="h-[50px] min-w-0 flex-1 rounded-l-md bg-white px-4 text-sm font-medium tracking-[0.5px] text-ink focus:outline-2 focus:outline-brand-orange"
             />
             <button
               type="submit"
-              className="h-[50px] shrink-0 cursor-pointer rounded-r-sm bg-linear-to-b from-[#fc9734] via-[#f6881d] to-[#f07905] px-4 text-base font-semibold tracking-[0.5px] text-white"
+              className="h-[50px] shrink-0 cursor-pointer rounded-r-md bg-brand-orange-light hover:bg-brand-focus px-4 text-base font-semibold tracking-[0.5px] text-white"
             >
               {t('Subscribe Now')}
             </button>
           </div>
           {error && (
-            <p id="newsletter-error" role="alert" className="mt-1.5 text-sm text-[#ff8a8a]">
+            <p id="newsletter-error" role="alert" className="mt-1.5 text-sm text-danger">
               {error}
             </p>
           )}

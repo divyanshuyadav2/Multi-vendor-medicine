@@ -14,7 +14,6 @@ const exactly = (digits: number): PhoneRule => ({ min: digits, max: digits });
 
 const RULES: Record<string, PhoneRule> = {
   // Central America and the Caribbean
-  '+507': exactly(8), // Panama
   '+506': exactly(8), // Costa Rica
   '+503': exactly(8), // El Salvador
   '+502': exactly(8), // Guatemala

@@ -234,7 +234,7 @@ def order_detail(*, user, country_id: int, custom_order_id: str) -> dict | None:
                 "custom_order_item_id": i.custom_order_item_id,
                 "product_id": i.product_id,
                 "product_name": i.product_name,
-                "sku": i.product.product_sku or i.product.gtin,
+                "sku": i.product.product_sku,
                 "image_url": (images.get(i.product_id) or {}).get("url"),
                 "store_name": i.store_name or "",
                 "quantity": i.quantity,

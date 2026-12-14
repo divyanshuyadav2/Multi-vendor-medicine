@@ -59,7 +59,7 @@ export function SharedListView({ listId, sharedBy }: { listId: number; sharedBy:
                 {t('Estimated total for listed items')}
                 <br />({t('tax not included')})
               </span>
-              <span className="text-lg font-bold text-[#b12704]">${query.data?.estimatedTotal ?? 0}</span>
+              <span className="text-lg font-bold text-[#b12704]">₹{query.data?.estimatedTotal ?? 0}</span>
             </li>
             <li>
               {/* Angular's Checkout here opened checkout without adding the list's items to the cart. */}

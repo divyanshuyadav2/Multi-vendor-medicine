@@ -27,7 +27,7 @@ def test_lists_active_top_level_categories_of_the_country_oldest_first(world):
     make(world, "Cotton", parent=shirts)  # a child is not a menu entry
     make(world, "Hidden", status=False)
     make(world, "Gone", is_deleted=True)
-    make(world, "Panama only", country="panama")
+    make(world, "Old country only", country="other")
     shoes = make(world, "Shoes")
     body = GUEST.post("/api/v1/most_visited_category", {}, format="json").json()
     assert body["status"] is True and body["code"] == 200
@@ -41,8 +41,8 @@ def test_language_and_country_follow_the_request(world):
     make(world, "Shirts")
     spanish = GUEST.post("/api/v1/most_visited_category", {"language_code": "es"}, format="json").json()
     assert [r["category_name"] for r in spanish["records"]] == ["Shirts (es)"]
-    panama = GUEST.post("/api/v1/most_visited_category", {}, format="json", HTTP_COUNTRY_ID="2").json()
-    assert panama["records"] == []
+    other = GUEST.post("/api/v1/most_visited_category", {}, format="json", HTTP_COUNTRY_ID="2").json()
+    assert [r["category_name"] for r in other["records"]] == ["Shirts"]  # India only: the header is ignored
 
 
 def test_at_most_eleven_are_shown_and_paging_fields_are_ignored(world):

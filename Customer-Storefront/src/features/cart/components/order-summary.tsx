@@ -8,14 +8,14 @@ import { cn } from '@/lib/cn';
 import { useTheiansStore } from '../theians-store';
 import type { CartTotals } from '../types';
 
-/** "$" + value as the API sent it (Angular printed totals unformatted). */
-const money = (value: string | number | null | undefined) => `$${value ?? '0.00'}`;
-/** Tax amounts always with two decimals ("$42.8" -> "$42.80"). */
+/** "₹" + value as the API sent it (Angular printed totals unformatted). */
+const money = (value: string | number | null | undefined) => `₹${value ?? '0.00'}`;
+/** Tax amounts always with two decimals ("₹42.8" -> "₹42.80"). */
 const money2 = (value: string | number | null | undefined) => {
   const amount = Number(value);
-  return Number.isFinite(amount) ? `$${amount.toFixed(2)}` : money(value);
+  return Number.isFinite(amount) ? `₹${amount.toFixed(2)}` : money(value);
 };
-const points = (value: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
+const points = (value: number) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(value);
 
 /** Right-hand "Order Details" card (Angular: .add-crt-right). */
 export function OrderSummary({
@@ -142,7 +142,7 @@ export function OrderSummary({
         )}
         <p className="mt-2.5 flex justify-between border-t border-dashed border-[#ddd] pt-2 text-[13px] leading-5">
           <span>{t('Theians Used')}</span>
-          <strong>${using.toFixed(2)}</strong>
+          <strong>₹{using.toFixed(2)}</strong>
         </p>
       </div>
 
@@ -193,7 +193,7 @@ export function OrderSummary({
 
       <p className="flex items-center justify-between border-t border-[#e0dfdf] p-2.5 text-[15px] tracking-[0.5px] text-[#bf0000]">
         <strong>{t('Estimated Total')}</strong>
-        <strong>${total}</strong>
+        <strong>₹{total}</strong>
       </p>
 
       {/* Phones: sticky total + continue bar (Angular: .stickyButton-base-stickyButton). */}
@@ -206,7 +206,7 @@ export function OrderSummary({
           onClick={() => ref.current?.scrollIntoView({ behavior: 'smooth' })}
           className="h-[55px] w-2/5 cursor-pointer pt-1 pl-1.5 text-left"
         >
-          <span className="block text-base font-semibold text-[#282c3f]">${total}</span>
+          <span className="block text-base font-semibold text-[#282c3f]">₹{total}</span>
           <span className="text-xs font-semibold text-brand-orange">{t('VIEW DETAILS')}</span>
         </button>
         <button

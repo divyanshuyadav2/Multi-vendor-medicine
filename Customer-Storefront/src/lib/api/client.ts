@@ -4,18 +4,12 @@ import { appCookies } from '@/lib/cookies';
 import { toLanguage } from '@/i18n/config';
 import { ApiError, GENERIC_ERROR_MESSAGE, type ApiResponse } from './types';
 
-/** India-only (country_id = 1). */
-const DEFAULT_COUNTRY_ID = 1;
+/** The API's `country-id` header: CureMedz serves India (1) only. */
+const COUNTRY_ID = 1;
 
 type Params = Record<string, unknown>;
 
-let resolveCountryId: () => number = () => DEFAULT_COUNTRY_ID;
 const unauthorizedListeners = new Set<() => void>();
-
-/** Lets the location feature supply the `country-id` header. */
-export function setCountryIdResolver(resolver: () => number) {
-  resolveCountryId = resolver;
-}
 
 /** Called when the API rejects the current token (HTTP 401). Returns an unsubscribe fn. */
 export function onUnauthorized(listener: () => void) {
@@ -63,7 +57,7 @@ async function readBody(response: Response): Promise<unknown> {
  * token. Plain fetch instead of axios keeps ~55KB of JavaScript off every page.
  */
 async function request<T>(method: Method, url: string, params: Params = {}, body?: unknown): Promise<T> {
-  const headers = new Headers({ Accept: 'application/json, text/plain, */*', 'country-id': String(resolveCountryId()) });
+  const headers = new Headers({ Accept: 'application/json, text/plain, */*', 'country-id': String(COUNTRY_ID) });
   const token = appCookies.get(COOKIE_KEYS.token);
   if (token) headers.set('Authorization', `Bearer ${token}`);
 

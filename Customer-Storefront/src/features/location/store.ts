@@ -72,8 +72,3 @@ export function useReadyLocation() {
   const hydrated = useLocationStore((state) => state.hydrated);
   return hydrated ? location : null;
 }
-
-/** The API's `country-id` header: 1 = India, 2 = everyone else (Panama). */
-export function countryIdFor(country: string) {
-  return country === 'India' ? 1 : 2;
-}

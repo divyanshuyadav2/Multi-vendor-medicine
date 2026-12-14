@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { INDIA_NAME } from "@/core/config/country";
 import {
   emptyPerson,
   GENDERS,
@@ -21,21 +22,23 @@ export const ID_TYPES = [
 export interface SubadminFormValues extends PersonValues {
   ID_type: string;
   ID_number: string;
-  /** India's and Panama's forms are the same except for the country that is filled in. */
+  /** Always India, the only country Curemedz serves. */
   country: string;
   state: string;
   city: string;
+  /** Not asked any more; still sent (empty) because the API takes the field. */
   township: string;
+  /** Not asked any more; still sent (empty) because the API takes the field. */
   neighborhood: string;
   address_1: string;
   address_2: string;
 }
 
-export const emptySubadmin = (countryId: number): SubadminFormValues => ({
-  ...emptyPerson(countryId),
+export const emptySubadmin = (): SubadminFormValues => ({
+  ...emptyPerson(),
   ID_type: "",
   ID_number: "",
-  country: countryId === 2 ? "Panama" : "India",
+  country: INDIA_NAME,
   state: "",
   city: "",
   township: "",
@@ -60,20 +63,7 @@ export const subadminSchema = z
     address_1: text.min(1, "Address line 1 is required"),
     address_2: text.min(1, "Address line 2 is required"),
   })
-  .superRefine((v, ctx) => {
-    personRules(v, ctx);
-    // Panama's old form also asked for a township and a neighborhood
-    if (v.country === "Panama") {
-      if (!v.township)
-        ctx.addIssue({ code: "custom", path: ["township"], message: "Township is required" });
-      if (!v.neighborhood)
-        ctx.addIssue({
-          code: "custom",
-          path: ["neighborhood"],
-          message: "Neighborhood is required",
-        });
-    }
-  });
+  .superRefine(personRules);
 
 export const draftProblems = (values: SubadminFormValues) => personDraftProblems(values);
 
@@ -97,13 +87,12 @@ export function buildSubadminPayload(v: SubadminFormValues, extra: { userId?: nu
 const s = (value: string | null | undefined) => value ?? "";
 
 /** The form's values for a sub admin that already exists. */
-export function valuesFromSubadmin(m: Subadmin, countryId: number): SubadminFormValues {
-  const blank = emptySubadmin(countryId);
+export function valuesFromSubadmin(m: Subadmin): SubadminFormValues {
   return {
-    ...personFromRecord(m, countryId),
+    ...personFromRecord(m),
     ID_type: s(m.ID_type),
     ID_number: s(m.ID_number),
-    country: s(m.country) || blank.country,
+    country: INDIA_NAME,
     state: s(m.state),
     city: s(m.city),
     township: s(m.township),

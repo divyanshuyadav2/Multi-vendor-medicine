@@ -5,6 +5,7 @@ import { ApexChart, useChartColors } from "@/shared/charts/ApexChart";
 import { Field } from "@/shared/forms/Field";
 import { NativeSelect } from "@/shared/ui/NativeSelect";
 import { Tabs } from "@/shared/ui/Tabs";
+import { money, wholeMoney } from "@/shared/utils/money";
 import { barData, dimensionsOf, MEASURES, pieData, type Measure } from "./breakdownData";
 import type { ComparisonResult, Dimension } from "./types";
 
@@ -25,11 +26,8 @@ export function BreakdownCharts({ result }: { result: ComparisonResult }) {
   if (dimensions.length === 0) return null;
   const active = dimensions.some((d) => d.id === dimension) ? dimension : dimensions[0].id;
   const measureLabel = MEASURES.find((m) => m.id === measure)?.label ?? "";
-  const money = measure === "sales";
-  const show = (v: number) =>
-    money
-      ? `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-      : v.toLocaleString("en-US");
+  const isMoney = measure === "sales";
+  const show = (v: number) => (isMoney ? money(v) : v.toLocaleString("en-US"));
   const palette = [
     colors.primary,
     colors.success,
@@ -108,9 +106,7 @@ export function BreakdownCharts({ result }: { result: ComparisonResult }) {
               categories: bars.labels,
               labels: {
                 formatter: (v: string) =>
-                  money
-                    ? `$${Math.round(Number(v)).toLocaleString("en-US")}`
-                    : String(Math.round(Number(v))),
+                  isMoney ? wholeMoney(Number(v)) : String(Math.round(Number(v))),
               },
             },
             tooltip: { y: { formatter: (v: number | null) => (v == null ? "" : show(v)) } },

@@ -17,7 +17,7 @@ import { useCheckoutActions } from '../hooks';
 import type { SavedCard } from '../types';
 
 const COUNTRIES = [
-  { code: 'PA', name: 'Panama' },
+  { code: 'IN', name: 'India' },
   { code: 'US', name: 'United States' },
 ];
 
@@ -78,7 +78,7 @@ interface Billing {
 const emptyBilling: Billing = {
   name: '',
   phone: '',
-  country: 'PA',
+  country: 'IN',
   line1: '',
   line2: '',
   city: '',
@@ -158,7 +158,7 @@ function EditCardForm({ card, onDone }: { card: SavedCard; onDone: () => void })
   const [billing, setBilling] = useState<Billing>({
     name: details?.name ?? '',
     phone: details?.phone ?? '',
-    country: details?.address?.country ?? 'PA',
+    country: details?.address?.country ?? 'IN',
     line1: details?.address?.line1 ?? '',
     line2: details?.address?.line2 ?? '',
     city: details?.address?.city ?? '',

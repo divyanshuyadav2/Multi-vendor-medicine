@@ -2,16 +2,12 @@
 export interface PlaceParts {
   /** Street number and street. */
   street: string;
-  /** Province or state (`administrative_area_level_1`). */
+  /** State (`administrative_area_level_1`). */
   province: string;
-  /** District in Panama (`administrative_area_level_2`). */
+  /** District (`administrative_area_level_2`). */
   district: string;
   /** City or town (`locality`). */
   city: string;
-  /** Township or corregimiento (`sublocality_level_2`, else `administrative_area_level_3`). */
-  township: string;
-  /** Neighborhood or barrio (`sublocality_level_1`, else `neighborhood`). */
-  neighborhood: string;
   postalCode: string;
   country: string;
 }
@@ -35,8 +31,6 @@ export function parsePlace(components: readonly Component[] = []): PlaceParts {
     province: name("administrative_area_level_1"),
     district: name("administrative_area_level_2"),
     city: name("locality", "postal_town"),
-    township: name("sublocality_level_2", "administrative_area_level_3"),
-    neighborhood: name("sublocality_level_1", "neighborhood", "sublocality"),
     postalCode: name("postal_code"),
     country: name("country"),
   };
@@ -47,13 +41,13 @@ const plain = (text: string) =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
-    .replace(/\b(provincia|province|distrito|district|corregimiento|state|de|del)\b/g, "")
+    .replace(/\b(province|district|state|of)\b/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
 /**
- * The option whose name is the same as `wanted`, ignoring accents, case and words like "Province" ("Panamá Oeste" =
- * "Panama Oeste Province"). A name that is the other one plus one or two letters also counts, because Google now
+ * The option whose name is the same as `wanted`, ignoring accents, case and words like "State" ("Tamil Nadu" =
+ * "State of Tamil Nadu"). A name that is the other one plus one or two letters also counts, because Google now
  * spells some states differently from our lists ("Keralam" and "Kerala").
  */
 export function matchName<T extends { name: string }>(

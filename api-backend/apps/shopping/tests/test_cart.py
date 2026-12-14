@@ -566,20 +566,14 @@ def test_the_old_cart_page_calls_for_guests_work_only_when_the_compat_switch_is_
     assert Cart.objects.filter(user=user_cart.user).exists()
 
 
-# ---------------------------------------------------------------- one country at a time
-PANAMA = {"HTTP_COUNTRY_ID": "2"}
+# ---------------------------------------------------------------- India only
+OTHER_COUNTRY = {"HTTP_COUNTRY_ID": "2"}  # India is the only marketplace: this header is ignored
 
 
-def _panama_product(world, seller, shop, name="Panama Hat"):
-    p = make_product(world, seller, shop, name)
-    p.country_id = 2
-    p.save(update_fields=["country_id"])
-    return p
-
-
-def add_in_panama(product, quantity=1):
-    body = {"product_id": product.pk, "quantity": quantity, "price": "1", "unique_id": GUEST_A}
-    return call(GUEST, "post", "save-cart", body, **PANAMA)
+def _move_to_old_country(product):
+    """A cart line of a former marketplace: the product was added, then belongs to country 2 (as old data does)."""
+    product.country_id = 2
+    product.save(update_fields=["country_id"])
 
 
 def _names(client, **headers):
@@ -587,45 +581,50 @@ def _names(client, **headers):
     return sorted(row["cart_item"]["product_name"] for row in body["records"]["cart"])
 
 
-def test_the_cart_shows_only_the_products_of_the_shoppers_country(world, seller, shop):
-    india, panama = make_product(world, seller, shop, "India Shirt"), _panama_product(world, seller, shop)
-    add(india)  # added while India is selected
-    add_in_panama(panama)
+def test_the_cart_shows_only_indias_products_whatever_the_header(world, seller, shop):
+    india, old = make_product(world, seller, shop, "India Shirt"), make_product(world, seller, shop, "Old Hat")
+    add(india)
+    add(old)
+    _move_to_old_country(old)
     assert _names(GUEST) == ["India Shirt"]
-    assert _names(GUEST, **PANAMA) == ["Panama Hat"]
-    assert Cart.objects.filter(unique_id=GUEST_A).count() == 2  # nothing was removed, the other line only waits
+    assert _names(GUEST, **OTHER_COUNTRY) == ["India Shirt"]
+    assert Cart.objects.filter(unique_id=GUEST_A).count() == 2  # nothing was removed, the old line is only not shown
 
 
-def test_the_cart_totals_count_only_the_shoppers_country(world, seller, shop):
-    india, panama = make_product(world, seller, shop, "India Shirt", price="100"), _panama_product(world, seller, shop)
+def test_the_cart_totals_count_only_indias_products(world, seller, shop):
+    india = make_product(world, seller, shop, "India Shirt", price="100")
+    old = make_product(world, seller, shop, "Old Hat")
     add(india, quantity=2)
-    add_in_panama(panama, quantity=3)
+    add(old, quantity=3)
+    _move_to_old_country(old)
     details = call(GUEST, "post", "get-cart", {"unique_id": GUEST_A}).json()["order_detials"]
     assert details["sub_total"] == "200.00"
-    only_panama = call(GUEST, "post", "get-cart", {"unique_id": GUEST_A}, **PANAMA).json()["order_detials"]
-    assert only_panama["sub_total"] != details["sub_total"] and only_panama["sub_total"] == "300.00"
+    other = call(GUEST, "post", "get-cart", {"unique_id": GUEST_A}, **OTHER_COUNTRY).json()["order_detials"]
+    assert other["sub_total"] == "200.00"
 
 
-def test_the_cart_badge_counts_only_the_shoppers_country(world, seller, shop):
-    india, panama = make_product(world, seller, shop, "India Shirt"), _panama_product(world, seller, shop)
+def test_the_cart_badge_counts_only_indias_products(world, seller, shop):
+    india, old = make_product(world, seller, shop, "India Shirt"), make_product(world, seller, shop, "Old Hat")
     add(india)
-    add_in_panama(panama)
+    add(old)
+    _move_to_old_country(old)
 
     def count(**headers):
         return call(GUEST, "post", "get-total-cart-count", {"unique_id": GUEST_A}, **headers).json()["count"]
 
-    assert count() == 1 and count(**PANAMA) == 1
+    assert count() == 1 and count(**OTHER_COUNTRY) == 1
 
 
-def test_a_user_cart_is_split_by_country_too(world, seller, shop):
+def test_a_user_cart_shows_only_indias_products_too(world, seller, shop):
     me = make_user()
     client = signed_in(me)
-    india, panama = make_product(world, seller, shop, "India Shirt"), _panama_product(world, seller, shop)
-    for product, headers in ((india, {}), (panama, PANAMA)):
-        call(client, "post", "save-cart", {"product_id": product.pk, "quantity": 1, "price": "1"}, **headers)
+    india, old = make_product(world, seller, shop, "India Shirt"), make_product(world, seller, shop, "Old Hat")
+    for product in (india, old):
+        call(client, "post", "save-cart", {"product_id": product.pk, "quantity": 1, "price": "1"})
+    _move_to_old_country(old)
 
     def names(**headers):
         rows = call(client, "post", "get-cart", {}, **headers).json()["records"]["cart"]
         return sorted(r["cart_item"]["product_name"] for r in rows)
 
-    assert names() == ["India Shirt"] and names(**PANAMA) == ["Panama Hat"]
+    assert names() == ["India Shirt"] and names(**OTHER_COUNTRY) == ["India Shirt"]

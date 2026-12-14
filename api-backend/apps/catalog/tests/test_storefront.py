@@ -99,7 +99,7 @@ def test_home_offers_products_that_are_on_sale_and_hides_everything_else(world, 
     gone = open_store(world, "Gone")
     Store.objects.filter(pk=gone.pk).update(is_deleted=True)
     product(world, seller, gone, "From a deleted store")
-    abroad = open_store(world, "Abroad", country="panama")
+    abroad = open_store(world, "Abroad", country="other")
     product(world, seller, abroad, "Another country")
 
     response = post("home", {"lat": 28.9, "lng": 77.7})
@@ -828,7 +828,7 @@ def test_an_option_no_inventory_row_holds_stays_selectable_and_other_countries_d
     got = _options(p, (color, colors["Red"]))
     nothing = got[("Material", "Palm Fibre")]  # the vendor never entered Red + Palm Fibre
     assert (nothing["state"], nothing["available"], nothing["inventory_id"]) == ("not_tracked", True, None)
-    # the Panama shopper has no stock rows of its own: the product's rows are used, as the variant lookup does
+    # a country-2 header is ignored (India is the only marketplace): India's stock rows are used
     assert _options(p, (color, colors["Red"]), HTTP_COUNTRY_ID="2")[("Material", "Cotton")]["available"] is True
 
 

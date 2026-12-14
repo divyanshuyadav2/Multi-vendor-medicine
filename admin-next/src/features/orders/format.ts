@@ -1,19 +1,5 @@
-/** An amount in the order's currency (the old screens always wrote "$"). Falls back to dollars for an unknown code. */
-export function money(
-  amount: string | number | null | undefined,
-  currency?: string | null,
-): string {
-  const value = Number(amount ?? 0);
-  const code = (currency || "INR").toUpperCase() === "USD" ? "INR" : (currency || "INR").toUpperCase();
-  try {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: code,
-    }).format(value);
-  } catch {
-    return `₹${value.toFixed(2)}`;
-  }
-}
+/** An amount in rupees, the only currency Curemedz sells in. */
+export { money } from "@/shared/utils/money";
 
 /** Shown when a product has no picture, or its picture cannot be loaded. */
 export const NO_IMAGE = "/images/noimage.jpg";

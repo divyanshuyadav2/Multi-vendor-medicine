@@ -1,24 +1,22 @@
 import type { AddressFormValues } from './schema';
 import type { State } from './types';
-import { INDIA_ID, PANAMA_ID } from './utils';
+import { INDIA_ID } from './utils';
 
 type Component = google.maps.GeocoderAddressComponent;
 
 export interface PlaceFill {
-  /** Null when the place is outside India/Panama: keep the chosen country. */
+  /** Null when the place is outside India: only the street, building and PIN code are used. */
   country_id: string | null;
   address: string;
   address_1: string;
   zip_code: string;
   state_id: string;
   city: string;
-  township: string;
-  neighbourhood: string;
 }
 
 /**
  * Case- and accent-insensitive compare that ignores Google's decorations:
- * "Distrito de David" === "David", "Bella Vista, Panama City" === "Bella Vista".
+ * "Pune District" === "Pune", "Andheri, Mumbai" === "Andheri".
  */
 function same(a: string | undefined, b: string | undefined) {
   const norm = (value = '') =>
@@ -26,8 +24,7 @@ function same(a: string | undefined, b: string | undefined) {
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/,.*$/, '')
-      .replace(/^(provincia|distrito|corregimiento) de\s+/i, '')
-      .replace(/\s+(province|district)$/i, '')
+      .replace(/\s+(division|district)$/i, '')
       .trim()
       .toLowerCase();
   return Boolean(a && b) && norm(a) === norm(b);
@@ -46,9 +43,9 @@ const AREA_TYPES = new Set([
 ]);
 
 /**
- * Google's best reverse-geocode result often lacks the township or
- * neighbourhood that its lower-ranked results carry: keep the best result and
- * add the area types it is missing from the others.
+ * Google's best reverse-geocode result often lacks the district or locality
+ * that its lower-ranked results carry: keep the best result and add the area
+ * types it is missing from the others.
  */
 export function withMissingComponents(results: google.maps.GeocoderResult[]): google.maps.GeocoderResult | null {
   const [best, ...rest] = results;
@@ -82,7 +79,7 @@ export function placeToForm(components: Component[], fallbackName: string, state
   };
 
   const countryShort = components.find((c) => c.types.includes('country'))?.short_name?.toUpperCase();
-  const country_id = countryShort === 'IN' ? INDIA_ID : countryShort === 'PA' ? PANAMA_ID : null;
+  const country_id = countryShort === 'IN' ? INDIA_ID : null;
 
   const route = get('route');
   const fill: PlaceFill = {
@@ -92,36 +89,15 @@ export function placeToForm(components: Component[], fallbackName: string, state
     zip_code: get('postal_code'),
     state_id: '',
     city: '',
-    township: '',
-    neighbourhood: '',
   };
 
-  const stateName = get('administrative_area_level_1');
-  if (country_id === PANAMA_ID) {
-    // Angular stripped "Provincia de"; English results say "... Province".
-    const districtName = get('administrative_area_level_2', 'locality');
-    // Google sometimes leaves the province out: find it from the district then.
-    const state =
-      states.find((s) => same(s.state_name, stateName)) ?? (stateName ? undefined : states.find((s) => s.districts?.some((d) => same(d.name, districtName))));
-    const district = state?.districts?.find((d) => same(d.name, districtName));
-    // Angular put the district name into township; prefer a real township match.
-    const candidates = [
-      get('administrative_area_level_3'),
-      get('sublocality_level_2'),
-      get('sublocality_level_1'),
-      get('neighborhood'),
-      get('locality'),
-      districtName,
-    ];
-    const township = district?.townships?.find((t) => candidates.some((name) => same(t.name, name)));
+  if (country_id === INDIA_ID) {
+    const state = states.find((s) => same(s.state_name, get('administrative_area_level_1')));
+    // Prefer the state's own district name; otherwise keep Google's city.
+    const candidates = [get('administrative_area_level_3'), get('administrative_area_level_2'), get('locality')];
+    const district = state?.districts?.find((d) => candidates.some((name) => same(d.name, name)));
     fill.state_id = state ? String(state.id) : '';
-    fill.city = district?.name ?? '';
-    fill.township = township?.name ?? '';
-    fill.neighbourhood = get('neighborhood', 'sublocality_level_1') || route;
-  } else if (country_id === INDIA_ID) {
-    const state = states.find((s) => same(s.state_name, stateName));
-    fill.state_id = state ? String(state.id) : '';
-    fill.city = get('locality', 'administrative_area_level_2');
+    fill.city = district?.name ?? get('locality', 'administrative_area_level_2');
   }
   return fill;
 }
@@ -134,7 +110,6 @@ export function placeToForm(components: Component[], fallbackName: string, state
  */
 export function fillToValues(fill: PlaceFill, current: AddressFormValues, replaceAll = false): Partial<AddressFormValues> {
   const values: Partial<AddressFormValues> = {};
-  const countryId = fill.country_id ?? current.country_id;
   if (fill.country_id && fill.country_id !== current.country_id) values.country_id = fill.country_id;
   values.address = fill.address || (replaceAll ? '' : current.address);
   if (fill.address_1 || replaceAll) values.address_1 = fill.address_1;
@@ -142,10 +117,6 @@ export function fillToValues(fill: PlaceFill, current: AddressFormValues, replac
   if (fill.country_id) {
     values.state_id = fill.state_id;
     values.city = fill.city;
-    if (countryId === PANAMA_ID) {
-      values.township = fill.township;
-      values.neighbourhood = fill.neighbourhood;
-    }
   }
   return values;
 }

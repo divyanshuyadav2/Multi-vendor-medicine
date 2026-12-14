@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { PhoneInput } from '@/components/form/phone-input';
 import { FieldError } from '@/components/ui/form-field';
 import { DEFAULT_DIAL_CODE } from '@/data/calling-codes';
+import { phoneRule } from '@/features/address/utils';
 import { useT } from '@/i18n/i18n-provider';
 import { errorMessage } from '@/lib/api/types';
 import { isoDate } from '@/lib/format';
@@ -31,12 +32,13 @@ const pickupSchema = z
     pickup_to: z.string().min(1, 'Pick-up time is required'),
   })
   .superRefine((value, ctx) => {
-    // Angular: +507 needs exactly 8 digits, other codes 6–14.
-    if (value.calling_code === '+507' ? !/^\d{8}$/.test(value.phone_number) : !/^\d{6,14}$/.test(value.phone_number)) {
+    // +91 needs exactly 10 digits, other codes 6–14.
+    const { min, max } = phoneRule(value.calling_code);
+    if (!/^\d+$/.test(value.phone_number) || value.phone_number.length < min || value.phone_number.length > max) {
       ctx.addIssue({
         code: 'custom',
         path: ['phone_number'],
-        message: value.calling_code === '+507' ? 'Enter a valid 8 digit Panama phone number' : 'Phone No is required',
+        message: value.phone_number ? 'Please enter a valid Phone Number' : 'Phone No is required',
       });
     }
     if (value.pickup_date && value.pickup_date < today()) {
@@ -75,20 +77,14 @@ function PickupForm({ initial, onSaved, onCancel }: { initial: SelfPickup | null
     },
   });
 
-  const onSubmit = handleSubmit(
-    (values) =>
-      saveSelfPickup.mutate(values, {
-        onSuccess: (response) => {
-          void notify.toast(response.message || t('Pickup details saved'), 'success');
-          if (response.address_id) onSaved(Number(response.address_id));
-        },
-        onError: (error) => void notify.error(errorMessage(error)),
-      }),
-    // Angular also toasted the Panama phone rule.
-    (invalid) => {
-      if (invalid.phone_number?.message === 'Enter a valid 8 digit Panama phone number')
-        void notify.toast(t('Panama phone number must be exactly 8 digits'), 'warning');
-    },
+  const onSubmit = handleSubmit((values) =>
+    saveSelfPickup.mutate(values, {
+      onSuccess: (response) => {
+        void notify.toast(response.message || t('Pickup details saved'), 'success');
+        if (response.address_id) onSaved(Number(response.address_id));
+      },
+      onError: (error) => void notify.error(errorMessage(error)),
+    }),
   );
 
   const field = (name: keyof PickupValues, label: string, input: ReactNode) => (
@@ -143,7 +139,7 @@ function PickupForm({ initial, onSaved, onCancel }: { initial: SelfPickup | null
                   onBlur={phone.onBlur}
                   dialCode={code.value}
                   onDialCodeChange={code.onChange}
-                  placeholder={code.value === '+507' ? t('8 digit phone number') : t('Phone No')}
+                  placeholder={t('Phone No')}
                   aria-invalid={!!errors.phone_number}
                 />
               )}

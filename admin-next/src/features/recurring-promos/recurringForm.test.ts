@@ -109,6 +109,6 @@ describe("recurring promo form", () => {
 
   it("writes a discount as a percentage or an amount", () => {
     expect(discountText("percentage", "10.00")).toBe("10%");
-    expect(discountText("amount", "5")).toBe("$5.00");
+    expect(discountText("amount", "5")).toBe("₹5.00");
   });
 });

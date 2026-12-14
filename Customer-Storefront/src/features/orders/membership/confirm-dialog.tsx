@@ -121,7 +121,7 @@ export function ConfirmDialog({ action, onChange }: { action: ConfirmAction | nu
                     {plan?.recurrence_title && (
                       <span className="font-semibold text-[#356186] after:ml-2 after:text-[#c5d4e0] after:content-['•']">{plan.recurrence_title}</span>
                     )}
-                    <span>${paidPrice(action.order)}</span>
+                    <span>₹{paidPrice(action.order)}</span>
                   </p>
                 </div>
               </div>

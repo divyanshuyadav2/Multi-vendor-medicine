@@ -6,7 +6,7 @@ import { useT } from '@/i18n/i18n-provider';
 import { useVendorDocuments } from '../hooks';
 import type { InstructionTopic } from '../instructions';
 import type { VendorDocumentType } from '../types';
-import { ADDITIONAL_DOCUMENTS } from '../verification';
+import { INDIA_DOCUMENTS } from '../verification';
 import { DocumentUpload, type MaxFileMb } from './document-upload';
 import { VendorSection } from './fields';
 
@@ -19,7 +19,7 @@ interface VerificationDocumentsProps {
   enabled: boolean;
 }
 
-/** The ID upload, the supporting documents and their criteria popups of the verification step. */
+/** The papers of a medical retailer or supplier and their criteria popups, in the verification step. */
 export function VerificationDocuments({ userId, maxFileMb, enabled }: VerificationDocumentsProps) {
   const t = useT();
   const { data } = useVendorDocuments(userId, enabled);
@@ -41,14 +41,13 @@ export function VerificationDocuments({ userId, maxFileMb, enabled }: Verificati
 
   return (
     <>
-      {upload('identity_doc', t('Upload ID documents'))}
-      <VendorSection>{t('Additional Supporting documents required')}</VendorSection>
+      <VendorSection>{t('Documents required for medical retailers and suppliers')}</VendorSection>
       <div className="mb-2.5">
         <button type="button" onClick={() => setInstructions('general')} className="cursor-pointer text-left text-sm text-[#00f] underline">
           {t('Click to see important document uploading instructions')}
         </button>
       </div>
-      {ADDITIONAL_DOCUMENTS.map(({ type, label }) => upload(type, t(label)))}
+      {INDIA_DOCUMENTS.map(({ type, label }) => upload(type, t(label)))}
       {instructions && <InstructionsDialog topic={instructions} onClose={() => setInstructions(null)} />}
     </>
   );

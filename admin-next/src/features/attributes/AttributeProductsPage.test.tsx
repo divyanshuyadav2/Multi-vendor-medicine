@@ -64,8 +64,6 @@ describe("the products of an attribute", () => {
                 product_id: 1,
                 product_name: "Red Shirt",
                 brand: "Acme",
-                gtin: "123",
-                mpn: "M1",
                 status: 1,
                 product_store: { store_name: "Main Store" },
               },

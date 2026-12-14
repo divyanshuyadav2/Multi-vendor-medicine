@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { INDIA_CALLING_CODE } from "@/core/config/country";
 import type { StoredImage } from "@/shared/upload/uploadApi";
 
 export const GENDERS = [
@@ -25,7 +26,7 @@ export interface PersonValues {
   mobile: string;
 }
 
-export const emptyPerson = (countryId: number | null | undefined): PersonValues => ({
+export const emptyPerson = (): PersonValues => ({
   image: null,
   first_name: "",
   last_name: "",
@@ -35,7 +36,7 @@ export const emptyPerson = (countryId: number | null | undefined): PersonValues 
   role: "",
   active: true,
   email: "",
-  calling_code: countryId === 2 ? "+507" : "+91",
+  calling_code: INDIA_CALLING_CODE,
   mobile: "",
 });
 
@@ -49,10 +50,9 @@ export function latestBirthday(now: Date = new Date()): string {
 }
 export const ADULT_MESSAGE = "The person must be at least 18 years old";
 
-/** How many digits a phone number has, by the calling code picked beside it: India's have exactly 10, Panama's 7 or 8. */
+/** How many digits a phone number has, by the calling code picked beside it: India's have exactly 10. */
 const PHONE_DIGITS: Record<string, { min: number; max: number; country: string }> = {
-  "+91": { min: 10, max: 10, country: "India" },
-  "+507": { min: 7, max: 8, country: "Panama" },
+  [INDIA_CALLING_CODE]: { min: 10, max: 10, country: "India" },
 };
 export const phoneMaxDigits = (callingCode: string) => PHONE_DIGITS[callingCode]?.max ?? 15;
 /** What is wrong with a phone number, or null (a country with no rule here is left alone). */
@@ -144,11 +144,7 @@ interface PersonRecord {
 }
 
 /** The person's part of the form, from a record the server gave. */
-export function personFromRecord(
-  m: PersonRecord,
-  countryId: number | null | undefined,
-): PersonValues {
-  const blank = emptyPerson(countryId);
+export function personFromRecord(m: PersonRecord): PersonValues {
   return {
     image: m.image_url
       ? { image_name: m.image_name ?? "", dir_name: m.dir_name ?? "", url: m.image_url }
@@ -161,7 +157,7 @@ export function personFromRecord(
     role: m.employee_position ? String(m.employee_position) : "",
     active: m.status === 1,
     email: m.email,
-    calling_code: m.calling_code || blank.calling_code,
+    calling_code: m.calling_code || INDIA_CALLING_CODE,
     mobile: m.mobile ?? "",
   };
 }

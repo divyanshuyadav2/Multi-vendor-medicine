@@ -1,5 +1,5 @@
 """One vendor's application as the admin reviews it: the four parts the vendor filled in, the documents they sent and
-the comments made on each part. Laravel returned the raw models (and a different shape for India and Panama); here
+the comments made on each part. Laravel returned the raw models (and a different shape per marketplace); here
 every part is one flat dict whatever the country."""
 
 from apps.accounts.models import User

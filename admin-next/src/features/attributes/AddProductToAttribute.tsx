@@ -112,7 +112,7 @@ export function AddProductToAttribute({ attributeId }: { attributeId: number }) 
                 <li className="p-3 text-sm text-muted">Loading...</li>
               )}
               {typed !== "" && text.trim() === typed && found.data?.length === 0 && (
-                <li className="p-3 text-sm text-muted">No product found</li>
+                <li className="p-3 text-sm text-muted">No medicine found</li>
               )}
               {(typed === "" ? [] : (found.data ?? [])).map((p) => (
                 <li

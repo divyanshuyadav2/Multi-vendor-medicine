@@ -2,14 +2,15 @@
 """Vendor onboarding endpoints of the storefront (Phase 6). Thin views: read the request, call the service, shape the
 answer the way Laravel did.
 
+India is the only marketplace: the forms are India's, and an application for another country is refused.
+
 Who may call what:
-- `vendor-signup-panama-web`, `vendor-signup-india-web`: public ONLY for the first step (a `BasicDetail` starts or resumes
-  an application and returns the sign-up token). Every later step needs a credential (see `onboarding_auth`);
-- `vendor/panama_signup`: public, it only starts (or resumes with the password) an application, as the first web step;
+- `vendor-signup-india-web`: public ONLY for the first step (a `BasicDetail` starts or resumes an application and returns
+  the sign-up token). Every later step needs a credential (see `onboarding_auth`);
 - `vendor-signup-details`, `vendor-document-upload`, `get-documents`, `delete-document`: the applicant's credential;
 - `vendor-legal-name/verify`, `verify/ifsc`: public (the sign-up form asks before an account exists), rate limited;
-- `vendor/save_user_details`, `vendor/india/save_user_details`, `vendor/panama/user_details`,
-  `vendor/india/user_details`: a signed-in vendor, and only about their own application.
+- `vendor/india/save_user_details`, `vendor/india/user_details`: a signed-in vendor, and only about their own
+  application. `vendor/save_user_details` (the other marketplace's form) answers "Only India is supported."
 """
 
 from rest_framework.exceptions import NotAuthenticated, PermissionDenied
@@ -20,7 +21,7 @@ from rest_framework.views import APIView
 
 from apps.authn.authentication import OptionalBearerTokenAuthentication
 from apps.authn.policy import AUTHENTICATED, PUBLIC
-from apps.common.api import fail, ok
+from apps.common.api import ONLY_INDIA, fail, ok
 from apps.common.messages import language_of, required, say
 from apps.common.storefront import body, clean_text, language_id, value
 
@@ -28,7 +29,7 @@ from . import onboarding_documents as documents
 from . import onboarding_selectors as selectors
 from . import onboarding_services as service
 from .onboarding_auth import OnboardingError, applicant, form_applicant, issue_token
-from .onboarding_input import INDIA, PANAMA, parse_basic, parse_profile, parse_vendor_signup, parse_web
+from .onboarding_input import INDIA, parse_basic, parse_profile, parse_vendor_signup, parse_web
 
 _STEPS = {"BusinessForm": 1, "BankDetailsForm": 3, "TaxForm": 4, "VerificationForm": 5}  # the form pages of the sign-up
 
@@ -78,14 +79,14 @@ class _SignedInVendor(APIView):
 # ---- the sign-up form, step by step -----------------------------------------------------------------------------------
 
 
-class _WebSignupView(_OpenForm):
-    """POST vendor-signup-<marketplace>-web {BasicDetail?, LegalNameForm, <four forms>, final_submit?}.
+class IndiaWebSignupView(_OpenForm):
+    """POST vendor-signup-india-web {BasicDetail?, BusinessNameAgreementIndia, <four India forms>, final_submit?}.
 
     `BasicDetail` (first step): starts the application and returns `user_id` and `onboarding_token`. Send the token as
     `X-Onboarding-Token` on every later step. The other forms are optional: whatever is sent is saved, nothing else changes.
     `final_submit` 1: checks the whole application and sends it to the administrators."""
 
-    marketplace = PANAMA
+    marketplace = INDIA
 
     def post(self, request):
         data, language = body(request), _lang(request)
@@ -98,7 +99,7 @@ class _WebSignupView(_OpenForm):
                 token = issue_token(user)
             else:
                 user = form_applicant(request)
-            sections = parse_web(data, self.marketplace)
+            sections = parse_web(data)
             service.save(user, sections, marketplace=self.marketplace, language_id=language_id(request))
         except OnboardingError as error:
             return fail(say(str(error), language))
@@ -113,19 +114,11 @@ class _WebSignupView(_OpenForm):
         return ok(say("Success!", language), user_id=user.pk, **extra)
 
 
-class PanamaWebSignupView(_WebSignupView):
-    marketplace = PANAMA
-
-
-class IndiaWebSignupView(_WebSignupView):
-    marketplace = INDIA
-
-
 class VendorSignupView(_Applicant):
     """POST vendor/signup {first_name, last_name, email, password, password_confirmation, mobile, business_name, store_name,
     pin_code, city, country_id, bank fields with ifsc_code, gst_number, pan_number, device_type, device_token}: the one-call
     sign-up of the vendor app (legacy name `supplier/signup`). It starts an application (like the first web step) and saves the
-    business and bank details it carries; the rest is filled in with `vendor/save_user_details`. Answers with `user_id` and
+    business and bank details it carries; the rest is filled in with `vendor/india/save_user_details`. Answers with `user_id` and
     `onboarding_token` too."""
 
     throttle_scope = "signup"
@@ -141,37 +134,6 @@ class VendorSignupView(_Applicant):
         return ok(
             say("User has been created successfully.", language), user_id=user.pk, onboarding_token=issue_token(user)
         )
-
-
-class PanamaSignupView(_Applicant):
-    """POST vendor/panama_signup {first_name, last_name, email, password, password_confirmation, ...}: the older one-call
-    sign-up. Laravel created the account (the business, tax and verification forms it demanded were thrown away, and the
-    account was live at once). Here it is the same first step as the web form (see `_WebSignupView`), and the forms, when
-    sent, are saved like `vendor/save_user_details`. It answers with `user_id` and `onboarding_token` as well."""
-
-    throttle_scope = "signup"
-
-    def post(self, request):
-        data, language = body(request), _lang(request)
-        try:
-            user = service.start(
-                parse_basic({**data, "device_type": data.get("device_type")}),
-                marketplace=PANAMA,
-                ip=_client_ip(request),
-            )
-            sections = parse_profile(data, PANAMA)
-            service.save(user, sections, marketplace=PANAMA, language_id=language_id(request))
-        except OnboardingError as error:
-            return fail(say(str(error), language))
-        if sections.final:
-            try:
-                service.submit(user, marketplace=PANAMA, language=language)
-            except OnboardingError as error:
-                return Response(
-                    {"status": False, "step": _step_of(str(error)), "message": say(str(error), language), "code": 200}
-                )
-        message = say("User has been created successfully.", language)
-        return ok(message, user_id=user.pk, onboarding_token=issue_token(user))
 
 
 class SignupDetailsView(_OpenForm):
@@ -272,23 +234,23 @@ class DocumentDeleteView(_OpenForm):
 # ---- the signed-in vendor's own forms ------------------------------------------------------------------------------------
 
 
-class _SaveDetailsView(_SignedInVendor):
-    """POST vendor/save_user_details and vendor/india/save_user_details. Same forms as the web sign-up, sent as
+class SaveIndiaDetailsView(_SignedInVendor):
+    """POST vendor/india/save_user_details. Same forms as the web sign-up, sent as
     `business_detail`, `bank_detail`, `tax_detail`, `verification_detail`; `complete_registration` submits the application.
 
     `user_type`, `permission` and `marketplace` in the request no longer decide anything: the vendor stays a vendor, and
-    the marketplace is the one of the URL."""
+    the marketplace is India."""
 
-    marketplace = PANAMA
+    marketplace = INDIA
 
     def post(self, request):
         data, language = body(request), _lang(request)
         user = self.vendor(request)
         sent = value(request, "marketplace")
         if sent is not None and str(sent) != str(self.marketplace):
-            return fail(say("The selected country id is invalid.", language))
+            return fail(say(ONLY_INDIA, language))
         try:
-            sections = parse_profile(data, self.marketplace)
+            sections = parse_profile(data)
             service.save(user, sections, marketplace=self.marketplace, language_id=language_id(request))
             if sections.final:
                 try:
@@ -305,30 +267,22 @@ class _SaveDetailsView(_SignedInVendor):
         except OnboardingError as error:
             return fail(say(str(error), language))
         if sections.final:
-            return ok(say("You have successfully registered as a seller on Pantheia.", language))
+            return ok(say("You have successfully registered as a seller on CureMedz.", language))
         return ok(say("Form details has been saved successfully.", language))
 
 
-class SavePanamaDetailsView(_SaveDetailsView):
-    marketplace = PANAMA
+class OtherMarketplaceDetailsView(_SignedInVendor):
+    """POST vendor/save_user_details: the other marketplace's form. India is the only marketplace: refused."""
+
+    def post(self, request):
+        self.vendor(request)
+        return fail(say(ONLY_INDIA, _lang(request)))
 
 
-class SaveIndiaDetailsView(_SaveDetailsView):
-    marketplace = INDIA
-
-
-class _SavedDetailsView(_SignedInVendor):
-    marketplace = PANAMA
+class IndiaDetailsView(_SignedInVendor):
+    """GET vendor/india/user_details: the signed-in vendor's saved forms."""
 
     def get(self, request):
         user = self.vendor(request)
-        data = selectors.saved_details(user, self.marketplace)
+        data = selectors.saved_details(user)
         return ok(data_status=data["business_detail"] is not None, data=data)
-
-
-class PanamaDetailsView(_SavedDetailsView):
-    marketplace = PANAMA
-
-
-class IndiaDetailsView(_SavedDetailsView):
-    marketplace = INDIA

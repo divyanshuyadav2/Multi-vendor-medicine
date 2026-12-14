@@ -24,7 +24,7 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture(autouse=True)
 def world(db):
     india = Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
     Language.objects.create(id=2, language_name="Spanish", language_code="es", sort_order=2)
     State.objects.create(id=1, name="Kerala", country=india)
@@ -96,7 +96,8 @@ def test_the_list_is_paged_searched_and_sorted_on_the_server():
     assert names(client.get("/api/v1/store/list", {"keyword": "betA"})) == ["Beta"]
     assert names(client.get("/api/v1/store/list", {"keyword": "Gamma@x"})) == ["Gamma"]  # the email
     assert names(client.get("/api/v1/store/list", {"alphabetic_search": "G"})) == ["Gamma"]
-    assert names(api(admin, country=2).get("/api/v1/store/list")) == ["Hidden"]
+    # India is the only marketplace: a country-2 header is ignored, an old store of another country is never listed
+    assert "Hidden" not in names(api(admin, country=2).get("/api/v1/store/list"))
     assert client.get("/api/v1/store/list", {"orderby": "password;--"}).json()["status"] is True
 
 
@@ -192,7 +193,9 @@ def test_one_store_is_only_shown_to_those_who_may_see_it():
     answer = api(boss).get("/api/v1/store/list", {"store_id": theirs.pk}).json()
     assert answer == {"status": False, "message": "Store not found", "code": 200}
     assert api(boss).get("/api/v1/store/list", {"store_id": "abc"}).json()["message"] == "Store not found"
-    assert api(boss, country=2).get("/api/v1/store/list", {"store_id": shop(boss, "Mine").pk}).json()["status"] is False
+    old = shop(boss, "Old", country=2)  # a store of a former marketplace is not shown, whatever the header says
+    assert api(boss, country=2).get("/api/v1/store/list", {"store_id": old.pk}).json()["status"] is False
+    assert api(boss, country=2).get("/api/v1/store/list", {"store_id": shop(boss, "Mine").pk}).json()["status"] is True
 
 
 def test_delete_hides_a_store_only_for_those_who_may():
@@ -211,7 +214,8 @@ def test_delete_hides_a_store_only_for_those_who_may():
     assert done == {"status": True, "message": "Store has been deleted sucessfully.", "code": 200}
     assert Store.objects.get(pk=mine.pk).is_deleted and StoreAddress.objects.filter(store=mine).exists()
     assert names(api(boss).get("/api/v1/store/list")) == []
-    assert api(admin, country=2).delete(f"/api/v1/store/delete/{theirs.pk}").json()["message"] == "Store not found"
+    old = shop(other, "Old", country=2)  # a store of a former marketplace is not deleted
+    assert api(admin, country=2).delete(f"/api/v1/store/delete/{old.pk}").json()["message"] == "Store not found"
     assert api(admin).delete(f"/api/v1/store/delete/{theirs.pk}").json()["status"] is True
     assert api(admin).delete(f"/api/v1/store/delete/{theirs.pk}").json()["message"] == "Store not found"
     assert APIClient().delete(f"/api/v1/store/delete/{theirs.pk}").status_code == 401

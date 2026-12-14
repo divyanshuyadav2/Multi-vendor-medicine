@@ -89,7 +89,7 @@ function ReviewCard({ review }: { review: ProductReview }) {
         <div className="flex flex-col">
           <span className="text-[14px] font-semibold text-[#222]">{titleCase(name)}</span>
           {!Number.isNaN(date.getTime()) && (
-            <span className="mt-0.5 text-[12px] text-[#999]">{date.toLocaleDateString(language === 'es' ? 'es-PA' : 'en-US', { dateStyle: 'medium' })}</span>
+            <span className="mt-0.5 text-[12px] text-[#999]">{date.toLocaleDateString(language === 'es' ? 'es' : 'en-IN', { dateStyle: 'medium' })}</span>
           )}
         </div>
       </div>

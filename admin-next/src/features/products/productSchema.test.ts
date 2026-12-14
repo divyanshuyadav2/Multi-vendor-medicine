@@ -5,8 +5,6 @@ const valid = {
   store_id: "1",
   product_name: "Phone",
   product_sku: "S1",
-  gtin: "1",
-  mpn: "1",
   price: "10",
   quantity: "1",
   total_quantity: "1",

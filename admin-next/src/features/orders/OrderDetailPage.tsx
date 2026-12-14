@@ -75,7 +75,6 @@ export function OrderDetailPage({ customOrderId }: { customOrderId: string }) {
         Number(order.discount_price ?? 0) +
         Number(order.estimated_tax ?? 0) +
         shipping;
-  const currency = order.currency;
   const pick = customer.self_pickup;
   const address = customer.address;
 
@@ -122,9 +121,9 @@ export function OrderDetailPage({ customOrderId }: { customOrderId: string }) {
             {(
               [
                 ["Items", String(count)],
-                ["Subtotal", money(order.amount, currency)],
-                ["Discount", money(order.discount_price, currency)],
-                ["Tax", money(order.estimated_tax, currency)],
+                ["Subtotal", money(order.amount)],
+                ["Discount", money(order.discount_price)],
+                ["Tax", money(order.estimated_tax)],
               ] as const
             ).map(([label, value]) => (
               <Card key={label}>
@@ -136,7 +135,7 @@ export function OrderDetailPage({ customOrderId }: { customOrderId: string }) {
             ))}
             <div className="rounded-lg bg-primary p-5 text-primary-foreground shadow-card">
               <div className="text-sm opacity-90">Grand total</div>
-              <div className="text-xl font-semibold">{money(total, currency)}</div>
+              <div className="text-xl font-semibold">{money(total)}</div>
             </div>
           </div>
 
@@ -176,7 +175,7 @@ export function OrderDetailPage({ customOrderId }: { customOrderId: string }) {
                 </Row>
                 <Row label="Store">{order.store_name}</Row>
                 <Row label="Fulfillment">{pickup ? "Self pickup" : "Home delivery"}</Row>
-                {shipping > 0 && <Row label="Shipping">{money(shipping, currency)}</Row>}
+                {shipping > 0 && <Row label="Shipping">{money(shipping)}</Row>}
               </dl>
             </CardBody>
           </Card>
@@ -190,16 +189,15 @@ export function OrderDetailPage({ customOrderId }: { customOrderId: string }) {
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">
-                        {item.product_name || "Product no longer available"}
+                        {item.product_name || "Medicine no longer available"}
                       </span>
                       <StatusBadge status={item.status} />
                     </div>
                     <div>
                       <span className="text-muted">Qty:</span> {item.quantity}{" "}
-                      <span className="ml-3 text-muted">Price:</span>{" "}
-                      {money(item.price, item.currency)}{" "}
+                      <span className="ml-3 text-muted">Price:</span> {money(item.price)}{" "}
                       <span className="ml-3 text-muted">Line total:</span>{" "}
-                      <strong>{money(item.line_total, item.currency)}</strong>
+                      <strong>{money(item.line_total)}</strong>
                     </div>
                     {item.sku && (
                       <div>
@@ -255,9 +253,7 @@ export function OrderDetailPage({ customOrderId }: { customOrderId: string }) {
                         .filter(Boolean)
                         .join(", ")}
                       <br />
-                      {[address.neighborhood, address.township, address.city, address.state_name]
-                        .filter(Boolean)
-                        .join(", ")}{" "}
+                      {[address.city, address.state_name].filter(Boolean).join(", ")}{" "}
                       {address.zip_code}
                       <br />
                       {address.country_name}

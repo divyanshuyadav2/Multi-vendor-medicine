@@ -98,7 +98,7 @@ HTML = {
             "case your account may have been compromised."
         ),
         "reset": "reset your password",
-        "welcome": "Welcome to Pantheia!",
+        "welcome": "Welcome to CureMedz!",
         "start": (
             "To authenticate your request, please use the following 6 digit {otp} to complete verification and get "
             "started:"
@@ -131,7 +131,7 @@ HTML = {
             "{help} en caso de que tu cuenta haya sido comprometida."
         ),
         "reset": "restablece tu contraseña",
-        "welcome": "¡Bienvenido a Pantheia!",
+        "welcome": "¡Bienvenido a CureMedz!",
         "start": (
             "Para autenticar tu solicitud, utiliza el siguiente código de {otp} de 6 dígitos para completar la "
             "verificación y comenzar:"

@@ -64,7 +64,7 @@ const toAmount = (value: unknown) => Number.parseFloat(String(value ?? '')) || 0
 
 /**
  * What an item costs. The API leaves `discount_price` empty for products with
- * no discount, so fall back to `price` (Angular printed the empty value as "$").
+ * no discount, so fall back to `price` (Angular printed the empty value as "₹").
  */
 export function itemPrice(item: ListItem) {
   const original = toAmount(item.price);
@@ -103,9 +103,9 @@ export function selectionTotals(items: ListItem[]) {
   return { count: items.length, original, total };
 }
 
-export const money = (value: number) => `$${value.toFixed(2)}`;
+export const money = (value: number) => `₹${value.toFixed(2)}`;
 
-/** "$12.50" from the API's price strings. */
+/** "₹12.50" from the API's price strings. */
 export const price = (value: string | number | null | undefined) => money(Number.parseFloat(String(value ?? 0)) || 0);
 
 /* ---------- product search ---------- */

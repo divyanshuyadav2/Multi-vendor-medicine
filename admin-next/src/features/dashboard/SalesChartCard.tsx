@@ -12,6 +12,7 @@ import { Card, CardBody } from "@/shared/ui/Card";
 import { Input } from "@/shared/ui/Input";
 import { Loader } from "@/shared/ui/Loader";
 import { Tabs } from "@/shared/ui/Tabs";
+import { money, wholeMoney } from "@/shared/utils/money";
 import { DASHBOARD_KEY, fetchSalesTrend } from "./api";
 import { chartCsvRows, chartData, PERIODS } from "./salesSeries";
 import type { Period } from "./types";
@@ -130,9 +131,9 @@ export function SalesChartCard() {
                 legend: { position: "bottom" },
                 xaxis: { categories: data.categories },
                 yaxis: {
-                  labels: { formatter: (v: number) => `$${Math.round(v).toLocaleString("en-US")}` },
+                  labels: { formatter: (v: number) => wholeMoney(v) },
                 },
-                tooltip: { y: { formatter: (v: number) => `$${v.toLocaleString("en-US")}` } },
+                tooltip: { y: { formatter: (v: number) => money(v) } },
               }}
             />
           )

@@ -15,16 +15,6 @@ interface RefResponse {
 
 const HOUR = 60 * 60 * 1000;
 
-/** Countries rarely change, so they are fetched once and cached (Angular re-fetched in every form). */
-export function useCountries() {
-  return useQuery({
-    queryKey: ["reference", "countries"],
-    queryFn: async ({ signal }) =>
-      (await http.get<RefResponse>(REFERENCE_ENDPOINTS.countries, { signal })).records ?? [],
-    staleTime: HOUR,
-  });
-}
-
 /** States of one country. Not fetched until a country is chosen. */
 export function useStates(countryId: number | string | null | undefined) {
   return useQuery({

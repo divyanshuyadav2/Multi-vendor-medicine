@@ -35,7 +35,9 @@ function forRestrictedUser(menu: readonly MenuItem[], viewer: MenuViewer): MenuI
   for (const item of menu) {
     if (item.isLayout) continue;
     const entry = viewer.permissions?.find(
-      (p) => (p.name === item.label || (item.label === "Packing" && p.name === "Product Attribute")) && p.is_checked,
+      (p) =>
+        (p.name === item.label || (item.label === "Packing" && p.name === "Product Attribute")) &&
+        p.is_checked,
     );
     if (!entry) continue;
 
@@ -52,6 +54,10 @@ function forRestrictedUser(menu: readonly MenuItem[], viewer: MenuViewer): MenuI
 function canSeeSubItem(sub: MenuItem, entry: ModulePermission, viewer: MenuViewer): boolean {
   const granted = entry.permission?.some((a) => a.name === sub.permission && a.is_checked) ?? false;
   if (!granted) return false;
-  if ((sub.label === "Vendors List" || sub.label === "Retailers List") && viewer.user_type === "vendor") return false;
+  if (
+    (sub.label === "Vendors List" || sub.label === "Retailers List") &&
+    viewer.user_type === "vendor"
+  )
+    return false;
   return !sub.visibleFor || sub.visibleFor.includes(viewer.user_type);
 }

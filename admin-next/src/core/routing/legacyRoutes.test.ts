@@ -3,8 +3,8 @@ import { LEGACY_ROUTES, legacyRedirect } from "./legacyRoutes";
 describe("legacyRedirect", () => {
   it("redirects the old mixed-case URLs", () => {
     expect(legacyRedirect("/product/product-List")).toBe("/product/product-list");
-    expect(legacyRedirect("/user-management/VendordetailsPanama")).toBe(
-      "/user-management/vendor-details-panama",
+    expect(legacyRedirect("/user-management/VendordetailsIndia")).toBe(
+      "/user-management/vendor-details-india",
     );
   });
   it("never redirects a new URL (that would be a loop)", () => {

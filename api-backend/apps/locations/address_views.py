@@ -8,7 +8,7 @@ from apps.accounts.shopper_input import InputError, parse_address
 from apps.authn.policy import AUTHENTICATED
 from apps.common.api import fail
 from apps.common.messages import language_of, required, say
-from apps.common.storefront import body, country_id, language_id, value
+from apps.common.storefront import body, language_id, value
 
 from . import address_services as service
 
@@ -39,7 +39,7 @@ class AddressCreateView(_AddressWrite):
     def post(self, request):
         language = _lang(request)
         try:
-            parsed = parse_address(body(request), language, updating=False, header_country=country_id(request))
+            parsed = parse_address(body(request), language, updating=False)
             address = service.create(request.user, parsed, language_id(request))
         except (InputError, service.AddressError) as error:
             return fail(say(str(error), language))
@@ -59,7 +59,7 @@ class AddressUpdateView(_AddressWrite):
     def post(self, request, address_id: int):
         language = _lang(request)
         try:
-            parsed = parse_address(body(request), language, updating=True, header_country=country_id(request))
+            parsed = parse_address(body(request), language, updating=True)
             service.update(request.user, address_id, parsed, language_id(request))
         except (InputError, service.AddressError) as error:
             return fail(say(str(error), language))

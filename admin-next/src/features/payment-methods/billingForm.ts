@@ -31,7 +31,6 @@ const LENGTHS: Record<string, [number, number]> = {
   "+1": [10, 10],
   "+44": [10, 10],
   "+61": [9, 9],
-  "+507": [7, 8],
 };
 
 export function validPhone(callingCode: string, phone: string): boolean {

@@ -61,7 +61,6 @@ export interface CustomerChoice {
 }
 export interface ProductChoice {
   id: number;
-  gtin: string;
   product_name: string;
 }
 export interface CategoryChoice {

@@ -8,8 +8,6 @@ export interface ProductStore {
   address_1: string | null;
   address_2: string | null;
   city: string | null;
-  township: string | null;
-  neighborhood: string | null;
   state_name: string | null;
   country_name: string | null;
 }
@@ -93,8 +91,6 @@ export interface ProductPayload {
   category_id: number | "";
   product_name: string;
   product_sku: string;
-  gtin: string;
-  mpn: string;
   brand: string;
   manufacturer?: string;
   division_id?: number | "";

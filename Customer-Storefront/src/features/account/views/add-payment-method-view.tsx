@@ -42,7 +42,7 @@ interface Billing {
   phone: string;
 }
 
-const EMPTY: Billing = { name: '', line1: '', line2: '', city: '', state: '', country: '', postal_code: '', phone: '' };
+const EMPTY: Billing = { name: '', line1: '', line2: '', city: '', state: '', country: 'IN', postal_code: '', phone: '' };
 
 function validate(billing: Billing, dialCode: string, accepted: boolean) {
   const rule = phoneRule(dialCode);
@@ -61,9 +61,7 @@ function validate(billing: Billing, dialCode: string, accepted: boolean) {
     phone: !billing.phone
       ? 'Please enter Phone Number'
       : billing.phone.length < rule.min || billing.phone.length > rule.max
-        ? rule.min === 8 && rule.max === 8
-          ? 'Panama phone number must be exactly 8 digits'
-          : 'Please enter a valid Phone Number'
+        ? 'Please enter a valid Phone Number'
         : undefined,
     terms: accepted ? undefined : 'Please accept the terms of use to continue',
   };
@@ -238,7 +236,7 @@ function AddCardForm({ clientSecret }: { clientSecret: string }) {
             dialCode={dialCode}
             onDialCodeChange={setDialCode}
             maxLength={phoneRule(dialCode).max}
-            placeholder={phoneRule(dialCode).max === 8 ? t('8 digit phone number') : t('Phone Number')}
+            placeholder={t('Phone Number')}
             aria-invalid={show('phone') ? true : undefined}
             className="h-[50px] text-base"
           />

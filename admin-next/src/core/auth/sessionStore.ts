@@ -8,8 +8,6 @@ interface SessionState {
   /** Profile and permissions from login. Contains NO token (that lives in an httpOnly cookie). */
   user: SessionUser | null;
   setUser: (user: SessionUser) => void;
-  /** Port of Angular `changeusercountry`: only applies when the user has a country. */
-  setCountryId: (countryId: number) => void;
   clear: () => void;
 }
 
@@ -19,8 +17,6 @@ export const useSessionStore = create<SessionState>()(
     (set) => ({
       user: null,
       setUser: (user) => set({ user }),
-      setCountryId: (countryId) =>
-        set((s) => (s.user?.country_id ? { user: { ...s.user, country_id: countryId } } : s)),
       clear: () => set({ user: null }),
     }),
     { name: "THEIA-ADMIN-USER_DATA", storage: createJSONStorage(() => localStorage) },

@@ -92,7 +92,7 @@ describe("what is sent and what is shown", () => {
       image_name: "s.png",
       dir_name: "uploads",
       image_url: "http://x/s.png",
-      calling_code: "+507",
+      calling_code: "+91",
       mobile: "123",
       employee_position: 7,
       employee_position_name: "Cashier",
@@ -111,7 +111,7 @@ describe("what is sent and what is shown", () => {
       role: "7",
       active: true,
       store_ids: [2],
-      calling_code: "+507",
+      calling_code: "+91",
       gender: "male",
       image: { image_name: "s.png", dir_name: "uploads", url: "http://x/s.png" },
     });

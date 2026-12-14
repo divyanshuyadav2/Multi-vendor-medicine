@@ -62,8 +62,6 @@ export function ProductListPage() {
       ),
     },
     { key: "brand", header: "Brand", cell: (p) => p.brand },
-    { key: "gtin", header: "GTIN", cell: (p) => p.gtin },
-    { key: "mpn", header: "MPN", cell: (p) => p.mpn },
     {
       key: "store",
       header: "Store Name",

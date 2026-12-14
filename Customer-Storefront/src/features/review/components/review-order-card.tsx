@@ -6,7 +6,7 @@ import type { ReviewOrderDetail } from '../api';
 const orderDate = (value: string | undefined, language: string) => {
   const date = value ? new Date(value.replace(' ', 'T')) : null;
   return date && !Number.isNaN(date.getTime())
-    ? date.toLocaleDateString(language === 'es' ? 'es-PA' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    ? date.toLocaleDateString(language === 'es' ? 'es' : 'en-IN', { month: 'short', day: 'numeric', year: 'numeric' })
     : (value ?? '');
 };
 
@@ -19,7 +19,7 @@ export function ReviewOrderCard({ detail }: { detail: ReviewOrderDetail | null }
     : storageImageUrl(detail?.featured_image_name, detail?.featured_dir_name);
   const rows: [string, string | number | undefined][] = detail
     ? [
-        ['Price', `$${detail.price ?? ''}`],
+        ['Price', `₹${detail.price ?? ''}`],
         ['Quantity', detail.quantity],
         ['Sold By', detail.store_name],
         ['Ordered On', orderDate(detail.orderDate, language)],

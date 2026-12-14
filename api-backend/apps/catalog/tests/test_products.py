@@ -48,7 +48,7 @@ def names(client, query=""):
 def test_list_has_the_old_envelope_and_the_fields_the_screen_uses(world):
     root = category(world, "Root")
     kid = category(world, "Kid", parent=root)
-    p = make_product(world, "Phone", brand="Acme", gtin="123", mpn="M1", price="9.5")
+    p = make_product(world, "Phone", brand="Acme", price="9.5")
     ProductCategoryMapping.objects.create(product=p, category=kid)
     ProductGallery.objects.create(product=p, image_name="g.png", dir_name="store_documents")
     attr = attribute(world, "Color")
@@ -66,11 +66,9 @@ def test_list_has_the_old_envelope_and_the_fields_the_screen_uses(world):
         "total": 1,
     }
     row = body["data"][0]
-    assert (row["product_name"], row["brand"], row["gtin"], row["mpn"], row["price"]) == (
+    assert (row["product_name"], row["brand"], row["price"]) == (
         "Phone",
         "Acme",
-        "123",
-        "M1",
         "9.50",
     )
     assert row["category_map"] == ["Root", "Kid"] and row["category_id"] == kid.pk
@@ -83,7 +81,7 @@ def test_list_has_the_old_envelope_and_the_fields_the_screen_uses(world):
 def test_search_letter_sort_paging_and_country(world):
     make_product(world, "Banana", price="3")
     make_product(world, "Apple", price="1")
-    make_product(world, "Other", country="panama")
+    make_product(world, "Other", country="other")
     client = api(make_user())
     assert names(client, "orderby=product_name&orderto=asc") == ["Apple", "Banana"]
     assert names(client, "orderby=price&orderto=desc") == ["Banana", "Apple"]
@@ -93,7 +91,8 @@ def test_search_letter_sort_paging_and_country(world):
     assert names(client, "orderby=name;drop") == ["Apple", "Banana"]  # unknown column: newest first
     page = client.get("/api/v1/product/list?per_page=1&page=2").json()
     assert page["pagination"]["total"] == 2 and page["pagination"]["last_page"] == 2 and len(page["data"]) == 1
-    assert client.get("/api/v1/product/list", HTTP_COUNTRY_ID="2").json()["data"][0]["product_name"] == "Other"
+    other = [p["product_name"] for p in client.get("/api/v1/product/list", HTTP_COUNTRY_ID="2").json()["data"]]
+    assert "Other" not in other  # India is the only marketplace: the header is ignored
 
 
 def test_a_name_in_another_language_is_the_fallback(world):

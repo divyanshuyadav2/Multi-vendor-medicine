@@ -8,7 +8,6 @@
 export const LEGACY_ROUTES: Readonly<Record<string, string>> = {
   "/product/product-List": "/product/product-list",
   "/user-management/VendordetailsIndia": "/user-management/vendor-details-india",
-  "/user-management/VendordetailsPanama": "/user-management/vendor-details-panama",
 };
 
 /** Exact, case-sensitive match. Returns the new path, or undefined if the path is not a legacy one. */

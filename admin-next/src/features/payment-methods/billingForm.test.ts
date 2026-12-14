@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { billingSchema, toBillingDetails, type BillingValues } from "./billingForm";
 
 const complete = (): BillingValues => ({
-  name: "Ana Perez",
-  line1: "Calle 50",
+  name: "Asha Rao",
+  line1: "12 MG Road",
   line2: "",
-  city: "Panama City",
-  state: "Panama",
-  country: "PA",
-  postal_code: "0801",
-  calling_code: "+507",
-  phone: "61234567",
+  city: "Bengaluru",
+  state: "Karnataka",
+  country: "IN",
+  postal_code: "560001",
+  calling_code: "+91",
+  phone: "9876543210",
 });
 const problems = (v: object) => {
   const r = billingSchema.safeParse(v);
@@ -54,7 +54,7 @@ describe("billing details", () => {
     expect(problems({ ...complete(), calling_code: "+91", phone: "854545245212424" })).toEqual(bad);
     expect(problems({ ...complete(), calling_code: "+91", phone: "5123456789" })).toEqual(bad);
     expect(problems({ ...complete(), calling_code: "+91", phone: "9876543210" })).toEqual([]);
-    expect(problems({ ...complete(), calling_code: "+507", phone: "123" })).toEqual(bad);
+    expect(problems({ ...complete(), calling_code: "+91", phone: "98765" })).toEqual(bad);
     expect(problems({ ...complete(), calling_code: "+49", phone: "1234567890123456" })).toEqual(
       bad,
     );
@@ -62,15 +62,15 @@ describe("billing details", () => {
 
   it("is sent to Stripe with the dialing code in the phone and no empty apartment line", () => {
     expect(toBillingDetails(complete())).toEqual({
-      name: "Ana Perez",
-      phone: "+50761234567",
+      name: "Asha Rao",
+      phone: "+919876543210",
       address: {
-        line1: "Calle 50",
+        line1: "12 MG Road",
         line2: undefined,
-        city: "Panama City",
-        state: "Panama",
-        country: "PA",
-        postal_code: "0801",
+        city: "Bengaluru",
+        state: "Karnataka",
+        country: "IN",
+        postal_code: "560001",
       },
     });
   });

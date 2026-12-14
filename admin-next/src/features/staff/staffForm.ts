@@ -17,11 +17,11 @@ export interface StaffFormValues extends PersonValues {
   store_ids: number[];
 }
 
-export const emptyStaff = (countryId?: number | null): StaffFormValues => ({
-  ...emptyPerson(countryId),
+export const emptyStaff = (): StaffFormValues => ({
+  ...emptyPerson(),
   store_ids: [],
 });
-export const EMPTY_STAFF = emptyStaff(1);
+export const EMPTY_STAFF = emptyStaff();
 
 /** The rules for a finished staff member (a draft needs only a valid email, see `draftProblems`). */
 export const staffSchema = z
@@ -40,6 +40,6 @@ export function buildStaffPayload(v: StaffFormValues, extra: { userId?: number }
 }
 
 /** The form's values for a staff member that already exists. */
-export function valuesFromStaff(m: StaffMember, countryId?: number | null): StaffFormValues {
-  return { ...personFromRecord(m, countryId), store_ids: m.store_id };
+export function valuesFromStaff(m: StaffMember): StaffFormValues {
+  return { ...personFromRecord(m), store_ids: m.store_id };
 }

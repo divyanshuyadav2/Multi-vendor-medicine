@@ -29,11 +29,11 @@ URL = "/api/v1/store/"
 @pytest.fixture(autouse=True)
 def world(db, settings, tmp_path):
     settings.UPLOAD_ROOT = tmp_path
-    india, panama = Country.objects.create(id=1, name="India"), Country.objects.create(id=2, name="Panama")
+    india = Country.objects.create(id=1, name="India")
+    Country.objects.create(id=2, name="Other")  # a former marketplace: old rows may still point at it
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
     Language.objects.create(id=2, language_name="Spanish", language_code="es", sort_order=2)
     State.objects.create(id=1, name="Kerala", country=india)
-    State.objects.create(id=49, name="Panamá", country=panama)
 
 
 def make(user_type, email, role=None, first="A"):
@@ -108,24 +108,6 @@ def india_body(**over):
     return {**body, **over}
 
 
-def panama_body(**over):
-    body = india_body(
-        ruc="12-34",
-        website="www.k.pa",
-        latitude="8.98",
-        longitude="-79.5",
-        state_id=49,
-        bank_state_id=49,
-        address_line_1="Calle 50",
-        township="Bella Vista",
-        neighborhood="El Cangrejo",
-        bank_address_2="Piso 2",
-        bank_township="Bella Vista",
-        bank_neighborhood="El Cangrejo",
-    )
-    return {**body, **over}
-
-
 def png(name="pic.png"):
     out = BytesIO()
     Image.new("RGB", (4, 4), "red").save(out, "PNG")
@@ -138,11 +120,6 @@ def upload(client, inc, kind, file=None):
         {"increment_id": inc, "document_type": kind, "document": file or png()},
         format="multipart",
     )
-
-
-def attach_all_documents(client, inc):
-    for kind in ("bank_or_credit", "license", "bill", "certificate"):
-        assert upload(client, inc, kind).json()["status"] is True
 
 
 # ---------------------------------------------------------------- create
@@ -165,30 +142,22 @@ def test_creating_an_india_store_saves_every_part_in_both_languages():
     assert [(r["store_name"], r["status"]) for r in listed] == [("Kalyan", 1)]
 
 
-def test_a_panama_store_needs_more_and_its_four_documents():
+def test_a_store_is_always_created_in_india_whatever_country_the_header_names():
     boss = vendor()
-    client = api(boss, country=2)
-    thin = client.post(URL + "create", india_body(), format="json").json()
-    assert thin == {"status": False, "message": "The store pin location field is required.", "code": 200}
-    assert (
-        client.post(URL + "create", panama_body(), format="json").json()["message"]
-        == "Please upload Bank or Credit Card Statement."
-    )
-    attach_all_documents(client, "11111111")
-    done = client.post(URL + "create", panama_body(), format="json").json()
+    done = api(boss, country=2).post(URL + "create", india_body(), format="json").json()
     assert done["status"] is True
-    store = Store.objects.get(pk=done["store_id"])
-    assert store.country_id == 2 and StoreAddress.objects.get(store=store, language_id=1).state_id == 49
-    record = client.get(URL + "list", {"store_id": store.pk}).json()["records"][0]
-    assert all(
-        len(record["documents"][k]) == 1
-        for k in (
-            "bank_account_statement_or_credit_card_statement",
-            "business_license",
-            "utility_bill",
-            "certificate_of_public_registry",
-        )
-    )
+    assert Store.objects.get(pk=done["store_id"]).country_id == 1
+
+
+def test_an_old_store_of_another_country_is_read_but_not_changed():
+    boss, admin = vendor(), make("admin", "admin@example.com")
+    old = Store.objects.create(created_by=boss.pk, country_id=2, increment_id="OLD-1", status=True)
+    StoreDocument.objects.create(increment_id="OLD-1", doc_type="license", image_name="lic.png", uploaded_by=boss.pk)
+    refused = api(boss).post(f"{URL}update/{old.pk}", india_body(increment_id="OLD-1"), format="json").json()
+    assert refused == {"status": False, "message": "Only India is supported.", "code": 200}
+    assert Store.objects.get(pk=old.pk).country_id == 2
+    listed = api(admin).get(URL + "get-documents", {"store_id": str(old.pk)}).json()["documents"]
+    assert [d["image_name"] for d in listed["license"]] == ["lic.png"]  # its old papers are still shown
 
 
 @pytest.mark.parametrize(
@@ -344,7 +313,7 @@ def test_texts_are_translated_but_codes_and_numbers_are_not():
     from apps.vendors.store_input import parse_store_input
 
     boss = vendor()
-    data = parse_store_input(india_body(), country_id=1, draft=False)
+    data = parse_store_input(india_body(), draft=False)
     store = store_services.save_store(user=boss, country_id=1, data=data, translator=Shout())
     assert StoreAddress.objects.get(store=store, language_id=1).store_name == "Kalyan"
     assert StoreAddress.objects.get(store=store, language_id=2).store_name == "es:Kalyan"
@@ -444,16 +413,16 @@ def test_old_hours_with_bad_rows_show_only_the_good_ones():
 def test_documents_are_checked_stored_listed_reordered_and_deleted():
     boss, other = vendor(), vendor("o@example.com")
     client = api(boss)
-    first = upload(client, "5555", "license", png("My License.PNG")).json()
-    assert first["status"] is True and first["document"]["doc_type"] == "license" and first["document"]["position"] == 0
-    assert first["document"]["image_name"].endswith("_My_License.png") and first["url"].endswith(
+    first = upload(client, "5555", "Aadhar", png("My Aadhar.PNG")).json()
+    assert first["status"] is True and first["document"]["doc_type"] == "Aadhar" and first["document"]["position"] == 0
+    assert first["document"]["image_name"].endswith("_My_Aadhar.png") and first["url"].endswith(
         "/storage/store_documents/" + first["document"]["image_name"]
     )
     pdf = SimpleUploadedFile("paper.pdf", b"%PDF-1.4 hello", content_type="application/pdf")
-    second = upload(client, "5555", "bill", pdf).json()
+    second = upload(client, "5555", "Voter card", pdf).json()
     assert second["document"]["position"] == 1
     listed = client.get(URL + "get-documents", {"increment_id": "5555"}).json()["documents"]
-    assert sorted(listed) == ["bill", "license"] and listed["bill"][0]["url"]
+    assert sorted(listed) == ["Aadhar", "Voter card"] and listed["Voter card"][0]["url"]
     # reorder, then delete the first: the gap closes
     assert (
         client.post(
@@ -492,7 +461,7 @@ def test_documents_are_checked_stored_listed_reordered_and_deleted():
     assert (
         api(make("admin", "admin@example.com"))
         .get(URL + "get-documents", {"increment_id": "5555"})
-        .json()["documents"]["license"]
+        .json()["documents"]["Aadhar"]
     )
 
 
@@ -508,7 +477,7 @@ def test_documents_are_checked_stored_listed_reordered_and_deleted():
     ],
 )
 def test_a_file_is_judged_by_what_it_is_not_by_its_name(name, content, message):
-    got = upload(api(vendor()), "6666", "bill", SimpleUploadedFile(name, content)).json()
+    got = upload(api(vendor()), "6666", "Aadhar", SimpleUploadedFile(name, content)).json()
     assert got["message"] == message
     assert got["status"] is False and not StoreDocument.objects.exclude(image_name="id.png").exists()
 
@@ -516,26 +485,34 @@ def test_a_file_is_judged_by_what_it_is_not_by_its_name(name, content, message):
 def test_a_file_over_10mb_is_refused_and_one_of_exactly_10mb_is_not():
     boss = vendor()
     big = SimpleUploadedFile("big.pdf", b"%PDF-" + b"0" * (10 * 1024 * 1024 - 4))  # 10MB + 1 byte
-    got = upload(api(boss), "5555", "bill", big).json()
+    got = upload(api(boss), "5555", "Aadhar", big).json()
     assert got == {"status": False, "message": "The file must not exceed 10MB.", "code": 200}
     exact = SimpleUploadedFile("ok.pdf", b"%PDF-" + b"0" * (10 * 1024 * 1024 - 5))  # exactly 10MB
-    assert upload(api(boss), "5555", "bill", exact).json()["status"] is True
+    assert upload(api(boss), "5555", "Aadhar", exact).json()["status"] is True
 
 
 def test_upload_refusals():
     boss, other = vendor(), vendor("o@example.com")
     client = api(boss)
-    assert upload(client, "", "bill").json()["message"] == "The increment id field is required."
+    assert upload(client, "", "Aadhar").json()["message"] == "The increment id field is required."
     assert upload(client, "7777", "passport").json()["message"] == "The document type is not valid."
+    for old_kind in (
+        "bill",
+        "license",
+        "certificate",
+        "bank_or_credit",
+        "store",
+    ):  # older stores' papers: not new uploads
+        assert upload(client, "7777", old_kind).json()["message"] == "The document type is not valid."
     assert (
         client.post(
-            URL + "upload-document", {"increment_id": "7777", "document_type": "bill"}, format="multipart"
+            URL + "upload-document", {"increment_id": "7777", "document_type": "Aadhar"}, format="multipart"
         ).json()["message"]
         == "The document field is required."
     )
     identity_for(boss, "8888")
     api(boss).post(URL + "create", india_body(increment_id="8888"), format="json")
-    assert upload(api(other), "8888", "bill").json()["message"] == "You cannot add files to this store."  # not theirs
+    assert upload(api(other), "8888", "Aadhar").json()["message"] == "You cannot add files to this store."  # not theirs
     assert (
         api(vendor("n@example.com", ("VIEW",))).post(URL + "upload-document", {}, format="multipart").status_code == 403
     )
@@ -551,7 +528,7 @@ def test_a_word_file_is_not_a_store_document_even_a_real_one():
         z.writestr("word/document.xml", "<w/>")
     client = api(vendor())
     for name, data in (("deed.docx", out.getvalue()), ("deed.doc", b"\xd0\xcf\x11\xe0" + b"0" * 50)):
-        got = upload(client, "9999", "certificate", SimpleUploadedFile(name, data)).json()
+        got = upload(client, "9999", "Aadhar", SimpleUploadedFile(name, data)).json()
         assert got["status"] is False and got["message"] == "Only JPG, PNG, TIFF and PDF files are allowed."
     assert not StoreDocument.objects.filter(image_name__endswith="deed.docx").exists()
 
@@ -573,22 +550,6 @@ def test_india_needs_an_identity_paper_a_registration_id_and_a_full_phone_number
     assert create() == "Store has been created successfully."
     store = Store.objects.get()
     assert store.store_reg_id == "REG-77"
-
-
-def test_panama_asks_for_its_own_extra_fields_and_a_shorter_phone_number():
-    client = api(vendor(), country=2)
-    attach_all_documents(client, "11111111")
-    short_ok = panama_body(mobile="5551234")  # 7 digits is enough in Panama
-    for field, message in (
-        ("township", "The township field is required."),
-        ("neighborhood", "The neighborhood field is required."),
-        ("address_2", "The address line 2 field is required."),
-        ("bank_township", "The bank township field is required."),
-        ("bank_address_1", "The bank address line 1 field is required."),
-    ):
-        got = client.post(URL + "create", {**short_ok, field: ""}, format="json").json()
-        assert got["message"] == message, field
-    assert client.post(URL + "create", short_ok, format="json").json()["status"] is True
 
 
 def test_identity_papers_old_and_new_and_the_bank_name_show_in_the_store_record():

@@ -3,7 +3,7 @@
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Can, useSessionStore } from "@/core/auth";
+import { Can } from "@/core/auth";
 import { DELETE_CONFIRM, useConfirm } from "@/shared/confirm/ConfirmProvider";
 import { useApiMutation } from "@/shared/hooks/useApiMutation";
 import { type Column } from "@/shared/list/DataTable";
@@ -16,12 +16,10 @@ import { StoreViewDialog } from "./StoreViewDialog";
 import type { StoreRow } from "./types";
 
 const MODULE = "Store";
-const PANAMA = 2;
 
 /** The store list. With `supplierId` it lists one owner's stores (the vendor list's "Stores" button). */
 export function StoreListPage({ supplierId }: { supplierId?: string }) {
   const confirm = useConfirm();
-  const countryId = useSessionStore((s) => s.user?.country_id);
   const queryKey = supplierId ? `${STORES_KEY}-owner-${supplierId}` : STORES_KEY;
   const fetcher = useMemo(() => storeListFetcher(supplierId), [supplierId]);
   const remove = useApiMutation({
@@ -42,7 +40,6 @@ export function StoreListPage({ supplierId }: { supplierId?: string }) {
     }
   }
 
-  const panama = countryId === PANAMA;
   const columns: Column<StoreRow>[] = [
     { key: "no", header: "S.No", cell: (_row, index) => index + 1, className: "w-20" },
     {
@@ -56,23 +53,7 @@ export function StoreListPage({ supplierId }: { supplierId?: string }) {
         </span>
       ),
     },
-    { key: "city", header: panama ? "District" : "City", sortKey: "city", cell: (s) => s.city },
-    ...(panama
-      ? [
-          {
-            key: "township",
-            header: "Township",
-            sortKey: "township",
-            cell: (s: StoreRow) => s.township,
-          },
-          {
-            key: "neighborhood",
-            header: "Neighborhood",
-            sortKey: "neighborhood",
-            cell: (s: StoreRow) => s.neighborhood,
-          },
-        ]
-      : []),
+    { key: "city", header: "City", sortKey: "city", cell: (s) => s.city },
     {
       key: "email",
       header: "Email",

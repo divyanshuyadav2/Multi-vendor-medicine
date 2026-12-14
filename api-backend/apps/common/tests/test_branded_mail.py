@@ -33,7 +33,7 @@ def test_a_request_for_more_information_has_the_old_design_and_keeps_its_plain_t
         'href="https://shop.example.com/edit?tkn=abc&amp;user_id=1"' in page and "Edit My Account Application" in page
     )
     assert "Do not share your account application link with anyone" in page
-    assert "The Pantheia Team" in page and "Download the App!" in page and "Conditions of Use" in page
+    assert "The CureMedz Team" in page and "Download the App!" in page and "Conditions of Use" in page
     assert 'href="https://help.example.com"' in page and "mailto:support@pantheia.com" in page
     assert "Please correct your application here:" in message.body  # a mail program without HTML still has the text
 
@@ -45,7 +45,7 @@ def test_a_decision_mail_shows_the_comments_and_the_spanish_one_is_in_spanish(ma
     assert "Dear Ana," in html_of(denied) and "<li>no ID</li>" in html_of(denied)
     assert "we were unable to approve your account" in html_of(denied)
     page = html_of(approved)
-    assert "Hola Ana," in page and "¡Descarga la aplicación!" in page and "El Equipo de Pantheia" in page
+    assert "Hola Ana," in page and "¡Descarga la aplicación!" in page and "El Equipo de CureMedz" in page
     assert "AVISO:" in page and "v@example.com</p>" in page  # the address is shown big, as in the old mail
 
 

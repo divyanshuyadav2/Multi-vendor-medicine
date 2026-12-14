@@ -17,11 +17,13 @@ from apps.uploads.storage import DOCUMENT_DIR_NAME, UploadError, save_document
 
 from .models import Store, StoreDocument
 
-PANAMA_KINDS = ("bank_or_credit", "certificate", "bill", "license", "store")
 # India asks for one identity paper. The two names are what the old rows carry; older rows spelled them in other ways.
 IDENTITY_KINDS = ("Aadhar", "Voter card")
 LEGACY_IDENTITY_KINDS = ("Aadhar card", "adhar", "voter card", "Voter Id")
-KINDS = (*PANAMA_KINDS, *IDENTITY_KINDS)  # the doc_type values an upload may have
+KINDS = IDENTITY_KINDS  # the doc_type values an upload may have
+# Papers and pictures older stores carry from a former second marketplace: still listed and removable, never uploaded.
+LEGACY_KINDS = ("bank_or_credit", "certificate", "bill", "license", "store")
+READABLE_KINDS = (*KINDS, *LEGACY_KINDS)
 
 
 class DocumentError(ValueError):
@@ -91,7 +93,7 @@ def listing(*, user, store_id: str, increment_id: str) -> dict[str, list[dict]]:
         increment_id = store.increment_id or ""
     elif not increment_id:
         raise DocumentError("store_id or increment_id is required.")
-    rows = StoreDocument.objects.filter(increment_id=increment_id, doc_type__in=KINDS, is_deleted=False)
+    rows = StoreDocument.objects.filter(increment_id=increment_id, doc_type__in=READABLE_KINDS, is_deleted=False)
     if not store_id and user.user_type != "admin":
         # a form that is still open: only its own uploads, or those of a store the user may see
         visible = stores_visible_to(user).filter(increment_id=increment_id).exists()
@@ -107,7 +109,7 @@ def listing(*, user, store_id: str, increment_id: str) -> dict[str, list[dict]]:
 def remove(*, user, document_id) -> None:
     document = (
         StoreDocument.objects.select_for_update()
-        .filter(pk=document_id if str(document_id).isdigit() else 0, doc_type__in=KINDS, is_deleted=False)
+        .filter(pk=document_id if str(document_id).isdigit() else 0, doc_type__in=READABLE_KINDS, is_deleted=False)
         .first()
     )
     if document is None or not _mine(user, document):

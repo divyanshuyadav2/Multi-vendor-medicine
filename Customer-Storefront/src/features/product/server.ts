@@ -14,7 +14,7 @@ export async function getProductMeta(slug: string, language: Language) {
   cacheLife('hours');
   try {
     const url = `${env.apiUrl}get_product_details/${encodeURIComponent(slug)}?user_id=false&language_code=${language}`;
-    const response = await fetch(url, { headers: { 'country-id': '2' } });
+    const response = await fetch(url, { headers: { 'country-id': '1' } });
     const data = (await response.json()) as { records?: ProductDetails[] | string };
     const product = Array.isArray(data.records) ? data.records[0] : undefined;
     if (!product) return null;

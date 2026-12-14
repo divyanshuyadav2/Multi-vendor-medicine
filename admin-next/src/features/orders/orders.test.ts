@@ -43,11 +43,11 @@ describe("the pickup code in a QR code", () => {
 });
 
 describe("money", () => {
-  it("writes the order's own currency and falls back to dollars for a bad code", () => {
-    expect(money("1067", "usd")).toBe("$1,067.00");
-    expect(money("5", "inr")).toContain("5.00");
-    expect(money("5", "not-a-currency")).toBe("$5.00");
-    expect(money(null)).toBe("$0.00");
+  it("always writes rupees, with Indian digit grouping", () => {
+    expect(money("1067")).toBe("₹1,067.00");
+    expect(money(1234567.5)).toBe("₹12,34,567.50");
+    expect(money("not-a-number")).toBe("₹0.00");
+    expect(money(null)).toBe("₹0.00");
   });
 });
 

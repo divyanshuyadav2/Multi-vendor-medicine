@@ -73,8 +73,8 @@ export function AttributeListPage() {
               asChild
               size="sm"
               variant="secondary"
-              aria-label={`View products of ${a.attribute_name}`}
-              title="View products"
+              aria-label={`View medicines of ${a.attribute_name}`}
+              title="View medicines"
             >
               <Link href={`/attribute/attribute-products/${a.id}`}>
                 <Boxes className="size-4" aria-hidden />

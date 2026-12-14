@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { INDIA_CALLING_CODE } from "@/core/config/country";
 import type { PersonValues } from "@/features/people/personForm";
 import { GENDERS, today } from "@/features/people/personForm";
 import type { Customer } from "./types";
@@ -80,10 +81,7 @@ const s = (value: string | number | null | undefined) =>
   value === null || value === undefined ? "" : String(value);
 
 /** The form's values for a customer. */
-export function valuesFromCustomer(
-  c: Customer,
-  countryId: number | null | undefined,
-): CustomerFormValues {
+export function valuesFromCustomer(c: Customer): CustomerFormValues {
   return {
     image: c.image_url
       ? { image_name: s(c.image_name), dir_name: s(c.dir_name), url: c.image_url }
@@ -93,7 +91,7 @@ export function valuesFromCustomer(
     gender: s(c.gender),
     dob: s(c.dob),
     email: c.email,
-    calling_code: s(c.calling_code) || (countryId === 2 ? "+507" : "+91"),
+    calling_code: s(c.calling_code) || INDIA_CALLING_CODE,
     mobile: s(c.mobile),
     active: c.status === 1,
     address: s(c.address),

@@ -17,7 +17,7 @@ ALL = ["VIEW", "ADD", "EDIT", "DELETE"]
 @pytest.fixture(autouse=True)
 def world(db):
     Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
 
 
 def person(user_type="sub_admin", email="s@example.com", actions=ALL, status=1, country=1, **extra):
@@ -107,7 +107,7 @@ def test_the_recipient_list_is_approved_non_admin_accounts_of_the_country():
     admin = person()
     vendor("a@x.com", "Ann")
     vendor("pending@x.com", status=1)
-    vendor("panama@x.com", country=2)
+    vendor("abroad@x.com", country=2)  # a former marketplace
     vendor("gone@x.com", is_deleted=True)
     vendor("boss@x.com", user_type="admin")
     listed = api(admin).get(URL + "users-dropdown").json()["data"]
@@ -129,7 +129,7 @@ def test_a_mail_goes_to_chosen_people_with_their_own_values_escaped(mailoutbox):
     done = api(admin).post(URL + "send-custom-mail", body, format="json").json()
     assert done["status"] is True and (done["sent"], done["failed"]) == (2, 0)
     by_to = {m.to[0]: m for m in mailoutbox}
-    assert by_to["ann@x.com"].subject == "News | Pantheia"
+    assert by_to["ann@x.com"].subject == "News | CureMedz"
     html = by_to["ann@x.com"].alternatives[0][0]
     assert "Hi &lt;b&gt;Ann&lt;/b&gt;, Ann &amp; Co at ann@x.com" in html  # the name cannot add markup
     assert "<script" not in html and "Bye Z" in html

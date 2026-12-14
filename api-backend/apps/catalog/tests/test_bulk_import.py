@@ -88,7 +88,6 @@ def test_import_creates_products_with_everything(shop):
         attributes="Color",
         values="Color:Red,Blue",
         keywords="phone, smart",
-        gtin="999",
     )
     body = upload(api(make_user()), shop, csv_file(row))
     assert body["status"] is True and body["summary"] == {
@@ -101,12 +100,10 @@ def test_import_creates_products_with_everything(shop):
     assert [c["value"] for c in item["attribute_combinations"]] == ["Red", "Blue"]
 
     p = Product.objects.get()
-    assert (p.store_id, p.product_sku, p.gtin, p.product_code, p.product_code_type, p.country_id) == (
+    assert (p.store_id, p.product_sku, p.product_code_type, p.country_id) == (
         shop["store"].pk,
         "P-1",
-        "999",
-        "999",
-        "GTIN",
+        None,
         1,
     )
     assert p.quantity == 2 and p.total_quantity == 50 and p.price == 100 and p.special_price == 90.0  # 10% off, not 100
@@ -168,8 +165,6 @@ def test_excel_files_work_too(shop):
             "B",
             "Excel phone",
             "UPC",
-            1234567890123,
-            "M",
             "X-1",
             shop["category"].pk,
             99.5,
@@ -194,7 +189,7 @@ def test_excel_files_work_too(shop):
     assert body["summary"]["total_processed"] == 1
     p = Product.objects.get()
     assert (
-        p.gtin == "1234567890123" and p.price == pytest.approx(99.5) and p.special_price == pytest.approx(94.5)
+        p.price == pytest.approx(99.5) and p.special_price == pytest.approx(94.5)
     )  # fixed 5 off
 
 

@@ -121,12 +121,12 @@ export function OrdersListPage() {
     {
       key: "qty",
       header: "Qty x Price",
-      cell: (o) => `${o.quantity} × ${money(o.price, o.currency)}`,
+      cell: (o) => `${o.quantity} × ${money(o.price)}`,
     },
     {
       key: "total",
       header: "Line total",
-      cell: (o) => <strong>{money(o.line_total, o.currency)}</strong>,
+      cell: (o) => <strong>{money(o.line_total)}</strong>,
     },
     {
       key: "payment",

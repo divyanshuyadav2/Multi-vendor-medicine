@@ -42,16 +42,16 @@ def test_an_admin_sees_the_totals_of_the_country_and_a_vendor_only_their_own(wor
     admin, buyer, other = person("admin", "a@e.com"), person("user", "b@e.com"), person("user", "o@e.com")
     vera, wes = person("vendor", "v@e.com"), person("vendor", "w@e.com")
     mine, theirs = product(world, "Mine", vera), product(world, "Theirs", wes)
-    pana = product(world, "Pana", wes, country="panama")
+    pana = product(world, "Pana", wes, country="other")
     order(world, buyer, [(mine, 2, "10"), (theirs, 1, "5")], code="A1")
     order(world, other, [(theirs, 1, "7")], code="A2")
-    order(world, buyer, [(pana, 1, "9")], code="P1", country="panama")
+    order(world, buyer, [(pana, 1, "9")], code="P1", country="other")
     person("staff", "s@e.com")
     person("user", "pana@e.com", country=2)
 
     everything = api(admin).get(URL + "dashboard").json()["records"]
     assert everything["total_orders"] == 2 and everything["total_sales"] == "22.00"
-    assert everything["total_users"] == 2  # the Panama customer is not counted
+    assert everything["total_users"] == 2  # the customer of the former marketplace is not counted
     assert everything["total_products"] == 2 and everything["total_stores"] == 2
     assert everything["total_staff"] == 1 and everything["total_sub_admin"] == 0
 
@@ -85,7 +85,7 @@ def test_payments_are_added_up_per_month_and_a_cancelled_item_is_not_a_sale(worl
     body = api(admin).get(URL + "dashboard").json()["records"]
     assert body["total_sales"] == "10.00"
     assert body["current_month_payment"] == "40.00" and body["last_month_payment"] == "15.00"
-    assert body["total_payments"] == "55.00"  # Panama's 99 is not India's
+    assert body["total_payments"] == "55.00"  # the 99 of the former marketplace is not India's
     assert (body["active_subscriptions"], body["total_subscriptions"]) == (1, 1)
     assert api(vera).get(URL + "dashboard").json()["records"]["total_subscriptions"] == 1
 

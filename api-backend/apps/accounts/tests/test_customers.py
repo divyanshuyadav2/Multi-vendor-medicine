@@ -19,7 +19,7 @@ URL = "/api/v1/"
 @pytest.fixture(autouse=True)
 def world(db):
     india = Country.objects.create(id=1, name="India")
-    Country.objects.create(id=2, name="Panama")
+    Country.objects.create(id=2, name="Other")
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
     Language.objects.create(id=2, language_name="Spanish", language_code="es", sort_order=2)
     State.objects.create(id=7, name="Kerala", country=india)
@@ -115,7 +115,7 @@ def test_the_customer_list_has_real_totals_the_default_address_and_nothing_secre
     assert NAMES(client.get(URL + "users", {"keyword": "ben@"})) == ["Ben"]
     assert NAMES(client.get(URL + "users", {"alphabetic_search": "C"})) == ["Cat"]
     assert NAMES(client.get(URL + "users", {"status": 0})) == ["Off"]
-    assert NAMES(api(admin, country=2).get(URL + "users")) == ["Pan"]
+    assert "Pan" not in NAMES(api(admin, country=2).get(URL + "users"))  # India only, whatever the header says
     assert sorted(NAMES(client.get(URL + "users/user", {"per_page": 50}))) == ["Ann", "Ben", "Cat", "Off"]
     assert client.get(URL + "users", {"user_type": "vendor"}).json() == {
         "status": False,
@@ -276,8 +276,8 @@ def test_delete_removes_a_customer_and_signs_them_out():
     person, pan = customer("c@example.com"), customer("p@example.com", country=2)
     token, _ = issue_token(person)
     assert (
-        api(admin, country=2).delete(URL + f"user/delete/{person.pk}").json()["message"] == "User not found"
-    )  # other country
+        api(admin, country=2).delete(URL + f"user/delete/{pan.pk}").json()["message"] == "User not found"
+    )  # a customer of a former marketplace
     done = api(admin).delete(URL + f"user/delete/{person.pk}").json()
     assert done == {"status": True, "message": "User has been delete successfully.", "code": 200}
     person.refresh_from_db()

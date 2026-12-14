@@ -47,11 +47,11 @@ const en: AgreementContent = {
         'Before your store is approved we verify the business and its representative. You agree to upload genuine, current and legible documents, and to provide new ones if we ask.',
       ],
       points: [
-        'A government-issued identity document of the representative or point of contact.',
-        'A bank account or credit card statement.',
-        'A certificate of public registry and a business licence.',
-        'A recent utility bill confirming the business address.',
-        'Tax details for your marketplace (for example RUC in Panama, or PAN and GST in India).',
+        'A valid Drug Licence (Form 20/21, 20A/21A or 20B/21B) and the State Pharmacy Council registration of the registered pharmacist.',
+        'The GST registration certificate and the PAN card of the business or its owner.',
+        'The Aadhaar card and a passport-size photograph of the representative or point of contact.',
+        'A cancelled cheque or a recent bank statement of the account you register for payouts.',
+        'Where available, a Shop & Establishment or trade licence and proof of the shop address.',
       ],
     },
     {
@@ -161,11 +161,11 @@ const es: AgreementContent = {
         'Antes de aprobar su tienda verificamos la empresa y a su representante. Usted se compromete a subir documentos auténticos, vigentes y legibles, y a proporcionar otros nuevos si se los solicitamos.',
       ],
       points: [
-        'Un documento de identidad oficial del representante o punto de contacto.',
-        'Un estado de cuenta bancaria o de tarjeta de crédito.',
-        'Un certificado del registro público y una licencia comercial.',
-        'Una factura de servicios reciente que confirme la dirección de la empresa.',
-        'Los datos fiscales de su mercado (por ejemplo, el RUC en Panamá, o el PAN y el GST en India).',
+        'Una licencia de medicamentos vigente (Formulario 20/21, 20A/21A o 20B/21B) y el registro del farmacéutico ante el Consejo Estatal de Farmacia.',
+        'El certificado de registro del GST y la tarjeta PAN de la empresa o de su propietario.',
+        'La tarjeta Aadhaar y una fotografía tamaño pasaporte del representante o punto de contacto.',
+        'Un cheque cancelado o un estado de cuenta bancario reciente de la cuenta que registre para los pagos.',
+        'Si los tiene, una licencia de establecimiento comercial o licencia de comercio y un comprobante de la dirección de la tienda.',
       ],
     },
     {

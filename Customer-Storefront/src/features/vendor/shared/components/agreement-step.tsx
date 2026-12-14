@@ -32,8 +32,6 @@ export interface AgreementConfig<TLegalName> {
   schema: z.ZodType<AgreementValues, AgreementValues>;
   maxLength?: number;
   linkClassName: string;
-  /** Panama keeps Next disabled until the form is valid; India keeps it enabled, so a click shows the errors. */
-  requireValid: boolean;
   /** India confirms a free name with the server's message. */
   toastFreeName: boolean;
   toLegalName: (values: AgreementValues) => TLegalName;
@@ -52,7 +50,7 @@ export function VendorAgreementStep<TLegalName>({ saved, onDone, config }: Vendo
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<AgreementValues>({
     resolver: zodResolver(config.schema),
     mode: 'onTouched',
@@ -97,7 +95,7 @@ export function VendorAgreementStep<TLegalName>({ saved, onDone, config }: Vendo
           <VendorCheckbox id={`${config.idPrefix}-terms`} {...register('terms')} label={termsLabel} />
           <VendorError message={errors.terms?.message} />
         </div>
-        <VendorButton type="submit" disabled={(config.requireValid && !isValid) || verify.isPending}>
+        <VendorButton type="submit" disabled={verify.isPending}>
           {t('Next')}
         </VendorButton>
       </form>

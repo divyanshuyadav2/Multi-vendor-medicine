@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { HOME_PATH } from "@/core/auth";
 import { ThemeToggle } from "@/core/theme/ThemeToggle";
-import { CountrySwitcher } from "./CountrySwitcher";
 import { FullscreenButton } from "./FullscreenButton";
 import { useLayoutStore } from "./layoutStore";
 import { UserMenu } from "./UserMenu";
@@ -39,7 +38,10 @@ export function Topbar({ actions }: { actions?: React.ReactNode }) {
             width={150}
             height={39}
             priority
-            className={cn("h-9 w-auto max-w-none rounded bg-white px-2 py-0.5", collapsed && "lg:hidden")}
+            className={cn(
+              "h-9 w-auto max-w-none rounded bg-white px-2 py-0.5",
+              collapsed && "lg:hidden",
+            )}
           />
           {/* Collapsed: only the Curemedz icon. */}
           <Image
@@ -68,7 +70,6 @@ export function Topbar({ actions }: { actions?: React.ReactNode }) {
         </button>
       </div>
       <div className="ml-auto flex items-center gap-1 pr-4">
-        <CountrySwitcher />
         {actions}
         <FullscreenButton />
         <ThemeToggle />

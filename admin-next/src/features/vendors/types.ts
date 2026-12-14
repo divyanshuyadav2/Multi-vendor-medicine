@@ -32,7 +32,7 @@ export const SECTION_NAMES: Record<VendorComment["type"], string> = {
 };
 
 type Value = string | number | boolean | null;
-/** One part of the application as the API returns it (flat, the same keys for India and Panama). */
+/** One part of the application as the API returns it (flat). */
 export type ApplicationSection = Record<string, Value>;
 
 export interface ApplicationDocument {

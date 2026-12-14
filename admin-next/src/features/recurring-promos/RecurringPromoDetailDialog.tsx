@@ -77,7 +77,7 @@ function Details({ promo }: { promo: RecurringPromo }) {
       </dl>
 
       <section>
-        <h3 className="mb-2 text-sm font-semibold">Products ({promo.product_ids.length})</h3>
+        <h3 className="mb-2 text-sm font-semibold">Medicines ({promo.product_ids.length})</h3>
         {promo.product_json.length === 0 ? (
           <p className="text-sm text-muted">No stores</p>
         ) : (
@@ -86,7 +86,7 @@ function Details({ promo }: { promo: RecurringPromo }) {
               <thead className="bg-surface-muted">
                 <tr>
                   <th className="px-3 py-2">Store Name</th>
-                  <th className="px-3 py-2">Product Name</th>
+                  <th className="px-3 py-2">Medicine Name</th>
                   <th className="px-3 py-2">SKU</th>
                 </tr>
               </thead>

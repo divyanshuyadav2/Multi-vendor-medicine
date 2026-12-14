@@ -45,7 +45,7 @@ export function PaymentHistoryPage() {
       header: "Amount",
       cell: (r) => (
         <strong>
-          {money(r.amount, r.currency)} {(r.currency ?? "").toUpperCase()}
+          {money(r.amount)}
         </strong>
       ),
     },

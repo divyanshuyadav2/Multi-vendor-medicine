@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { money } from "@/shared/utils/money";
 import type { RecurringPromo } from "./types";
 
 const text = z.string().trim();
@@ -87,6 +88,6 @@ export function buildRecurringPayload(v: RecurringFormValues) {
 }
 
 export const discountText = (type: string, value: string) =>
-  type === "percentage" ? `${Number(value)}%` : `$${Number(value).toFixed(2)}`;
+  type === "percentage" ? `${Number(value)}%` : money(value);
 
 export const kindText = (type: string) => (type === "percentage" ? "Percentage" : "Fixed Amount");

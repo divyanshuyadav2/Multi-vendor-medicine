@@ -13,11 +13,11 @@ import { useI18n } from '@/i18n/i18n-provider';
 import { errorMessage } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { notify } from '@/lib/notify';
-import { statesQuery, useCountries, useSaveAddress, useStates } from '../hooks';
+import { statesQuery, useSaveAddress, useStates } from '../hooks';
 import { fillToValues, placeToForm } from '../place-fill';
 import { addressFormDefaults, addressFormSchema, toAddressPayload, type AddressFormValues } from '../schema';
 import type { Address } from '../types';
-import { PANAMA_ID, phoneRule, withCurrent } from '../utils';
+import { INDIA_ID, phoneRule, withCurrent } from '../utils';
 import { OutlineField, OutlineSelect } from './outline-field';
 import { PinLocationDrawer } from './pin-location-drawer';
 import { StreetAutocomplete } from './street-autocomplete';
@@ -70,11 +70,8 @@ function AddressFormBody({ address, onClose, onSaved, mapsEnabled }: AddressForm
   });
   const values = useWatch({ control }) as AddressFormValues;
 
-  const { data: countries = [] } = useCountries();
-  const { data: states = [] } = useStates(values.country_id);
+  const { data: states = [] } = useStates(INDIA_ID);
   const districts = states.find((s) => String(s.id) === values.state_id)?.districts ?? [];
-  const townships = districts.find((d) => d.name === values.city)?.townships ?? [];
-  const panama = values.country_id === PANAMA_ID;
   const phone = phoneRule(values.calling_code);
 
   const err = (name: FieldPath<AddressFormValues>) => {
@@ -84,16 +81,9 @@ function AddressFormBody({ address, onClose, onSaved, mapsEnabled }: AddressForm
 
   const set = (name: FieldPath<AddressFormValues>, value: string) => setValue(name, value, { shouldDirty: true, shouldValidate: isSubmitted });
 
-  const changeCountry = (countryId: string) => {
-    set('country_id', countryId);
-    for (const name of ['state_id', 'city', 'township', 'neighbourhood'] as const) set(name, '');
-  };
-
   /** Fills the form from a Google result, like Angular's place_changed / pin popup handlers. */
   const applyPlace = async (result: google.maps.GeocoderResult, fallbackName: string, replaceAll = false) => {
-    const detected = placeToForm(result.address_components, fallbackName, []).country_id;
-    const countryId = detected ?? getValues('country_id');
-    const countryStates = countryId ? await queryClient.fetchQuery(statesQuery(countryId, language)).catch(() => []) : [];
+    const countryStates = await queryClient.fetchQuery(statesQuery(INDIA_ID, language)).catch(() => []);
     const fill = placeToForm(result.address_components, fallbackName, countryStates);
     const next = fillToValues(fill, getValues(), replaceAll);
     for (const [name, value] of Object.entries(next)) set(name as FieldPath<AddressFormValues>, value as string);
@@ -216,29 +206,10 @@ function AddressFormBody({ address, onClose, onSaved, mapsEnabled }: AddressForm
             </OutlineField>
           </div>
 
-          <Controller
-            control={control}
-            name="country_id"
-            render={({ field }) => (
-              <OutlineSelect
-                label={`${t('Country')}*`}
-                error={err('country_id')}
-                className="mb-4"
-                name={field.name}
-                ref={field.ref}
-                value={field.value}
-                onBlur={field.onBlur}
-                onChange={(event) => changeCountry(event.target.value)}
-              >
-                <option value="">{t('Select Country')}</option>
-                {countries.map((country) => (
-                  <option key={country.id} value={String(country.id)}>
-                    {country.name}
-                  </option>
-                ))}
-              </OutlineSelect>
-            )}
-          />
+          {/* CureMedz delivers in India only. */}
+          <OutlineField label={t('Country')} filled className="mb-4">
+            <input type="text" value={t('India')} readOnly disabled />
+          </OutlineField>
 
           <div className="mb-4 flex items-start justify-between">
             <Controller
@@ -246,7 +217,7 @@ function AddressFormBody({ address, onClose, onSaved, mapsEnabled }: AddressForm
               name="state_id"
               render={({ field }) => (
                 <OutlineSelect
-                  label={`${t('State / Province')}*`}
+                  label={`${t('State')}*`}
                   error={err('state_id')}
                   className={half}
                   name={field.name}
@@ -255,11 +226,11 @@ function AddressFormBody({ address, onClose, onSaved, mapsEnabled }: AddressForm
                   onBlur={field.onBlur}
                   onChange={(event) => {
                     set('state_id', event.target.value);
-                    if (panama) for (const name of ['city', 'township'] as const) set(name, '');
+                    if (districts.length) set('city', '');
                   }}
                 >
                   <option value="" disabled>
-                    {t('Select State / Province')}
+                    {t('Select State')}
                   </option>
                   {states.map((state) => (
                     <option key={state.id} value={String(state.id)}>
@@ -269,7 +240,7 @@ function AddressFormBody({ address, onClose, onSaved, mapsEnabled }: AddressForm
                 </OutlineSelect>
               )}
             />
-            {panama ? (
+            {districts.length ? (
               <Controller
                 control={control}
                 name="city"
@@ -282,10 +253,7 @@ function AddressFormBody({ address, onClose, onSaved, mapsEnabled }: AddressForm
                     ref={field.ref}
                     value={field.value}
                     onBlur={field.onBlur}
-                    onChange={(event) => {
-                      set('city', event.target.value);
-                      set('township', '');
-                    }}
+                    onChange={(event) => set('city', event.target.value)}
                   >
                     <option value="" disabled>
                       {t('Select District')}
@@ -302,52 +270,16 @@ function AddressFormBody({ address, onClose, onSaved, mapsEnabled }: AddressForm
                 )}
               />
             ) : (
-              // Angular showed the City input for India and before a country is chosen.
+              // A state without a district list (or none chosen yet) takes the city as text.
               <OutlineField label={`${t('City')}*`} filled={Boolean(values.city)} error={err('city')} className={half}>
                 <input type="text" autoComplete="address-level2" {...register('city')} />
               </OutlineField>
             )}
           </div>
 
-          {panama && (
-            <div className="mb-4 flex items-start justify-between">
-              <Controller
-                control={control}
-                name="township"
-                render={({ field }) => (
-                  <OutlineSelect
-                    label={`${t('Township')}*`}
-                    error={err('township')}
-                    className={half}
-                    name={field.name}
-                    ref={field.ref}
-                    value={field.value}
-                    onBlur={field.onBlur}
-                    onChange={field.onChange}
-                  >
-                    <option value="" disabled>
-                      {t('Select Township')}
-                    </option>
-                    {withCurrent(
-                      townships.map((township) => township.name),
-                      field.value,
-                    ).map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </OutlineSelect>
-                )}
-              />
-              <OutlineField label={`${t('Neighbourhood')}*`} filled={Boolean(values.neighbourhood)} error={err('neighbourhood')} className={half}>
-                <input type="text" {...register('neighbourhood')} />
-              </OutlineField>
-            </div>
-          )}
-
           <div className="flex">
-            <OutlineField label={`${t('Zip code')}*`} filled={Boolean(values.zip_code)} error={err('zip_code')} className={half}>
-              <input type="text" maxLength={10} autoComplete="postal-code" {...register('zip_code')} />
+            <OutlineField label={`${t('PIN code')}*`} filled={Boolean(values.zip_code)} error={err('zip_code')} className={half}>
+              <input type="text" inputMode="numeric" maxLength={6} autoComplete="postal-code" {...register('zip_code')} />
             </OutlineField>
           </div>
         </div>

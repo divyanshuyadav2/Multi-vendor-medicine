@@ -54,12 +54,9 @@ class _StoreSaveView(APIView):
     """The create, draft and update calls share one body: what the form sends."""
 
     def save(self, request, *, store_id=None, draft=False):
-        country_id = country_id_from(request)
-        if store_id is not None:  # a store is checked by the rules of its own country, whatever country is selected
-            own = stores_visible_to(request.user).filter(pk=store_id).values_list("country_id", flat=True).first()
-            country_id = own or country_id
+        country_id = country_id_from(request)  # India, the only marketplace
         try:
-            data = parse_store_input(request.data, country_id=country_id, draft=draft)
+            data = parse_store_input(request.data, draft=draft)
             store = store_services.save_store(
                 user=request.user,
                 country_id=country_id,

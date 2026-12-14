@@ -45,12 +45,12 @@ class FakeSource:
 def legacy() -> dict[str, list[dict]]:
     user = lambda i, **kw: row("users", id=i, email=f"u{i}@example.com", user_type="supplier", **kw)  # noqa: E731
     return {
-        "countries": [row("countries", id=1, name="India"), row("countries", id=2, name="Panama")],
+        "countries": [row("countries", id=1, name="India"), row("countries", id=2, name="Other")],
         "languages": [row("languages", id=1, name="English")],
         "users": [
             user(1, country_id="1", on_trial="1", is_account_activate="0", status=2),
             user(2, country_id="India", active_subscription=5),  # the name instead of the id; plan 5 (loaded later)
-            user(3, country_id="panama"),
+            user(3, country_id="other"),  # the name in another case
             user(4, country_id="Mars"),  # unknown country
         ],
         "subscriptions": [row("subscriptions", id=5, user_id=2)],

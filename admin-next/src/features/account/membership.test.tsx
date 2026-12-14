@@ -42,7 +42,7 @@ const plan = (id: string, nickname: string, cents: number) => ({
   id,
   nickname,
   unit_amount: cents,
-  currency: "usd",
+  currency: "inr",
   active: true,
   recurring: { interval: "month", interval_count: 1 },
 });
@@ -132,7 +132,7 @@ describe("My Membership", () => {
     show();
     await userEvent.click(screen.getByRole("button", { name: "My Membership" }));
     expect(await screen.findByText("Current Membership")).toBeInTheDocument();
-    expect(screen.getByText("$30")).toBeInTheDocument();
+    expect(screen.getByText("₹30")).toBeInTheDocument();
     expect(screen.getByText(/2026-12-31/)).toBeInTheDocument();
     expect(screen.getAllByText(/visa •••• 4242/i).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Change Plan" })).toBeInTheDocument();
@@ -268,7 +268,7 @@ describe("Change Plan", () => {
       within(screen.getByRole("listitem", { name: "Pro" })).getByRole("button", { name: "SELECT" }),
     );
     expect(await screen.findByText(/Credit for 20 days remaining/i)).toBeInTheDocument();
-    expect(screen.getByText(/Total due now: \$40\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/Total due now: ₹40\.00/)).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText(/mastercard ending 1111/i));
     await userEvent.click(screen.getByRole("button", { name: "Subscribe" }));
     await vi.waitFor(() =>
@@ -334,7 +334,7 @@ describe("Change Plan", () => {
       within(screen.getByRole("listitem", { name: "Pro" })).getByRole("button", { name: "SELECT" }),
     );
     expect(await screen.findByText("card form")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^(Subscribe|Pay \$|Schedule)/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^(Subscribe|Schedule)/ })).toBeDisabled();
     expect(post).not.toHaveBeenCalled();
   });
 });

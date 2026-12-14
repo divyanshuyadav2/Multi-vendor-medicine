@@ -72,7 +72,7 @@ def test_removing_takes_the_assignment_and_the_picked_values_off(world):
 
 
 def test_only_products_the_user_may_see_and_attributes_of_the_country_can_be_used(world):
-    color, foreign = attribute(world, "Color"), attribute(world, "Foreign", country="panama")
+    color, foreign = attribute(world, "Color"), attribute(world, "Foreign", country="other")
     mine, theirs = Store.objects.create(created_by=1), Store.objects.create(created_by=1)
     own, other = make_product(world, "Own", store=mine), make_product(world, "Other", store=theirs)
     staff = with_role(

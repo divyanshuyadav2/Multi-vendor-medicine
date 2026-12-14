@@ -5,9 +5,8 @@ export function withCurrent(options: string[], current: string) {
   return current && !options.includes(current) ? [current, ...options] : options;
 }
 
-/** Country ids used by the API. */
+/** The API's country id for India, the only country CureMedz serves. */
 export const INDIA_ID = '1';
-export const PANAMA_ID = '2';
 
 export const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
@@ -69,10 +68,6 @@ export function stateNameOf(address: Address) {
   return typeof state === 'string' ? state : (state.name ?? '');
 }
 
-export function neighbourhoodOf(address: Address) {
-  return address.neighborhood ?? address.neighbourhood ?? '';
-}
-
 /** Angular's `titlecase` pipe. */
 export function titleCase(value: string) {
   return value.replace(/\S+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
@@ -81,7 +76,6 @@ export function titleCase(value: string) {
 /** Phone length rules by calling code (Angular: getMobileValidators / phoneMaxLength). */
 export function phoneRule(callingCode: string): { min: number; max: number } {
   const code = callingCode.replace(/\s/g, '').replace(/^\+?/, '+');
-  if (code === '+507') return { min: 8, max: 8 };
   if (code === '+91') return { min: 10, max: 10 };
   return { min: 6, max: 14 };
 }

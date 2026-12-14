@@ -106,24 +106,24 @@ def test_paging_and_is_limit(world):
 
 def test_country_rule_shows_global_and_local_attributes_but_not_other_countries(world):
     attribute(world, "India only", country="india")
-    attribute(world, "Panama only", country="panama")
+    attribute(world, "Old country only", country="other")
     Attribute.objects.filter(pk=attribute(world, "Global").pk).update(country=None)
     client = api(make_user())
     names = lambda r: sorted(x["attribute_name"] for x in r.json()["records"])  # noqa: E731
     assert names(client.get(LIST, HTTP_COUNTRY_ID="1")) == ["Global", "India only"]
-    assert names(client.get(LIST, HTTP_COUNTRY_ID="2")) == ["Global", "Panama only"]
+    assert names(client.get(LIST, HTTP_COUNTRY_ID="2")) == ["Global", "India only"]  # the header is ignored
 
 
-def test_an_attribute_in_another_country_appears_if_a_product_there_uses_it(world):
+def test_an_attribute_of_another_country_appears_if_an_india_product_uses_it(world):
     store = Store.objects.create(created_by=1)
-    used = attribute(world, "Used in Panama", country="india")
+    used = attribute(world, "Used in India", country="other")
     product = Product.objects.create(
-        store=store, country=world["panama"], sub_category_id=0, product_variant=0, created_by=1
+        store=store, country=world["india"], sub_category_id=0, product_variant=0, created_by=1
     )
-    value_row = value(world, used, "X", country=world["india"])
+    value_row = value(world, used, "X", country=world["other"])
     ProductAttribute.objects.create(product=product, attribute=used, attribute_value=value_row)
-    names = [r["attribute_name"] for r in api(make_user()).get(LIST, HTTP_COUNTRY_ID="2").json()["records"]]
-    assert "Used in Panama" in names
+    names = [r["attribute_name"] for r in api(make_user()).get(LIST).json()["records"]]
+    assert "Used in India" in names
 
 
 def test_deleted_attributes_are_hidden(world):
@@ -160,7 +160,7 @@ def test_create_stores_the_name_in_both_languages(world):
     ]
 
 
-def test_create_uses_the_country_header_and_validates_like_laravel(world):
+def test_create_is_always_in_india_and_validates_like_laravel(world):
     client = api(make_user())
     client.post(
         "/api/v1/product/attribute/create",
@@ -168,7 +168,7 @@ def test_create_uses_the_country_header_and_validates_like_laravel(world):
         format="json",
         HTTP_COUNTRY_ID="2",
     )
-    assert Attribute.objects.get().country_id == 2
+    assert Attribute.objects.get().country_id == 1  # India is the only marketplace: the header is ignored
     assert (
         client.post("/api/v1/product/attribute/create", {"attribute_name": "X"}, format="json").json()["message"]
         == "The type field is required."

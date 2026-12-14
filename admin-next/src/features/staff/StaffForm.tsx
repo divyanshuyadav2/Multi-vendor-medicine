@@ -45,14 +45,13 @@ export function StaffForm({ staffId, embedded }: { staffId?: number; embedded?: 
 function StaffFormBody({ staffId, embedded }: { staffId?: number; embedded?: EmbeddedStaff }) {
   const router = useRouter();
   const editing = staffId !== undefined;
-  const country = useSessionStore((s) => s.user?.country_id);
   /** The draft a new member was saved as, so saving again changes it instead of adding another. */
   const [draftId, setDraftId] = useState<number | null>(null);
 
   const methods = useForm<StaffFormValues>({
     resolver: zodResolver(staffSchema),
     mode: "onChange", // an error goes away as soon as the field is filled in
-    defaultValues: emptyStaff(country),
+    defaultValues: emptyStaff(),
   });
   const { control, reset, getValues, handleSubmit, setError } = methods;
 
@@ -62,8 +61,8 @@ function StaffFormBody({ staffId, embedded }: { staffId?: number; embedded?: Emb
     enabled: editing,
   });
   useEffect(() => {
-    if (existing.data) reset(valuesFromStaff(existing.data, country));
-  }, [existing.data, reset, country]);
+    if (existing.data) reset(valuesFromStaff(existing.data));
+  }, [existing.data, reset]);
 
   const stores = useQuery({
     queryKey: [STORES_KEY, "choices"],

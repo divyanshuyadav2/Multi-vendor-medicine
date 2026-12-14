@@ -10,6 +10,7 @@ import { useApiMutation } from "@/shared/hooks/useApiMutation";
 import { Alert } from "@/shared/ui/Alert";
 import { Button } from "@/shared/ui/Button";
 import { Loader } from "@/shared/ui/Loader";
+import { shortMoney } from "@/shared/utils/money";
 import { cycleText, isFreeTrial, type AccountItemId } from "./accountForm";
 import {
   cancelMembership,
@@ -104,7 +105,7 @@ export function MembershipTab({ onOpen }: { onOpen: (id: AccountItemId) => void 
               <>
                 <p className="text-2xl font-semibold text-heading">{membership.plan_nickname}</p>
                 <p className="mt-1">
-                  <span className="text-2xl font-bold">${Number(membership.plan_amount)}</span>{" "}
+                  <span className="text-2xl font-bold">{shortMoney(membership.plan_amount)}</span>{" "}
                   <span className="text-muted">
                     {cycleText({
                       interval: membership.plan_interval,
@@ -160,7 +161,7 @@ export function MembershipTab({ onOpen }: { onOpen: (id: AccountItemId) => void 
               <strong>Plan:</strong> {pending.plan_nickname}
             </p>
             <p>
-              <strong>Price:</strong> ${Number(pending.plan_amount)}
+              <strong>Price:</strong> {shortMoney(pending.plan_amount)}
             </p>
             <p>
               <strong>Activates On:</strong> {day(pending.activates_at)}

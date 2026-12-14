@@ -10,9 +10,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--email", default="dev.admin@pantheia.test")
         parser.add_argument("--password", default="Pantheia#Dev1")
-        parser.add_argument(
-            "--country", type=int, default=2, help="1 India, 2 Panama (where the imported attributes are)"
-        )
+        parser.add_argument("--country", type=int, default=1, help="1 India, the only marketplace")
 
     def handle(self, *args, email, password, country, **options):
         if not settings.DEBUG:

@@ -17,6 +17,9 @@ from rest_framework.views import exception_handler as drf_exception_handler
 
 logger = logging.getLogger(__name__)
 
+INDIA_COUNTRY_ID = 1  # countries.id of India, the only marketplace
+ONLY_INDIA = "Only India is supported."
+
 
 def ok(message: str | None = None, **data) -> Response:
     body = {"status": True, **({"message": message} if message else {}), **data, "code": 200}
@@ -113,9 +116,9 @@ def list_response(records: list, total: int) -> Response:
 
 
 def country_id_from(request) -> int:
-    """The admin sends the selected country in the `country-id` header. Default 1 (India), as Laravel."""
-    value = request.headers.get("country-id", "")
-    return int(value) if value.isdigit() else 1
+    """The country an admin call is about. India is the only marketplace: the `country-id` header the admin still sends
+    is not read, every call is about India (another country falls back to India)."""
+    return INDIA_COUNTRY_ID
 
 
 def language_id_from(request) -> int:

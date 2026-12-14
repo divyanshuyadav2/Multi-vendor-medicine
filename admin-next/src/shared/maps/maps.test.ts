@@ -2,26 +2,25 @@ import { describe, expect, it } from "vitest";
 import { matchName, parsePlace } from "./parsePlace";
 
 const place = [
-  { long_name: "154", types: ["street_number"] },
-  { long_name: "Avenida Balboa", types: ["route"] },
-  { long_name: "Bella Vista", types: ["sublocality_level_1", "sublocality"] },
-  { long_name: "Bella Vista", types: ["administrative_area_level_3"] },
-  { long_name: "Panamá", types: ["administrative_area_level_2"] },
-  { long_name: "Provincia de Panamá", types: ["administrative_area_level_1"] },
-  { long_name: "Panama", types: ["country"] },
+  { long_name: "12", types: ["street_number"] },
+  { long_name: "MG Road", types: ["route"] },
+  { long_name: "Ernakulam", types: ["sublocality_level_1", "sublocality"] },
+  { long_name: "Kochi", types: ["locality"] },
+  { long_name: "Ernakulam", types: ["administrative_area_level_2"] },
+  { long_name: "Kerala", types: ["administrative_area_level_1"] },
+  { long_name: "682011", types: ["postal_code"] },
+  { long_name: "India", types: ["country"] },
 ];
 
 describe("parsePlace", () => {
   it("reads the parts of an address", () => {
     expect(parsePlace(place)).toEqual({
-      street: "154 Avenida Balboa",
-      province: "Provincia de Panamá",
-      district: "Panamá",
-      city: "",
-      township: "Bella Vista",
-      neighborhood: "Bella Vista",
-      postalCode: "",
-      country: "Panama",
+      street: "12 MG Road",
+      province: "Kerala",
+      district: "Ernakulam",
+      city: "Kochi",
+      postalCode: "682011",
+      country: "India",
     });
   });
 
@@ -32,28 +31,29 @@ describe("parsePlace", () => {
 });
 
 describe("matchName", () => {
-  const provinces = [
-    { name: "Panamá" },
-    { name: "Panamá Oeste" },
-    { name: "Chiriquí" },
-    { name: "Coclé" },
+  const states = [
+    { name: "Tamil Nadu" },
+    { name: "Kerala" },
+    { name: "Odisha" },
+    { name: "Gujarat" },
+    { name: "Assam" },
+    { name: "Puducherry" },
   ];
-  it("matches ignoring accents, case and words like Province", () => {
-    expect(matchName(provinces, "Provincia de Panamá")).toEqual({ name: "Panamá" });
-    expect(matchName(provinces, "PANAMA OESTE Province")).toEqual({ name: "Panamá Oeste" });
-    expect(matchName(provinces, "chiriqui")).toEqual({ name: "Chiriquí" });
+  it("matches ignoring accents, case and words like State", () => {
+    expect(matchName(states, "State of Tamil Nadu")).toEqual({ name: "Tamil Nadu" });
+    expect(matchName(states, "KERALA")).toEqual({ name: "Kerala" });
+    expect(matchName([{ name: "Puducherry" }], "Pudúcherry")).toEqual({ name: "Puducherry" });
   });
   it("accepts a spelling that differs by a letter or two, but never guesses between two", () => {
-    const states = [{ name: "Kerala" }, { name: "Odisha" }, { name: "Gujarat" }, { name: "Assam" }];
     expect(matchName(states, "Keralam")).toEqual({ name: "Kerala" });
     expect(matchName(states, "Orissa")).toBeUndefined(); // too different to trust
-    expect(matchName([{ name: "Panamá" }, { name: "Panamá Oeste" }], "Panama Oest")).toEqual({
-      name: "Panamá Oeste",
+    expect(matchName([{ name: "Madhya" }, { name: "Madhyas" }], "Madhya ")).toEqual({
+      name: "Madhya",
     });
-    expect(matchName([{ name: "Colón" }, { name: "Colones" }], "Colone")).toBeUndefined(); // two near matches
+    expect(matchName([{ name: "Goaxyz" }, { name: "Goaxyzab" }], "Goaxyza")).toBeUndefined(); // two near matches
   });
   it("does not guess when nothing matches", () => {
-    expect(matchName(provinces, "Uttar Pradesh")).toBeUndefined();
-    expect(matchName(provinces, "")).toBeUndefined();
+    expect(matchName(states, "Uttar Pradesh")).toBeUndefined();
+    expect(matchName(states, "")).toBeUndefined();
   });
 });

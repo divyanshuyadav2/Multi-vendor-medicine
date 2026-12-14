@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: [...PROTECTED_ROUTE_PREFIXES, ...GUEST_ONLY_ROUTE_PREFIXES, '/viewcart', '/verify-email', '/vendor-signup/create', '/vendor-signup/india'],
+      disallow: [...PROTECTED_ROUTE_PREFIXES, ...GUEST_ONLY_ROUTE_PREFIXES, '/viewcart', '/verify-email', '/vendor-signup/india'],
     },
     ...(env.siteUrl && { sitemap: `${env.siteUrl}/sitemap.xml` }),
   };

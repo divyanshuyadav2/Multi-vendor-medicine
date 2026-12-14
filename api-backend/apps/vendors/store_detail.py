@@ -11,7 +11,8 @@ from .models import Store, StoreAddress, StoreBankDetail, StoreDocument, StoreGa
 from .store_documents import IDENTITY_KINDS, LEGACY_IDENTITY_KINDS
 from .store_input import DAYS
 
-# the document kinds a store has, by the `doc_type` the upload gave them
+# the document kinds a store has, by the `doc_type` the upload gave them. Only older stores have these (new uploads
+# are identity papers, see `store_documents.KINDS`); the keys stay so their papers are still shown.
 DOCUMENT_KINDS = {
     "bank_or_credit": "bank_account_statement_or_credit_card_statement",
     "certificate": "certificate_of_public_registry",

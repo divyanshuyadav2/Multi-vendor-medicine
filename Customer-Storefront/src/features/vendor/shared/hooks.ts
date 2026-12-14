@@ -12,13 +12,12 @@ import { finalSubmitPayload, type StepFormKeys } from '../schema';
 import { vendorApi } from './api';
 import { readVendorIdentity } from './href';
 import { hasAllDocuments } from './verification';
-import type { Marketplace, RegisterResponse, VendorDetails, VendorDocuments, VendorDocumentType, VendorQuery } from './types';
+import { type Marketplace, type RegisterResponse, type VendorDetails, type VendorDocuments, type VendorDocumentType, type VendorQuery } from './types';
 
 const vendorKeys = {
   details: (email: string) => ['vendor-details', email] as const,
   editToken: (email: string, tkn: string) => ['vendor-edit-token', email, tkn] as const,
   banks: (marketplace: Marketplace, language: string) => ['vendor-banks', marketplace, language] as const,
-  accountTypes: (marketplace: Marketplace, language: string) => ['vendor-account-types', marketplace, language] as const,
   countries: (language: string) => ['vendor-countries', language] as const,
   documents: (userId: string | null) => ['vendor-documents', userId] as const,
 };
@@ -40,7 +39,7 @@ export function useVerifyLegalName() {
   return useMutation({ mutationFn: vendorApi.verifyLegalName });
 }
 
-/** The saved registration for `email` (null when nothing is saved yet). Shared by both marketplaces. */
+/** The saved registration for `email` (null when nothing is saved yet). */
 const vendorDetailsQuery = <T extends VendorDetails>(email: string) =>
   queryOptions({
     queryKey: vendorKeys.details(email),
@@ -73,14 +72,14 @@ interface StepNavigation {
 }
 
 /**
- * Saves a step to vendor-signup-<market>-web and marks the saved registration
+ * Saves a step to vendor-signup-india-web and marks the saved registration
  * stale. The refetch isn't awaited: the forms only read it when they mount, and
  * the final submit joins it through useRefreshVendorDetails.
  */
-export function useSaveVendorStep(marketplace: Marketplace, email: string, nav?: StepNavigation) {
+export function useSaveVendorStep(email: string, nav?: StepNavigation) {
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (body: unknown) => vendorApi.register(marketplace, body),
+    mutationFn: (body: unknown) => vendorApi.register(body),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: vendorKeys.details(email) }),
   });
 
@@ -134,16 +133,6 @@ export function useBanks(marketplace: Marketplace, enabled: boolean) {
   });
 }
 
-export function useBankAccountTypes(marketplace: Marketplace, enabled: boolean) {
-  const { language } = useI18n();
-  return useQuery({
-    queryKey: vendorKeys.accountTypes(marketplace, language),
-    queryFn: () => vendorApi.accountTypes(marketplace),
-    staleTime: REFERENCE_STALE_TIME,
-    enabled,
-  });
-}
-
 export function useVendorCountries(enabled: boolean) {
   const { language } = useI18n();
   return useQuery({
@@ -190,29 +179,23 @@ export function useDeleteVendorDocument(userId: string | null) {
 }
 
 interface FinalSubmitOptions {
-  marketplace: Marketplace;
   query: VendorQuery;
   /** The register keys the saved steps are re-sent under. */
   formKeys: StepFormKeys;
-  /**
-   * The markets differ here on purpose. Panama posts final_submit first and only
-   * then rejects missing documents; India checks the documents before posting.
-   */
-  checkDocumentsFirst: boolean;
-  /** Panama closes the edit link on every final submit; India only when it was opened with ?tkn=. */
-  closeEditLink: 'always' | 'with-token';
   /** The verification step has been opened, so its documents may load. */
   enabled: boolean;
 }
 
 /**
- * The verification step's Save and Submit. Submit saves the step, then re-sends
- * every saved step with final_submit 1 and returns to /vendor-signup.
+ * The verification step's Save and Submit. Submit saves the step, checks every
+ * required document is uploaded, then re-sends every saved step with
+ * final_submit 1 and returns to /vendor-signup. The edit link (?tkn=) is closed
+ * when the application was opened with one.
  */
-export function useVendorFinalSubmit({ marketplace, query, formKeys, checkDocumentsFirst, closeEditLink, enabled }: FinalSubmitOptions) {
+export function useVendorFinalSubmit({ query, formKeys, enabled }: FinalSubmitOptions) {
   const t = useT();
   const router = useRouter();
-  const save = useSaveVendorStep(marketplace, query.email);
+  const save = useSaveVendorStep(query.email);
   const refreshDetails = useRefreshVendorDetails(query.email);
   const closeEditToken = useCloseEditToken(query);
   const documents = useVendorDocuments(query.userId, enabled);
@@ -239,17 +222,12 @@ export function useVendorFinalSubmit({ marketplace, query, formKeys, checkDocume
         void notify.toast(t('Something went wrong. Please try again.'), 'error');
         return;
       }
-      const documentsComplete = hasAllDocuments(docs.data?.counts);
-      if (checkDocumentsFirst && !documentsComplete) {
+      if (!hasAllDocuments(docs.data?.counts)) {
         void notify.toast(t('Please upload all documents'), 'error');
         return;
       }
-      if (closeEditLink === 'always' || query.tkn) closeEditToken.mutate();
+      if (query.tkn) closeEditToken.mutate();
       const response = await save.saveAsync(finalSubmitPayload(details, query.userId, formKeys));
-      if (!documentsComplete) {
-        void notify.toast(t('Please upload all documents'), 'error');
-        return;
-      }
       void notify.toast(response.message);
       router.push(ROUTES.vendorSignUp);
     } catch (error) {

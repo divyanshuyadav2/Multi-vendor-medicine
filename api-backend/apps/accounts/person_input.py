@@ -6,8 +6,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 
 ADULT_YEARS = 18
-# How many digits a phone number has, by its calling code: India's have exactly 10, Panama's 7 or 8.
-PHONE_DIGITS = {"+91": (10, 10, "India"), "+507": (7, 8, "Panama")}
+# How many digits a phone number has, by its calling code: India's have exactly 10.
+PHONE_DIGITS = {"+91": (10, 10, "India")}
 
 GENDERS = ("male", "female", "Non - binary / third gender", "other", "prefer not to say")
 

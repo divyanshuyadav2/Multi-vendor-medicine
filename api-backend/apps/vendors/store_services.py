@@ -1,5 +1,7 @@
 """Creating, changing and deleting stores. Laravel checked only the country on delete, and on every save it set
-`created_by` to whoever was editing, so an admin who fixed a typo became the owner of a vendor's store."""
+`created_by` to whoever was editing, so an admin who fixed a typo became the owner of a vendor's store.
+
+India is the only marketplace: stores are created in India, and an old store of another country is not changed."""
 
 from django.db import transaction
 from django.utils import timezone
@@ -7,11 +9,11 @@ from django.utils import timezone
 from apps.accounts.staff_scopes import staff_users_visible_to
 from apps.catalog.product_scopes import stores_visible_to
 from apps.catalog.translation import Translator, get_translator, safe_translate
+from apps.common.api import INDIA_COUNTRY_ID, ONLY_INDIA
 from apps.locations.models import Language, State
 
 from . import store_documents
 from .models import Store, StoreAddress, StoreBankDetail, StoreGallery, StoreStaff, StoreTiming
-from .store_input import PANAMA
 
 LANGUAGES = ("en", "es")  # every text is stored in both
 
@@ -83,7 +85,7 @@ def _write_bank(store: Store, d: dict, country_id: int, translator: Translator) 
             store=store,
             language=language,
             defaults={
-                "country_id": d["bank_country_id"] or country_id,
+                "country_id": country_id,  # an Indian bank
                 "state_id": d["bank_state_id"],
                 "bank_name": d["bank_name"] if d["bank_name"].isdigit() else tr(d["bank_name"]),
                 "account_holder_name": tr(d["account_holder_name"]),
@@ -130,19 +132,10 @@ def _write_staff(store: Store, user, country_id: int, ids: list[int]) -> None:
         StoreStaff.objects.get_or_create(store=store, user_id=staff_id)
 
 
-def _check_documents(user, country_id: int, increment_id: str) -> None:
-    """Panama needs four papers, India one identity paper, before a store goes live."""
+def _check_documents(user, increment_id: str) -> None:
+    """A store needs one identity paper before it goes live."""
     have = store_documents.listing(user=user, store_id="", increment_id=increment_id)
-    if country_id == PANAMA:
-        for kind, label in (
-            ("bank_or_credit", "Bank or Credit Card Statement"),
-            ("license", "Business License"),
-            ("bill", "Utility Bill"),
-            ("certificate", "Certificate of Public Registry"),
-        ):
-            if not have.get(kind):
-                raise StoreError(f"Please upload {label}.")
-    elif not any(have.get(kind) for kind in store_documents.IDENTITY_KINDS):
+    if not any(have.get(kind) for kind in store_documents.IDENTITY_KINDS):
         raise StoreError("Please upload Store Document.")
 
 
@@ -157,13 +150,16 @@ def save_store(
     translator: Translator | None = None,
 ) -> Store:
     """Create a store, or change one the user may see. A draft keeps whatever was filled in; a full save publishes."""
+    if country_id != INDIA_COUNTRY_ID:
+        raise StoreError(ONLY_INDIA)
     translator = translator or get_translator()
     now = timezone.now()
     if store_id is not None:
         store = stores_visible_to(user).filter(pk=store_id).select_for_update().first()
         if store is None:
             raise StoreError("Store not found")
-        country_id = store.country_id or country_id  # a store stays in its country
+        if store.country_id not in (None, INDIA_COUNTRY_ID):
+            raise StoreError(ONLY_INDIA)  # an old store of another country is kept as it is
     else:
         store = Store(created_by=user.pk, country_id=country_id, created_at=now)
         if Store.objects.filter(increment_id=data["increment_id"]).exists():
@@ -171,9 +167,9 @@ def save_store(
     if store.pk is not None and store.increment_id and data["increment_id"] != store.increment_id:
         data = {**data, "increment_id": store.increment_id}  # the uploads are tied to it; it never changes
     _check_state(data["state_id"], country_id, "state")
-    _check_state(data["bank_state_id"], data["bank_country_id"] or country_id, "bank state")
+    _check_state(data["bank_state_id"], country_id, "bank state")
     if not draft:
-        _check_documents(user, country_id, data["increment_id"])
+        _check_documents(user, data["increment_id"])
 
     store.increment_id = data["increment_id"]
     store.ruc, store.email, store.website = data["ruc"] or None, data["email"] or None, data["website"] or None

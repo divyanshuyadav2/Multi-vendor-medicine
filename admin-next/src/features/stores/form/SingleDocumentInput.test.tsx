@@ -1,13 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StoreDocumentFile } from "../types";
-import {
-  ACCEPT,
-  DocumentRow,
-  shownFileName,
-  SINGLE_ACCEPT,
-  SingleDocumentInput,
-} from "./StoreDocumentsField";
+import { shownFileName, SINGLE_ACCEPT, SingleDocumentInput } from "./StoreDocumentsField";
 
 const upload = vi.fn();
 const remove = vi.fn();
@@ -27,7 +21,7 @@ beforeEach(() => {
   remove.mockReset();
 });
 
-describe("India's store document box", () => {
+describe("the store document box", () => {
   it("is one box with the file name and a round arrow button, with the file types in the label", () => {
     render(<SingleDocumentInput kind="Aadhar" incrementId="1" files={[]} onChange={vi.fn()} />);
     expect(
@@ -112,54 +106,15 @@ describe("India's store document box", () => {
   });
 });
 
-describe("Panama's store paper", () => {
-  it("is a wide round button named after the paper, with each uploaded file under it and an X to delete it", async () => {
-    remove.mockResolvedValue({});
-    const onChange = vi.fn();
-    render(
-      <DocumentRow
-        kind="license"
-        label="Business License"
-        incrementId="1"
-        files={[doc(3, "aaaaaaaa_licence.pdf")]}
-        onChange={onChange}
-      />,
-    );
-    expect(screen.getByRole("button", { name: /Upload Business License/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "licence.pdf" })).toHaveAttribute(
-      "href",
-      "http://x/aaaaaaaa_licence.pdf",
-    );
-    fireEvent.click(screen.getByRole("button", { name: /Delete aaaaaaaa_licence.pdf/ }));
-    await waitFor(() => expect(remove).toHaveBeenCalledWith(3));
-    expect(onChange).toHaveBeenCalledWith([]);
-  });
-
-  it("uploads several files, one after the other", async () => {
-    upload.mockResolvedValueOnce(doc(1, "a.png")).mockResolvedValueOnce(doc(2, "b.png"));
-    const onChange = vi.fn();
-    render(
-      <DocumentRow
-        kind="license"
-        label="Business License"
-        incrementId="1"
-        files={[]}
-        onChange={onChange}
-      />,
-    );
-    fireEvent.change(screen.getByLabelText("Upload Business License", { selector: "input" }), {
-      target: { files: [png("a.png"), png("b.png")] },
-    });
-    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(2));
-    expect(onChange).toHaveBeenLastCalledWith([doc(1, "a.png"), doc(2, "b.png")]);
-  });
-});
-
-describe("the formats the pickers offer", () => {
-  const set = (accept: string) => accept.split(",").sort();
-
-  it("are the ones the labels list, and not Word", () => {
-    expect(set(ACCEPT)).toEqual([".jpeg", ".jpg", ".pdf", ".png", ".tif", ".tiff"]);
-    expect(set(SINGLE_ACCEPT)).toEqual(set(ACCEPT));
+describe("the formats the picker offers", () => {
+  it("are the ones the label lists, and not Word", () => {
+    expect(SINGLE_ACCEPT.split(",").sort()).toEqual([
+      ".jpeg",
+      ".jpg",
+      ".pdf",
+      ".png",
+      ".tif",
+      ".tiff",
+    ]);
   });
 });

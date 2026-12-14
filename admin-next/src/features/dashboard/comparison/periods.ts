@@ -22,7 +22,6 @@ export interface FilterState {
   ageGroup: string;
   gender: string;
   districtId: string;
-  townshipId: string;
 }
 export const EMPTY_FILTERS: FilterState = {
   vendorIds: [],
@@ -33,7 +32,6 @@ export const EMPTY_FILTERS: FilterState = {
   ageGroup: "",
   gender: "",
   districtId: "",
-  townshipId: "",
 };
 
 export const MONTHS = [
@@ -86,7 +84,6 @@ export function toApiFilters(f: FilterState): Record<string, unknown> {
     ["age_group", f.ageGroup || undefined],
     ["gender", f.gender || undefined],
     ["district_id", id(f.districtId)],
-    ["township_id", id(f.townshipId)],
   ];
   return Object.fromEntries(
     entries.filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0)),

@@ -15,6 +15,6 @@ export function getServerEnv() {
   return {
     backendApiUrl: backendApiUrl.trim(),
     cookiePrefix: process.env.SESSION_COOKIE_PREFIX ?? "THEIA-ADMIN",
-    secureCookies: process.env.NODE_ENV === "production",
+    secureCookies: process.env.COOKIE_SECURE !== "false" && process.env.NODE_ENV === "production",
   } as const;
 }

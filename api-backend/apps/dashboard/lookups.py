@@ -40,9 +40,9 @@ def vendor_products(user, country_id: int, language_id: int, *, vendor_ids, keyw
         products = products.filter(store__created_by__in=ids)
     keyword = keyword.strip()
     if keyword:
-        products = products.filter(Q(product_name__icontains=keyword) | Q(gtin__icontains=keyword))
+        products = products.filter(Q(product_name__icontains=keyword) | Q(product_sku__icontains=keyword))
     return [
-        {"id": p.pk, "gtin": p.gtin or "", "product_name": p.product_name or ""}
+        {"id": p.pk, "product_name": p.product_name or ""}
         for p in products.order_by("product_name", "id")[:LIMIT]
     ]
 

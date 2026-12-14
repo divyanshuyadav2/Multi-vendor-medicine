@@ -235,7 +235,6 @@ def product_detail(*, slug: str, language_id: int, shopper) -> dict | None:
         "sub_category_id": p.sub_category_id,
         "product_variant": p.product_variant,
         "product_sku": p.product_sku,
-        "gtin": p.gtin,
         "price": money(p.price),
         "special_price": p.special_price,
         "quantity": p.quantity,
@@ -274,7 +273,6 @@ def product_detail(*, slug: str, language_id: int, shopper) -> dict | None:
             .order_by("packing__sort_order", "price", "id")
         ],
         "product_code_type": p.product_code_type,
-        "mpn": p.mpn,
         "tax_on_product": p.tax_on_product,
         "status": "1" if p.status else "0",  # the old API sent the text "1" / "0"
         "created_at": laravel_datetime(p.created_at),

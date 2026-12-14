@@ -37,7 +37,7 @@ const EMPTY_PICKUP: SelfPickupForm = {
   receiver: '',
   identification_no: '',
   receiver_email: '',
-  calling_code: '+507',
+  calling_code: '+91',
   phone_number: '',
   pickup_date: '',
   pickup_from: '',
@@ -391,7 +391,7 @@ function EditBody({ initial, onClose }: { initial: MembershipOrder; onClose: () 
               <strong className="text-[#356186]">
                 {order.quantity || 1} {t(Number(order.quantity) > 1 ? 'units' : 'unit')}
               </strong>{' '}
-              {t('at')} <strong className="text-[#356186]">${money(originalTotal)}</strong> {t('per delivery')}
+              {t('at')} <strong className="text-[#356186]">₹{money(originalTotal)}</strong> {t('per delivery')}
             </CurrentValue>
           </>
         )}
@@ -626,7 +626,7 @@ function EditBody({ initial, onClose }: { initial: MembershipOrder; onClose: () 
         {qtyChanged && (
           <div className="mb-3 flex items-center justify-between">
             <span className="text-[13px] text-[#888]">{t('New total per delivery')}</span>
-            <span className="text-xl font-extrabold text-[#356186]">${money(totalPrice)}</span>
+            <span className="text-xl font-extrabold text-[#356186]">₹{money(totalPrice)}</span>
           </div>
         )}
         <div className="flex gap-3">
@@ -680,11 +680,11 @@ function QuantityBreakdown({ summary: s, grossTotal, totalPrice }: { summary: Re
             </span>
           ) : null}
         </span>
-        <span className={value}>${money(s.subTotal ?? grossTotal)}</span>
+        <span className={value}>₹{money(s.subTotal ?? grossTotal)}</span>
       </div>
       <div className={row}>
         <span className={label}>{t('Delivery')}</span>
-        {s.delivery === null || s.delivery === 'free' || num(s.delivery) === 0 ? free : <span className={value}>${money(s.delivery)}</span>}
+        {s.delivery === null || s.delivery === 'free' || num(s.delivery) === 0 ? free : <span className={value}>₹{money(s.delivery)}</span>}
       </div>
       {!s.isRecurring && num(s.discounts) > 0 && (
         <div className={row}>
@@ -692,37 +692,37 @@ function QuantityBreakdown({ summary: s, grossTotal, totalPrice }: { summary: Re
             {t('Discount')}
             {s.discountType && <span className="text-[11px] text-[#999]">({s.discountType})</span>}
           </span>
-          <span className="font-semibold text-[#16a34a]">− ${money(s.discounts)}</span>
+          <span className="font-semibold text-[#16a34a]">− ₹{money(s.discounts)}</span>
         </div>
       )}
       {s.isRecurring && num(s.firstDisc) > 0 && (
         <div className={row}>
           <span className={label}>{t('Initial order discount')}</span>
-          <span className="font-semibold text-[#16a34a]">− ${money(s.firstDisc)}</span>
+          <span className="font-semibold text-[#16a34a]">− ₹{money(s.firstDisc)}</span>
         </div>
       )}
       {s.isRecurring && num(s.nextDisc) > 0 && (
         <div className={row}>
           <span className={label}>{t('Next order discount')}</span>
-          <span className="font-semibold text-[#16a34a]">− ${money(s.nextDisc)}</span>
+          <span className="font-semibold text-[#16a34a]">− ₹{money(s.nextDisc)}</span>
         </div>
       )}
       {s.taxes !== null && (
         <div className={row}>
           <span className={label}>{t('Estimated Tax')}</span>
-          <span className={value}>${money(s.taxes)}</span>
+          <span className={value}>₹{money(s.taxes)}</span>
         </div>
       )}
       {num(s.theians) > 0 && (
         <div className={row}>
           <span className={label}>{t('Theians used')}</span>
-          <span className="font-semibold text-[#7c3aed]">− ${money(s.theians)}</span>
+          <span className="font-semibold text-[#7c3aed]">− ₹{money(s.theians)}</span>
         </div>
       )}
       <div className="my-2 border-t border-dashed border-[#c5d4e0]" />
       <div className={row}>
         <span className="text-sm font-bold text-[#1e1e2f]">{t('Estimated Total')}</span>
-        <span className="text-lg font-extrabold text-[#356186]">${money(s.estTotal ?? totalPrice)}</span>
+        <span className="text-lg font-extrabold text-[#356186]">₹{money(s.estTotal ?? totalPrice)}</span>
       </div>
       {s.isRecurring && s.recDetails.length > 0 && (
         <>

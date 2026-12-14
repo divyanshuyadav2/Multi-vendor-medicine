@@ -13,68 +13,11 @@ interface Instructions {
 }
 
 /**
- * Upload criteria per document type. Kept as whole lists per language because
- * the Spanish lists are not item-for-item translations of the English ones.
+ * The rules for every upload. Kept as whole lists per language because
+ * the Spanish list is not an item-for-item translation of the English one.
  */
-export const DOCUMENT_INSTRUCTIONS: Record<Language, Record<InstructionTopic, Instructions>> = {
+export const DOCUMENT_INSTRUCTIONS: Record<Language, Record<'general', Instructions>> = {
   en: {
-    identity_doc: {
-      heading: 'Identity uploading instructions',
-      items: [
-        'Show a full document page, or in case of national identity card, both sides of the card',
-        'Be a valid (not expired, revoked or closed), government-issued identity document that is distributed and recognized by the country where you are a citizen or resident',
-        'Be in color (black and white is not accepted)',
-        'For multi-page files (both sides of the ID), if the screen does not ask for separate front and back image uploads, be sure to merge the images onto one file upload',
-        'Details on the document should match given details in this verification process, including date of birth (if applicable)',
-        'Have a signature',
-        'If submitting a passport, be sure it has your signature',
-      ],
-    },
-    bank_or_credit: {
-      heading: 'Bank account or credit card statement criteria',
-      items: [
-        'Must match the name of the business or point of contact provided during registration',
-        'Must contain business address and show customer transactions',
-        'Must be dated within the last 180 days',
-        'Be in color (black and white is not accepted)',
-        'Must show transaction activity, but you can black out or hide the transaction amount',
-        'If the bank account is in the name of your business, the bank account name on the document must be the name of your business. However, if you have a sole proprietorship, the bank account name on the document must be the sole proprietor’s name',
-        'Bank logo, bank account number, business address, business name or point of contact (name of person to contact on behalf of the business), and bank account holder name must be clearly visible',
-      ],
-    },
-    certificate: {
-      heading: 'Certificate of public registry criteria',
-      items: [
-        'Must match the legal name of the business provided during registration',
-        'The document should be authentic and unaltered',
-        'The Tax Identification Number (TIN) on the certificate must match the Tax Identification Number (TIN) provided during registration',
-        'The name of the legal representative or person with power of attorney must match the point of contact provided during verification',
-        'The names of all the officers and directors should be fully listed',
-        'The image must be in color and show the full document page (black and white is not accepted)',
-        'The legal entity must be active and in force',
-        'Must have been issued within the last 90 days',
-      ],
-    },
-    license: {
-      heading: 'Business licenses criteria',
-      items: [
-        'The name of the legal entity should match the name provided during registration',
-        'The name of the legal representative or beneficiary owner should match the name on the identity document',
-        'The address should match the business address provided during registration',
-        'Must be valid for at least 45 days from the time of registration',
-        'Must not be revoked or closed by the local government',
-        'Business name, details and purpose must be visible',
-      ],
-    },
-    bill: {
-      heading: 'Proof of address criteria',
-      items: [
-        'Name and address must be visible',
-        'Could be a water, electricity, gas, internet, telecom bill issued by a utility company.  A mobile phone bill can be used only in the case of Individuals, not Legal Entites',
-        'If a utility bill for the given address is not under your name or that of the legal entity or store name, provide a utility bill associated to the address used to register, and any other supporting documents that prove you are operating from that address, even if the bill is not under your name or that of the legal entity or store name',
-        'Must be issued within the last 180 days',
-      ],
-    },
     general: {
       heading: 'All documents to be uploaded must meet the following criteria',
       items: [
@@ -90,74 +33,15 @@ export const DOCUMENT_INSTRUCTIONS: Record<Language, Record<InstructionTopic, In
         'Document must not be password-protected',
         'Do not provide a photo of your credit card or debit card',
         'Do not provide a bank letter acknowledging an account opening',
-        'Do not provide a bank passbook (except in India)',
         'Document must have been issued within the past 180 days',
         'Be in one of the following languages: English, Spanish or Hindi.  If it is not in one of these languages, provide a certified translation of your document into one of these supported languages',
         'Be in one of these formats: *.gif, *.png, *.jpg, *.jpeg and *.pdf. Do not include special characters in the file name (examples: $, &, or #)',
-        'Upload a maximum of 5 files per section, with each file being less than 5MB in size',
+        'Upload a maximum of 5 files per section, with each file being 10 MB or less in size',
         `Press the symbols ${ALERT_ICON_TOKEN} further below to see specific criteria required for each of the document types to be uploaded`,
       ],
     },
   },
   es: {
-    identity_doc: {
-      heading: 'Instrucciones para cargar la identificación',
-      items: [
-        'Mostrar una página de documento completa, o en caso de tarjeta de identidad nacional, ambos lados de la tarjeta',
-        'Ser un documento de identidad válido (no vencido, revocado o cerrado) emitido por el gobierno, distribuido y reconocido por el país donde usted es ciudadano o residente',
-        'Estar a color (blanco y negro no es aceptado)',
-        'Para archivos de varias páginas (ambos lados de la identificación), si la pantalla no solicita cargas separadas de imágenes frontal y posterior, asegúrese de fusionar las imágenes en un solo archivo de carga',
-        'Los detalles en el documento deben coincidir con los detalles dados en este proceso de verificación, incluyendo la fecha de nacimiento (si corresponde)',
-        'Tener una firma',
-        'Si presenta un pasaporte, asegúrese de que tenga su firma',
-      ],
-    },
-    bank_or_credit: {
-      heading: 'Criterios del estado de cuenta bancaria o de tarjeta de crédito',
-      items: [
-        'Debe coincidir con el nombre del negocio o punto de contacto proporcionado durante el registro',
-        'Debe contener la dirección del negocio y mostrar transacciones de clientes',
-        'Debe estar fechado dentro de los últimos 180 días',
-        'Estar a color (blanco y negro no es aceptado)',
-        'Debe mostrar actividad de transacciones, pero puede ocultar o enmascarar el monto de la transacción',
-        'Si la cuenta bancaria está a nombre de su negocio, el nombre de la cuenta bancaria en el documento debe ser el nombre de su negocio. Sin embargo, si tiene una empresa unipersonal, el nombre de la cuenta bancaria en el documento debe ser el nombre del propietario único',
-        'El logotipo del banco, el número de cuenta bancaria, la dirección del negocio, el nombre del negocio o punto de contacto (nombre de la persona de contacto en representación del negocio) y el nombre del titular de la cuenta bancaria deben ser claramente visibles',
-      ],
-    },
-    certificate: {
-      heading: 'Criterios del certificado del registro público',
-      items: [
-        'Debe coincidir con el nombre legal del negocio proporcionado durante el registro',
-        'El documento debe ser auténtico y sin alteraciones',
-        'El Número de Identificación Fiscal (TIN) en el certificado debe coincidir con el Número de Identificación Fiscal (TIN) proporcionado durante el registro',
-        'El nombre del representante legal o la persona con poder notarial debe coincidir con el punto de contacto proporcionado durante la verificación',
-        'Los nombres de todos los oficiales y directores deben estar completamente listados',
-        'La imagen debe estar a color y mostrar la página completa del documento (blanco y negro no es aceptado)',
-        'La entidad legal debe estar activa y en vigor',
-        'Debe haber sido emitido en los últimos 90 días',
-      ],
-    },
-    license: {
-      heading: 'Criterios de licencias comerciales',
-      items: [
-        'El nombre de la entidad legal debe coincidir con el nombre proporcionado durante el registro',
-        'El nombre del representante legal o propietario beneficiario debe coincidir con el nombre en el documento de identidad',
-        'La dirección debe coincidir con la dirección comercial proporcionada durante el registro',
-        'Debe ser válida por al menos 45 días desde el momento del registro',
-        'No debe estar revocada o cerrada por el gobierno local',
-        'El nombre del negocio, los detalles y el propósito deben ser visibles',
-      ],
-    },
-    bill: {
-      heading: 'Criterios de comprobante de dirección',
-      items: [
-        'El nombre y la dirección deben ser visibles',
-        'El documento debe ser auténtico y sin alteraciones',
-        'Puede ser una factura de agua, electricidad, gas, internet o telecomunicaciones emitida por una compañía de servicios públicos. Una factura de teléfono móvil solo puede ser utilizada en el caso de individuos, no de entidades legales',
-        'Si una factura de servicios públicos para la dirección dada no está a su nombre o al nombre de la entidad legal o nombre de la tienda, proporcione una factura de servicios públicos asociada a la dirección utilizada para el registro, y cualquier otro documento de apoyo que pruebe que está operando desde esa dirección, incluso si la factura no está a su nombre o al nombre de la entidad legal o nombre de la tienda',
-        'Debe haber sido emitido en los últimos 180 días',
-      ],
-    },
     general: {
       heading: 'Todos los documentos que se carguen deben cumplir con los siguientes criterios',
       items: [
@@ -173,13 +57,101 @@ export const DOCUMENT_INSTRUCTIONS: Record<Language, Record<InstructionTopic, In
         'El documento no debe estar protegido con contraseña',
         'No proporcione una foto de su tarjeta de crédito o débito',
         'No proporcione una carta del banco reconociendo la apertura de una cuenta',
-        'No proporcione una libreta bancaria (excepto en India)',
         'El documento debe haber sido emitido en los últimos 180 días',
         'Debe estar en uno de estos formatos: *.gif, *.png, *.jpg, *.jpeg, *.pdf, y docx. No incluya caracteres especiales en el nombre del archivo (ejemplos: $, &, o #)',
         'Debe estar en uno de los siguientes idiomas: inglés, español o hindi. Si no está en uno de estos idiomas, proporcione una traducción certificada de su documento en uno de estos idiomas admitidos',
-        'Suba un máximo de 5 archivos por sección, cada archivo no debe ser mayor de 5 MB',
+        'Suba un máximo de 5 archivos por sección, cada archivo no debe ser mayor de 10 MB',
         `Presione los símbolos ${ALERT_ICON_TOKEN} más abajo para ver los criterios específicos requeridos para cada tipo de documento a cargar`,
       ],
     },
+  },
+};
+
+const CLEAR_COPY = 'Be a clear, colour scan or photo of the original, with all four corners visible (no screenshots)';
+const FORMATS = 'Be a PDF, JPG or PNG file of 10 MB or less';
+
+/** What each Indian paper must show. English only; the general rules above apply too. */
+export const INDIA_DOCUMENT_INSTRUCTIONS: Record<VendorDocumentType, Instructions> = {
+  drug_licence: {
+    heading: 'Drug licence criteria',
+    items: [
+      'Form 20/21 (retail), 20A/21A (restricted) or 20B/21B (wholesale) issued by the State Drug Control Department',
+      'Must be valid (not expired, suspended or cancelled); upload every page, front and back',
+      'The name and address must match the store details given in this application',
+      'The licence number and the name of the competent person or registered pharmacist must be visible',
+      CLEAR_COPY,
+      FORMATS,
+    ],
+  },
+  pharmacist_registration: {
+    heading: 'Registered pharmacist certificate criteria',
+    items: [
+      'Registration certificate of the pharmacist named on the drug licence, from the State Pharmacy Council',
+      'The registration number and the name must be clearly visible',
+      'Must be valid and current',
+      CLEAR_COPY,
+      FORMATS,
+    ],
+  },
+  gst_certificate: {
+    heading: 'GST registration certificate criteria',
+    items: [
+      'GST registration certificate (Form GST REG-06); upload all 3 pages',
+      'The GSTIN, the legal name and the address of the business must be visible',
+      'The registration must be active',
+      FORMATS,
+    ],
+  },
+  pan_card: {
+    heading: 'PAN card criteria',
+    items: [
+      'PAN card of the owner or the business',
+      'The name and the PAN number must be clearly visible and match this application',
+      CLEAR_COPY,
+      FORMATS,
+    ],
+  },
+  aadhaar_card: {
+    heading: 'Aadhaar card criteria',
+    items: [
+      'Upload both the front and the back of the Aadhaar card (or a masked Aadhaar)',
+      'The name must match this application',
+      CLEAR_COPY,
+      FORMATS,
+    ],
+  },
+  passport_photo: {
+    heading: 'Photograph criteria',
+    items: [
+      'A recent passport-size colour photograph of the owner or authorised person',
+      'The face must be clearly visible, without sunglasses or a cap',
+      'Be a JPG or PNG file of 10 MB or less',
+    ],
+  },
+  cancelled_cheque: {
+    heading: 'Cancelled cheque or bank statement criteria',
+    items: [
+      'A cheque with the word CANCELLED written across it, or a bank statement of the last 3 months',
+      'The account holder name, the account number and the IFSC code must be visible and match the bank details in this application',
+      CLEAR_COPY,
+      FORMATS,
+    ],
+  },
+  shop_establishment: {
+    heading: 'Shop and establishment or trade licence criteria',
+    items: [
+      'Shop and Establishment certificate or the trade licence issued by the local authority',
+      'The name and address of the store must be visible, and the licence must be valid',
+      FORMATS,
+    ],
+  },
+  address_proof: {
+    heading: 'Shop address proof criteria',
+    items: [
+      'An electricity, water or telephone bill, or a rent or ownership agreement for the shop',
+      'The address must match the store address in this application',
+      'A bill must have been issued within the last 3 months',
+      FORMATS,
+    ],
   },
 };

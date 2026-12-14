@@ -97,7 +97,7 @@ export function DashboardPage() {
     },
     {
       label: "Revenue (INR)",
-      value: money(s?.total_sales ?? 0, "INR"),
+      value: money(s?.total_sales ?? 0),
       icon: IndianRupee,
       tone: "bg-emerald-500/10 text-emerald-700",
       href: "/reports/sales-report",
@@ -106,7 +106,11 @@ export function DashboardPage() {
 
   const shortcuts = [
     { label: "Add Medicine", href: "/product/add-products", icon: PackagePlus, primary: true },
-    { label: `Divisions (${a?.total_divisions ?? 0})`, href: "/division/division-list", icon: Layers },
+    {
+      label: `Divisions (${a?.total_divisions ?? 0})`,
+      href: "/division/division-list",
+      icon: Layers,
+    },
     { label: `Salts (${a?.total_salts ?? 0})`, href: "/salt/salt-list", icon: Pill },
     { label: `Packings (${a?.total_packings ?? 0})`, href: "/packing/packing-list", icon: Boxes },
     { label: "Orders", href: "/order/order-list", icon: ShoppingBag },
@@ -133,11 +137,11 @@ export function DashboardPage() {
             <p className="text-xs font-medium uppercase tracking-wider text-teal-200">
               Curemedz India • INR (₹)
             </p>
-            <h2 className="mt-1 text-xl font-bold">
-              Welcome back, {user?.first_name || "Admin"}!
-            </h2>
+            <h2 className="mt-1 text-xl font-bold">Welcome back, {user?.first_name || "Admin"}!</h2>
             <p className="mt-0.5 text-sm text-teal-100">
-              {user?.user_type === "vendor" ? "Retailer Pharmacy Panel" : "Platform Operations & Medicine Catalog"}
+              {user?.user_type === "vendor"
+                ? "Retailer Pharmacy Panel"
+                : "Platform Operations & Medicine Catalog"}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -175,7 +179,9 @@ export function DashboardPage() {
                       <p className="text-xs font-medium text-muted">{k.label}</p>
                       <p className="mt-1 text-xl font-bold text-heading">{k.value}</p>
                     </div>
-                    <span className={`flex size-10 items-center justify-center rounded-lg ${k.tone}`}>
+                    <span
+                      className={`flex size-10 items-center justify-center rounded-lg ${k.tone}`}
+                    >
                       <Icon className="size-5" />
                     </span>
                   </CardBody>

@@ -20,7 +20,7 @@ from apps.vendors.models import UserBusinessDetail
 logger = logging.getLogger(__name__)
 
 MAX_RECIPIENTS = 500  # one request sends them all; bigger sends need the background queue of the deployment
-BRAND = "Pantheia"
+BRAND = "CureMedz"
 
 
 class SendError(ValueError):

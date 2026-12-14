@@ -75,7 +75,7 @@ function notesHtml(item: ListItem, labels: PrintLabels) {
  * images have loaded (Angular: PrintListComponent.printDiv).
  */
 export function printList(listName: string, items: ListItem[], labels: PrintLabels, language: string) {
-  const date = new Date().toLocaleDateString(language === 'es' ? 'es-PA' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const date = new Date().toLocaleDateString(language === 'es' ? 'es' : 'en-IN', { year: 'numeric', month: 'long', day: 'numeric' });
   const name = escape(titleCase(listName) || labels.shoppingList);
   const total = items.reduce((sum, item) => sum + itemPrice(item).final, 0);
   const rows = items

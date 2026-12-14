@@ -19,7 +19,6 @@ const CONFIG: AgreementConfig<IndiaLegalNameForm> = {
   maxLength: 100,
   // Plain link blue, underlined on hover only.
   linkClassName: 'text-[#007bff] hover:underline',
-  requireValid: false,
   toastFreeName: true,
   toLegalName: legalNameForm,
 };

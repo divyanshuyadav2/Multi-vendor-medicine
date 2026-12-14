@@ -18,7 +18,7 @@ def world(db):
     from apps.locations.models import Country, Language
 
     Language.objects.create(id=1, language_name="English", language_code="en", sort_order=1)
-    return {"india": Country.objects.create(id=1, name="India"), "panama": Country.objects.create(id=2, name="Panama"),
+    return {"india": Country.objects.create(id=1, name="India"), "other": Country.objects.create(id=2, name="Other"),
             "en": Language.objects.get(pk=1)}  # fmt: skip
 
 
@@ -76,12 +76,11 @@ def test_direction_defaults_to_desc():
     ]
 
 
-def test_country_comes_from_the_header_and_never_raises():
-    assert sf.country_id(drf("/x", HTTP_COUNTRY_ID="2")) == 2
-    assert sf.country_id(drf("/x", HTTP_COUNTRY_ID="²")) == 1
-    assert sf.country_id(drf("/x", HTTP_COUNTRY_ID="-3")) == 1
-    assert sf.country_id(drf("/x?country_id=5"), allow_body=True) == 5
-    assert sf.country_id(drf("/x?country_id=5")) == 1  # the header only, unless the endpoint allows the body
+def test_the_country_is_always_india_and_never_raises():
+    """India is the only marketplace: whatever the header or the body names, the shopper's country is India."""
+    for request in (drf("/x", HTTP_COUNTRY_ID="2"), drf("/x", HTTP_COUNTRY_ID="²"), drf("/x", HTTP_COUNTRY_ID="-3")):
+        assert sf.country_id(request) == 1
+    assert sf.country_id(drf("/x?country_id=5")) == 1
 
 
 # ---------------------------------------------------------------- the safe PHP reader
@@ -151,7 +150,7 @@ def test_nearby_stores_sort_by_distance_and_keep_stores_with_bad_coordinates(wor
     broken = make_store(world, "Broken", "not-a-number", "")
     make_store(world, "Closed", "28.6", "77.2", status=False)
     make_store(world, "Gone", "28.6", "77.2", is_deleted=True)
-    make_store(world, "Abroad", "28.6", "77.2", country="panama")
+    make_store(world, "Abroad", "28.6", "77.2", country="other")
 
     found = nearby_stores(country_id=1, language_id=1, lat=28.6, lng=77.2)
     assert [s.id for s in found] == [near.pk, far.pk, broken.pk]  # unknown distance goes last, but stays offered

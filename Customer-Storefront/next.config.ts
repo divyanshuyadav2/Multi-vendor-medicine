@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
     unoptimized: true,
     remotePatterns: [new URL(`${storageRoot.origin}${storageRoot.pathname}**`)],
   },
+  /** The old second-marketplace registration URL (still in sent e-mails): open the India registration, keeping ?email=&user_id=&tkn=. */
+  async redirects() {
+    return [{ source: "/vendor-signup/create", destination: "/vendor-signup/india", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {

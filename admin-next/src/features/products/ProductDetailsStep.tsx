@@ -176,12 +176,6 @@ export function ProductDetailsStep() {
       <Field label="SKU" required error={errors.product_sku?.message}>
         <Input placeholder="SKU" {...register("product_sku")} />
       </Field>
-      <Field label="GTIN" required error={errors.gtin?.message}>
-        <Input placeholder="GTIN" {...register("gtin")} />
-      </Field>
-      <Field label="MPN" required error={errors.mpn?.message}>
-        <Input placeholder="MPN" {...register("mpn")} />
-      </Field>
       <Field label="Product Code Type">
         <Controller
           control={control}

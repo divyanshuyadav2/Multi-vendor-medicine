@@ -21,13 +21,11 @@ export interface AttributeValueRow {
   attribute_name: string;
   product_id: number | null;
   product_name: string;
-  gtin: string;
   image_url: string;
   created_at: string | null;
 }
 
 export interface ProductChoice {
   product_id: number;
-  gtin: string | null;
   product_name: string | null;
 }

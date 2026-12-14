@@ -184,7 +184,7 @@ export function SearchView() {
       <Panel title={t('Price')}>
         {data?.priceStats && (
           <p className="text-xs text-[rgba(33,36,61,0.7)]">
-            ${Math.floor(data.priceStats.min)} – ${Math.ceil(data.priceStats.max)}
+            ₹{Math.floor(data.priceStats.min)} – ₹{Math.ceil(data.priceStats.max)}
           </p>
         )}
         <PriceRange

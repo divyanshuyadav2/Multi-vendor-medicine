@@ -12,7 +12,6 @@ import { VendorCard } from '../../shared/components/vendor-card';
 import { VerificationDocuments } from '../../shared/components/verification-documents';
 import type { VendorStepProps } from '../../shared/components/vendor-signup-shell';
 import { useVendorCountries, useVendorFinalSubmit } from '../../shared/hooks';
-import { MARKETPLACE } from '../../shared/types';
 import { blockSpace, useVerificationDateLimits } from '../../shared/verification';
 import { FORM_KEYS, verificationDefaults, verificationPayload, verificationSchema, type VerificationValues } from '../schema';
 import type { IndiaDetails } from '../types';
@@ -24,11 +23,8 @@ export const VerificationStep = memo(function VerificationStep({ saved, query, a
   const t = useT();
   const limits = useVerificationDateLimits();
   const final = useVendorFinalSubmit({
-    marketplace: MARKETPLACE.india,
     query,
     formKeys: FORM_KEYS,
-    checkDocumentsFirst: true,
-    closeEditLink: 'with-token',
     enabled: active,
   });
   const { data: countries } = useVendorCountries(active);
@@ -165,7 +161,7 @@ export const VerificationStep = memo(function VerificationStep({ saved, query, a
           <VendorField label={t('ID number')} htmlFor="india-verify-id-no" error={errors.id_no?.message}>
             <VendorInput id="india-verify-id-no" placeholder={t('ID number')} invalid={Boolean(errors.id_no)} {...register('id_no')} />
           </VendorField>
-          {/* India stores the country name (Panama: the id). */}
+          {/* The country is stored by name. */}
           <VendorFormSelect
             control={control}
             name="country"
