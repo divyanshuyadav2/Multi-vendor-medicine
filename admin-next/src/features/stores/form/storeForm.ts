@@ -147,7 +147,7 @@ const base = z.object({
     }),
   ),
   images: z.array(z.object({ image_name: z.string(), dir_name: z.string(), url: z.string() })),
-  documents: z.record(z.string(), z.array(z.any())),
+  documents: z.object({ identity: z.array(z.any()) }),
   staff_ids: z.array(z.number()),
   bank_state_id: text,
   bank_name: text,
