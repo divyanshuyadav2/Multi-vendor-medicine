@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { BellOff, X } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { DialogShell } from '@/components/ui/dialog-shell';
 import { CloseButton } from '@/components/ui/drawer';
 import { Spinner } from '@/components/ui/spinner';
+import { ROUTES } from '@/config/routes';
 import { useSession } from '@/features/auth/session-provider';
 import { groupNotifications, type AppNotification } from '@/features/notifications/api';
 import { PushNotifier } from '@/features/notifications/components/push-notifier';
@@ -24,11 +25,30 @@ export function badgeLabel(count: number) {
   return count > 99 ? '99+' : String(count);
 }
 
-/** Header bell with unread badge + slide-down panel. Signed-in customers only. */
+/**
+ * Header bell with unread badge + slide-down panel. Always visible; signed-out
+ * visitors get a plain bell that sends them to log in (no list call, no socket).
+ */
 export function NotificationBell() {
   const { session } = useSession();
   // Keyed by user so the live socket and panel state reset on sign-out / account switch.
-  return session ? <SignedInBell key={session.userId} /> : null;
+  return session ? <SignedInBell key={session.userId} /> : <SignedOutBell />;
+}
+
+function SignedOutBell() {
+  const t = useT();
+  const router = useRouter();
+  const pathname = usePathname();
+  return (
+    <button
+      type="button"
+      onClick={() => router.push(`${ROUTES.login}?returnUrl=${encodeURIComponent(pathname)}`)}
+      aria-label={t('Notifications')}
+      className={headerActionClassName}
+    >
+      <Image src="/images/icons/notification.png" alt="" width={27} height={29} className="h-[29px] w-[27px]" />
+    </button>
+  );
 }
 
 function SignedInBell() {

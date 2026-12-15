@@ -87,13 +87,17 @@ describe('badgeLabel', () => {
 });
 
 describe('NotificationBell', () => {
-  it('renders nothing for signed-out visitors and never asks for a list or socket', async () => {
+  it('shows a plain bell to signed-out visitors that sends them to log in, without a list or socket', async () => {
     sessionRef.current = null;
-    const { container } = mount();
+    mount();
     await act(async () => {});
-    expect(container).toBeEmptyDOMElement();
+    const bell = screen.getByRole('button', { name: 'Notifications' });
+    expect(screen.queryByTestId('notification-badge')).toBeNull();
+    fireEvent.click(bell);
+    expect(push).toHaveBeenCalledWith('/login?returnUrl=%2F');
     expect(get).not.toHaveBeenCalled();
     expect(post).not.toHaveBeenCalled();
+    expect(FakeSocket.instances).toHaveLength(0);
   });
 
   it('hides the badge when there is nothing unread', async () => {
