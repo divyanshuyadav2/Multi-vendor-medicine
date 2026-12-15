@@ -26,7 +26,8 @@ describe("admin menu", () => {
     expect(labels(visible)).not.toContain("Ecommerce");
     expect(labels(visible)).not.toContain("Account Info");
     expect(labels(visible)).not.toContain("Sub Admin"); // switched off for now
-    expect(labels(visible)).toHaveLength(16); // includes the new Report group
+    expect(labels(visible)).toContain("Notification Management");
+    expect(labels(visible)).toHaveLength(17); // includes the Report and Notification Management groups
   });
 
   it("puts Chat right after Category Management", () => {
@@ -40,7 +41,7 @@ describe("admin menu", () => {
 
   it("does not apply visibleFor to admin sub items (Angular only checks it for others)", () => {
     expect(subLabels(getVisibleMenu(MENU, admin), "Role management")).toContain(
-      "Vendor Role Assign",
+      "Retailer Role Assign",
     );
   });
 });
@@ -63,7 +64,11 @@ describe("restricted users", () => {
 
   it("shows only sub items whose action is checked", () => {
     const viewer = { user_type: "staff", permissions: [productModule()] };
-    expect(subLabels(getVisibleMenu(MENU, viewer), "Product")).toEqual(["Product List"]);
+    expect(subLabels(getVisibleMenu(MENU, viewer), "Product")).toEqual([
+      "Medicines List",
+      "Divisions",
+      "Salts",
+    ]);
   });
 
   it("hides a group when none of its sub items are allowed", () => {
@@ -74,7 +79,7 @@ describe("restricted users", () => {
     expect(labels(getVisibleMenu(MENU, viewer))).not.toContain("Product");
   });
 
-  it("applies visibleFor and hides Vendors List from vendors", () => {
+  it("applies visibleFor and hides Retailers List from vendors", () => {
     const perms = [
       {
         name: "User Management",
@@ -83,9 +88,9 @@ describe("restricted users", () => {
       },
     ];
     const staff = getVisibleMenu(MENU, { user_type: "staff", permissions: perms });
-    expect(subLabels(staff, "User Management")).toEqual(["Customer List"]); // Vendors List is admin-only
+    expect(subLabels(staff, "User Management")).toEqual(["Patients List"]); // Retailers List is admin-only
     const admin = getVisibleMenu(MENU, { user_type: "admin", permissions: [] });
-    expect(subLabels(admin, "User Management")).toContain("Vendors List");
+    expect(subLabels(admin, "User Management")).toContain("Retailers List");
   });
 });
 

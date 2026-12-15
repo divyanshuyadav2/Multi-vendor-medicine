@@ -2,6 +2,7 @@
 could not tell a real permission from a made-up one. Now the server owns them and checks what a role saves."""
 
 CRUD = ("ADD", "EDIT", "VIEW", "DELETE")
+NOTIFY = ("VIEW", "ADD", "DELETE")  # broadcasts are sent and withdrawn, never edited
 
 # Angular offered a different list to admins than to everyone else, and so does the server.
 ADMIN_MODULES: dict[str, tuple[str, ...]] = {
@@ -16,6 +17,7 @@ ADMIN_MODULES: dict[str, tuple[str, ...]] = {
     "Dashboard": ("VIEW",),
     "Select Marketplace": ("India",),  # India is the only marketplace
     "Chat": ("VIEW",),
+    "Notification Management": NOTIFY,
 }
 OTHER_MODULES: dict[str, tuple[str, ...]] = {
     "Role management": CRUD,
@@ -28,6 +30,7 @@ OTHER_MODULES: dict[str, tuple[str, ...]] = {
     "Order Management": ("VIEW", "EDIT"),
     "Dashboard": ("VIEW",),
     "Chat": ("VIEW",),
+    "Notification Management": NOTIFY,
 }
 # Names that older roles in the data still carry (switched on or off). They are kept when a role is saved again.
 LEGACY_MODULES = {"Category", "Sub Admin", "User Management", "Promocode"}

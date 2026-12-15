@@ -200,8 +200,10 @@ def build_table(table: str) -> str:
     ]
     if cons:
         meta.append("        constraints = [" + ", ".join(cons) + "]")
-    if multi_plain:
-        meta.append("        indexes = [" + ", ".join(f"models.Index(fields={f!r})" for f in multi_plain) + "]")
+    indexes = [f"models.Index(fields={f!r})" for f in multi_plain]
+    indexes += [f"models.Index(fields={f!r}, name={n!r})" for f, n in getattr(R, "EXTRA_INDEXES", {}).get(table, [])]
+    if indexes:
+        meta.append("        indexes = [" + ", ".join(indexes) + "]")
 
     bases = "AbstractBaseUser" if table == R.USER_MODEL_TABLE else "models.Model"
     body = [f"class {class_name(table)}({bases}):", *lines]

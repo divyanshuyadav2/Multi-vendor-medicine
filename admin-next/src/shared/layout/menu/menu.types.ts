@@ -14,6 +14,8 @@ export interface MenuItem {
   production?: boolean;
   /** Sub item permission action ("VIEW" | "ADD" | "EDIT" | "DELETE") a non-admin role must hold. */
   permission?: string;
+  /** Further actions of the same module a non-admin role must also hold (Send Notification needs VIEW and ADD). */
+  alsoRequires?: string[];
   /** User types allowed to see a sub item. Unset means everyone who passes the permission check. */
   visibleFor?: string[];
   subItems?: MenuItem[];

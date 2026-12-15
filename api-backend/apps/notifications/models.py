@@ -25,3 +25,29 @@ class Notification(models.Model):
 
     class Meta:
         db_table = "notifications"
+        indexes = [
+            models.Index(
+                fields=["user", "language", "is_deleted", "read", "created_at"], name="notif_user_lang_del_read_at"
+            )
+        ]
+
+
+class NotificationBroadcast(models.Model):
+    """A message an admin, vendor or staff member sent to many customers at once (Notification Management).
+
+    Each recipient gets ordinary `notifications` rows (type "broadcast", type_id = this id, one per language); this row
+    is the sender's record of it: who sent it, from which store, to whom, and how many people it reached."""
+
+    id = models.BigAutoField(primary_key=True)
+    sender_user = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="+")
+    store = models.ForeignKey("vendors.Store", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    audience = models.CharField(max_length=20)
+    title = models.CharField(max_length=100)
+    message = models.CharField(max_length=255)
+    recipient_count = models.IntegerField(default=0)
+    created_at = models.DateTimeField()
+    is_deleted = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "notification_broadcasts"
+        indexes = [models.Index(fields=["store", "created_at"], name="notif_bcast_store_at")]

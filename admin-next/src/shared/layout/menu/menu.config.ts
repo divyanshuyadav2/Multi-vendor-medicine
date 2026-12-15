@@ -92,6 +92,26 @@ export const MENU: MenuItem[] = [
     ],
   },
   {
+    // Push notifications to customers: an admin sends to everyone or to chosen customers, a retailer (or its staff) to
+    // the followers of one of its stores. Role module "Notification Management" (VIEW, ADD, DELETE).
+    label: "Notification Management",
+    icon: "bx-bell",
+    production: true,
+    subItems: [
+      {
+        label: "Send Notification",
+        link: "/notification-management/send-notification",
+        permission: "ADD",
+        alsoRequires: ["VIEW"],
+      },
+      {
+        label: "Sent Notifications",
+        link: "/notification-management/sent-notifications",
+        permission: "VIEW",
+      },
+    ],
+  },
+  {
     label: "Product",
     icon: "bxs-shopping-bags",
     production: true,

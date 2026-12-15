@@ -20,9 +20,22 @@ def delete(user, notification_id: int) -> None:
     found = reads.own_notification(user, notification_id)
     if found is None:
         raise InboxError("Notification not found")
-    Notification.objects.filter(
-        user=user, type=found.type, type_id=found.type_id, created_at=found.created_at, is_deleted=False
-    ).update(is_deleted=True, updated_at=timezone.now())
+    _copies(found).filter(is_deleted=False).update(is_deleted=True, updated_at=timezone.now())
+
+
+def _copies(found: Notification):
+    """The notification and its copies in the other languages (written together: same user, kind, subject, moment)."""
+    return Notification.objects.filter(
+        user_id=found.user_id, type=found.type, type_id=found.type_id, created_at=found.created_at
+    )
+
+
+def mark_read(user, notification_id: int) -> None:
+    """Marks one of the shopper's own notifications read, in every language, so the badge agrees after a switch."""
+    found = reads.own_notification(user, notification_id)
+    if found is None:
+        raise InboxError("Notification not found")
+    _copies(found).filter(read=False).update(read=True, updated_at=timezone.now())
 
 
 def mark_all_read(user) -> int:

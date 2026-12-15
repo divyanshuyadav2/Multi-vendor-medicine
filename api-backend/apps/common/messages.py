@@ -249,6 +249,7 @@ ES.update(
         "Notification not found": "Notificación no encontrada",
         "Notification deleted Successfully": "Notificación eliminada con éxito",
         "Notifications updated Successfully": "Notificaciones actualizadas con éxito",
+        "Notification marked as read": "Notificación marcada como leída",
         "Get record successfully": "Registro obtenido con éxito",
     }
 )  # fmt: skip

@@ -172,6 +172,28 @@ class ProductInventoryValue(models.Model):
             models.UniqueConstraint(fields=["inventory", "attribute_value"], name="uniq_inventory_value")
         ]
 ''',
+    "notifications": '''
+
+class NotificationBroadcast(models.Model):
+    """A message an admin, vendor or staff member sent to many customers at once (Notification Management).
+
+    Each recipient gets ordinary `notifications` rows (type "broadcast", type_id = this id, one per language); this row
+    is the sender's record of it: who sent it, from which store, to whom, and how many people it reached."""
+
+    id = models.BigAutoField(primary_key=True)
+    sender_user = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="+")
+    store = models.ForeignKey("vendors.Store", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    audience = models.CharField(max_length=20)
+    title = models.CharField(max_length=100)
+    message = models.CharField(max_length=255)
+    recipient_count = models.IntegerField(default=0)
+    created_at = models.DateTimeField()
+    is_deleted = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "notification_broadcasts"
+        indexes = [models.Index(fields=["store", "created_at"], name="notif_bcast_store_at")]
+''',
     "categories": '''
 
 class CategoryAttribute(models.Model):
@@ -184,6 +206,12 @@ class CategoryAttribute(models.Model):
         db_table = "category_attributes"
         constraints = [models.UniqueConstraint(fields=["category", "attribute"], name="uniq_category_attribute")]
 ''',
+}
+
+# Indexes the legacy database did not have, by table: (fields, name). The inbox reads a shopper's rows by
+# (user, language, not deleted, unread, newest): without this index every bell badge scans the user's whole history.
+EXTRA_INDEXES: dict[str, list[tuple[list[str], str]]] = {
+    "notifications": [(["user", "language", "is_deleted", "read", "created_at"], "notif_user_lang_del_read_at")],
 }
 
 # The one user table for every kind of user (admin, vendor, staff, sub-admin, customer).

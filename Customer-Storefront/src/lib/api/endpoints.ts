@@ -32,7 +32,16 @@ export const ENDPOINTS = {
   },
 
   notifications: {
-    list: 'get-notifications',
+    /** GET { limit, page, sortby } -> records + unread_count for the signed-in user. */
+    list: 'notification/list',
+    /** POST { notification_id } */
+    markRead: 'notification/mark-read',
+    /** POST {} */
+    markAllRead: 'notification/mark-all-read',
+    /** POST { notification_id, is_deleted: true } deletes one. */
+    update: 'notification/update',
+    /** POST {} -> { ticket, expires_in }: one-time ticket for the live socket. */
+    socketTicket: 'notification/socket-ticket',
   },
 
   common: {

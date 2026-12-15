@@ -9,7 +9,8 @@ const walk = (dir) => {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) walk(path);
-    else if (/\.tsx?$/.test(name)) {
+    // Test files hold fixtures, not UI text.
+    else if (/\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)) {
       const source = readFileSync(path, 'utf8');
       // Long-form content that carries its own translations (e.g. the vendor agreement).
       if (source.includes('@i18n-self-translated')) continue;

@@ -55,8 +55,9 @@ describe("every signed-in page is closed by default", () => {
     const adminOnly = MENU.flatMap((m) => m.subItems ?? [])
       .filter((s) => s.visibleFor && !s.visibleFor.includes("staff"))
       .flatMap((s) => [s.link, s.sublink].filter((x): x is string => Boolean(x)));
-    // The Sub Admin menu entry is switched off for now, so its pages are open to an admin only.
-    const off = ["/subadmin"];
+    // The Sub Admin menu entry is switched off for now, and the old Product Attribute pages have no menu entry (the
+    // "Packing" group took their place), so their pages are open to an admin only.
+    const off = ["/subadmin", "/attribute"];
     const unexplained = closed.filter(
       (p) => ![...adminOnly, ...off].some((a) => p === a || p.startsWith(`${a}/`)),
     );

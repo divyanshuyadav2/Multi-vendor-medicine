@@ -6,21 +6,21 @@ import { useSession } from '@/features/auth/session-provider';
 import type { AppNotification } from '../api';
 import { useNotifications } from '../hooks';
 import { usePushSettings } from '../push';
+import { isInternalPath } from '../links';
 
-/** How often new notifications are checked for while push notifications are on. */
-const POLL_MS = 60_000;
-
-const notificationKey = (item: AppNotification) => String(item.id ?? `${item.created_at}|${item.message}`);
+const notificationKey = (item: AppNotification) => String(item.id);
 
 /**
  * Shows new, unread notifications as browser notifications while the site is
  * open, when "Push Notifications" is on in Settings. Renders nothing.
+ * New items reach the shared list cache through the live socket (or the
+ * fallback polling) run by useLiveNotifications in the header bell.
  */
 export function PushNotifier() {
   const { session } = useSession();
   const router = useRouter();
   const { enabled } = usePushSettings(session?.userId);
-  const { data } = useNotifications({ refetchInterval: enabled ? POLL_MS : false });
+  const { data } = useNotifications();
   /** Notifications already on screen or already shown; null until the first list arrives. */
   const seen = useRef<Set<string> | null>(null);
 
@@ -45,7 +45,7 @@ export function PushNotifier() {
         });
         popup.onclick = () => {
           window.focus();
-          if (item.link?.startsWith('/')) router.push(item.link);
+          if (item.link && isInternalPath(item.link)) router.push(item.link);
           popup.close();
         };
       } catch {

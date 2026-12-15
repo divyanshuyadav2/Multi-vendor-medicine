@@ -154,6 +154,9 @@ ASGI_APPLICATION = "config.asgi.application"
 # memory for one development process. Origins allowed to open the socket: the admin address, e.g. https://admin.pantheia.com.
 # Closed unless listed: with no list, only development (DEBUG) allows any origin, so a forgotten setting never opens it.
 CHAT_WS_ALLOWED_ORIGINS = env.list("CHAT_WS_ALLOWED_ORIGINS", default=["*"] if DEBUG else [])
+# The shoppers' notification socket (ws/notifications/) is opened by the storefront, a different host from the admin:
+# its own list, e.g. https://curemedz.in,https://www.curemedz.in. Closed unless listed, like the chat's.
+SHOPPER_WS_ALLOWED_ORIGINS = env.list("SHOPPER_WS_ALLOWED_ORIGINS", default=["*"] if DEBUG else [])
 _channel_redis = env("CHANNEL_REDIS_URL", default="")
 CHANNEL_LAYERS = {
     # protocol 2: an older Redis server (before 6) refuses the newer protocol ("unknown command HELLO")
@@ -210,6 +213,7 @@ REST_FRAMEWORK = {
         "vendor-upload": "220/hour",  # several required documents, each sometimes redone after a mistake
         "checkout": "900/hour",  # the checkout page, payment preview and promo code of a signed-in shopper
         "order": "30/hour",  # placing an order (a charge): a stolen card cannot be tried hundreds of times
+        "shopper-socket": "20/min",  # one-time tickets for the notification socket (one per connection)
     },
     # How many reverse proxies sit in front of Django. 0 = trust REMOTE_ADDR only. A wrong (too big) number lets a
     # caller choose their own IP with an `X-Forwarded-For` header and walk around every rate limit. Set it in .env.

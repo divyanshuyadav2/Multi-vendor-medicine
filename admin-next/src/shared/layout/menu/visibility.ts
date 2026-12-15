@@ -52,7 +52,9 @@ function forRestrictedUser(menu: readonly MenuItem[], viewer: MenuViewer): MenuI
 }
 
 function canSeeSubItem(sub: MenuItem, entry: ModulePermission, viewer: MenuViewer): boolean {
-  const granted = entry.permission?.some((a) => a.name === sub.permission && a.is_checked) ?? false;
+  const holds = (action: string | undefined) =>
+    entry.permission?.some((a) => a.name === action && a.is_checked) ?? false;
+  const granted = holds(sub.permission) && (sub.alsoRequires ?? []).every(holds);
   if (!granted) return false;
   if (
     (sub.label === "Vendors List" || sub.label === "Retailers List") &&
