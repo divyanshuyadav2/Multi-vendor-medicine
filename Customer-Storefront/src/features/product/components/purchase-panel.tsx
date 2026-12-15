@@ -257,7 +257,7 @@ export function PurchasePanel({ product, variantId, groups, selected, onSelect, 
         onClick={() => submit('cart')}
         disabled={blocked || pending !== null}
         aria-busy={pending === 'cart'}
-        className={cn(pill, 'mb-2 bg-[#f0a500] p-2.5 text-[14px] text-[#111] hover:enabled:bg-[#e09400]')}
+        className={cn(pill, 'mb-2 bg-logo-green-button p-2.5 text-[14px] text-white hover:enabled:bg-logo-green-dark')}
       >
         {t('Add to Cart')}
       </button>
@@ -266,7 +266,7 @@ export function PurchasePanel({ product, variantId, groups, selected, onSelect, 
         onClick={() => submit('buy')}
         disabled={blocked || pending !== null}
         aria-busy={pending === 'buy'}
-        className={cn(pill, 'mb-2 bg-[#ffd814] p-2.5 text-[14px] text-[#111] hover:enabled:bg-[#f0c800]')}
+        className={cn(pill, 'mb-2 bg-logo-navy p-2.5 text-[14px] text-white hover:enabled:bg-logo-navy-light')}
       >
         {t('Buy Now')}
       </button>
@@ -274,7 +274,7 @@ export function PurchasePanel({ product, variantId, groups, selected, onSelect, 
         type="button"
         onClick={onLists}
         disabled={blocked}
-        className={cn(pill, 'border border-[#0b1a33] bg-white p-[9px] text-[13.5px] text-[#0b1a33] hover:enabled:bg-[#eef1f6]')}
+        className={cn(pill, 'border border-logo-navy bg-white p-[9px] text-[13.5px] text-logo-navy hover:enabled:bg-[#eef3f9]')}
       >
         <span aria-hidden>&#9825;</span> {t('Add to Lists')}
       </button>
@@ -319,10 +319,12 @@ export function PurchasePanel({ product, variantId, groups, selected, onSelect, 
 
         <div className="mt-2.5 border-b border-[#e2e2e2] pb-2.5">
           <ul>
-            <li className="text-[15px] text-[#787878]">
-              <strong>{t('List Price')}:</strong>
-              <span className="ml-[5px] text-[19px] font-bold line-through">{formatPrice(price.list)}</span>
-            </li>
+            {price.discounted && (
+              <li className="text-[15px] text-[#787878]">
+                <strong>{t('List Price')}:</strong>
+                <span className="ml-[5px] text-[19px] font-bold line-through">{formatPrice(price.list)}</span>
+              </li>
+            )}
             <li className="text-[15px] text-[#787878]">
               <strong>{t('Price')}:</strong>
               <span className="ml-[5px] text-[19px] font-bold text-[#c00000]">{formatPrice(price.sale)}</span>
@@ -385,9 +387,11 @@ export function PurchasePanel({ product, variantId, groups, selected, onSelect, 
                         </span>
                         {tax}
                       </span>
-                      <span className="mb-[5px] block pb-[15px] text-[11.5px] leading-[22px] text-[#888]">
-                        <s>{formatPrice(price.list)}</s>
-                      </span>
+                      {recurringPrice < price.list && (
+                        <span className="mb-[5px] block pb-[15px] text-[11.5px] leading-[22px] text-[#888]">
+                          <s>{formatPrice(price.list)}</s>
+                        </span>
+                      )}
                       <ul className="mt-[5px]">
                         {[
                           `${formatDiscount(offer.firstOrder)} ${t('off the first purchase or lowest price')}`,
@@ -461,7 +465,7 @@ export function PurchasePanel({ product, variantId, groups, selected, onSelect, 
           onClick={() => submit('cart')}
           disabled={blocked || pending !== null}
           aria-busy={pending === 'cart'}
-          className={cn(pill, 'w-auto shrink-0 bg-[#f0a500] px-4 py-2.5 text-[13px] text-[#111]')}
+          className={cn(pill, 'w-auto shrink-0 bg-logo-green-button px-4 py-2.5 text-[13px] text-white')}
         >
           {t('Add to Cart')}
         </button>
@@ -470,7 +474,7 @@ export function PurchasePanel({ product, variantId, groups, selected, onSelect, 
           onClick={() => submit('buy')}
           disabled={blocked || pending !== null}
           aria-busy={pending === 'buy'}
-          className={cn(pill, 'w-auto shrink-0 bg-[#ffd814] px-4 py-2.5 text-[13px] text-[#111]')}
+          className={cn(pill, 'w-auto shrink-0 bg-logo-navy px-4 py-2.5 text-[13px] text-white')}
         >
           {t('Buy Now')}
         </button>

@@ -12,6 +12,14 @@
   --color-brand-focus: #007c74;
   --color-brand-blue: #006a63;
 
+  /* CureMedz logo: navy "Cure", green "Medz". Button green is a shade
+     darker than the logo so white text keeps AA contrast. */
+  --color-logo-navy: #042551;
+  --color-logo-navy-light: #0b3a78;
+  --color-logo-green: #089a73;
+  --color-logo-green-button: #07825f;
+  --color-logo-green-dark: #066a4e;
+
   /* Storefront chrome */
   --color-header: #005751;
   --color-category-bar: #006a63;
