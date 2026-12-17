@@ -223,11 +223,11 @@ export function ProductDetailsStep() {
       <Field label="Discount (Optional)" error={discountError ?? undefined}>
         <Input type="number" min="0" step="any" placeholder="Discount" {...register("discount")} />
       </Field>
-      <Field label="Quantity" required error={errors.quantity?.message}>
-        <Input type="number" min="1" placeholder="Quantity" {...register("quantity")} />
+      <Field label="Minimum Order Quantity" required error={errors.quantity?.message}>
+        <Input type="number" min="1" placeholder="Smallest quantity a customer can order" {...register("quantity")} />
       </Field>
-      <Field label="Total Quantity" required error={errors.total_quantity?.message}>
-        <Input type="number" min="1" placeholder="Total Quantity" {...register("total_quantity")} />
+      <Field label="Total Stock" required error={errors.total_quantity?.message}>
+        <Input type="number" min="1" placeholder="Units in stock" {...register("total_quantity")} />
       </Field>
       <Field label="Meta Title" required error={errors.meta_title?.message}>
         <Input placeholder="Meta Title" {...register("meta_title")} />

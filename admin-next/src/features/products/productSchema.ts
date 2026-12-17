@@ -33,7 +33,7 @@ export const productSchema = z.object({
   keywords: z.string().trim(), // comma separated
   discount_type: z.string(),
   discount: z.string().trim(),
-  quantity: positive("Quantity"),
+  quantity: positive("Minimum order quantity"), // the storefront's smallest order, not the stock
   total_quantity: positive("Total quantity"),
   meta_title: z.string().trim().min(1, "Meta title is required"),
   meta_description: z.string().trim().min(1, "Meta description is required"),
@@ -94,7 +94,7 @@ export const EMPTY_PRODUCT: ProductFormValues = {
   keywords: "",
   discount_type: "",
   discount: "",
-  quantity: "",
+  quantity: "1",
   total_quantity: "",
   meta_title: "",
   meta_description: "",

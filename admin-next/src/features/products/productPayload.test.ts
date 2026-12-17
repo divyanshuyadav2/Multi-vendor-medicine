@@ -47,7 +47,7 @@ describe("buildProductPayload", () => {
     const p = buildProductPayload({ ...EMPTY_PRODUCT, store_id: "3", product_name: "Draft" }, {});
     expect(p).toMatchObject({
       category_id: "",
-      quantity: "",
+      quantity: 1, // a new product starts with a minimum order of 1
       total_quantity: "",
       discount: "",
       featured_image_name: "",

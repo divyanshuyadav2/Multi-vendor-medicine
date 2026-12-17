@@ -131,13 +131,13 @@ export function useCartActions() {
   const queryClient = useQueryClient();
   const onSuccess = () => queryClient.invalidateQueries({ queryKey: cartKeys.all });
   return {
-    remove: useMutation({ mutationFn: (cartId: number) => cartApi.remove(cartId), onSuccess }),
+    remove: useMutation({ mutationFn: (cartId: number) => cartApi.remove(owner(), cartId), onSuccess }),
     updateQuantity: useMutation({
-      mutationFn: (vars: { cartId: number; quantity: number; productId: number }) => cartApi.updateQuantity(vars.cartId, vars.quantity, vars.productId),
+      mutationFn: (vars: { cartId: number; quantity: number; productId: number }) => cartApi.updateQuantity(owner(), vars.cartId, vars.quantity, vars.productId),
       onSuccess,
     }),
     setInCheckout: useMutation({
-      mutationFn: (vars: { cartItemId: number; checkout: boolean }) => cartApi.setInCheckout(vars.cartItemId, vars.checkout),
+      mutationFn: (vars: { cartItemId: number; checkout: boolean }) => cartApi.setInCheckout(owner(), vars.cartItemId, vars.checkout),
       onSuccess,
     }),
     moveToSaveForLater: useMutation({ mutationFn: (cartId: number) => cartApi.moveToSaveForLater(owner(), cartId), onSuccess }),

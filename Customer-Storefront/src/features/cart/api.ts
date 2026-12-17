@@ -110,13 +110,14 @@ export const cartApi = {
     };
   },
 
-  remove: (cartId: number) => api.delete(`${ENDPOINTS.cart.deleteItem}${cartId}`),
+  /** A guest has no token: the guest cart id names the owner (the API reads it from the query string). */
+  remove: (owner: CartOwner, cartId: number) => api.delete(`${ENDPOINTS.cart.deleteItem}${cartId}`, owner.unique_id ? { unique_id: owner.unique_id } : undefined),
 
-  updateQuantity: (cartId: number, quantity: number, productId: number) =>
-    api.post(ENDPOINTS.cart.updateQuantity, { cart_item_id: cartId, quantity, product_id: productId }),
+  updateQuantity: (owner: CartOwner, cartId: number, quantity: number, productId: number) =>
+    api.post(ENDPOINTS.cart.updateQuantity, { ...owner, cart_item_id: cartId, quantity, product_id: productId }),
 
   /** Include or exclude a line from checkout. */
-  setInCheckout: (cartItemId: number, checkout: boolean) => api.post(ENDPOINTS.cart.updateItem, { cart_item_id: cartItemId, checkout }),
+  setInCheckout: (owner: CartOwner, cartItemId: number, checkout: boolean) => api.post(ENDPOINTS.cart.updateItem, { ...owner, cart_item_id: cartItemId, checkout }),
 
   saveForLater: async (owner: CartOwner, location: { lat: number; lng: number }) => {
     const response = await api.post<ApiResponse & { records?: unknown; save_for_later?: unknown; cart?: unknown }>(ENDPOINTS.cart.saveForLater, {

@@ -33,7 +33,7 @@ describe("productSchema", () => {
   it("needs a price and quantities of at least 1", () => {
     const result = productSchema.safeParse({ ...valid, price: "0", quantity: "0" });
     expect(result.error!.issues.map((i) => i.message)).toEqual(
-      expect.arrayContaining(["Price must be at least 1", "Quantity must be at least 1"]),
+      expect.arrayContaining(["Price must be at least 1", "Minimum order quantity must be at least 1"]),
     );
   });
   it("limits the description to 2000 characters", () => {
