@@ -91,7 +91,10 @@ export function MapPinPicker({
         ) => {
           pin.setPosition(position);
           const finish = (
-            r: google.maps.GeocoderResult | google.maps.places.PlaceResult | undefined,
+            r:
+              | Pick<google.maps.GeocoderResult, "formatted_address" | "address_components">
+              | google.maps.places.PlaceResult
+              | undefined,
           ) =>
             handlers.current.onPick({
               address: r?.formatted_address ?? "",
@@ -100,7 +103,19 @@ export function MapPinPicker({
               parts: parsePlace((r?.address_components as never) ?? []),
             });
           if (result?.address_components) return finish(result);
-          void geocoder.geocode({ location: position }).then(({ results }) => finish(results[0]));
+          void geocoder
+            .geocode({ location: position })
+            .then(({ results }) =>
+              finish(
+                results[0] && {
+                  formatted_address: results[0].formatted_address,
+                  // The first answer is often just a road or a plus code: read every part from all the answers,
+                  // the most exact one first, so the city and area are found when any answer has them.
+                  address_components: results.flatMap((r) => r.address_components),
+                },
+              ),
+            )
+            .catch(() => finish(undefined)); // no address there (sea, desert): the pin still moves
         };
 
         const search = new maps.places.Autocomplete(field, {

@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { Loader } from "@/shared/ui/Loader";
+import { FreshOnVisit } from "./FreshOnVisit";
 
 async function Resolved<P>({
   params,
@@ -8,7 +9,7 @@ async function Resolved<P>({
   params: Promise<P>;
   children: (params: P) => ReactNode;
 }) {
-  return children(await params);
+  return <FreshOnVisit>{children(await params)}</FreshOnVisit>;
 }
 
 /**

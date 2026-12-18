@@ -60,9 +60,14 @@ function PinLocation({
     set("latitude", String(place.latitude));
     set("longitude", String(place.longitude));
     const { parts } = place;
+    // These come from the pin, so a new pin replaces them (an old state or city would no longer fit the place), and one
+    // the map cannot name is left empty to be chosen. Address Line 2 is also typed by hand: a typed line stays unless
+    // the map has an area to put there.
     const state = matchName(states ?? [], parts.province);
-    if (state) set("state_id", String(state.id));
-    if (parts.city || parts.district) set("city", parts.city || parts.district);
+    set("state_id", state ? String(state.id) : "");
+    set("city", parts.city);
+    const area = [parts.neighborhood, parts.postalCode].filter(Boolean).join(" - ");
+    if (area) set("address_2", area);
   }
 
   return (

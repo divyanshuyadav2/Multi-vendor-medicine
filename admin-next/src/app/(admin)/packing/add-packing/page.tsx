@@ -1,5 +1,10 @@
 import { TaxonomyListPage } from "@/features/medicine/TaxonomyListPage";
+import { FreshOnVisit } from "@/shared/routing/FreshOnVisit";
 
 export default function AddPackingRoute() {
-  return <TaxonomyListPage kind="packing" startAdding />;
+  return (
+    <FreshOnVisit>
+      <TaxonomyListPage kind="packing" startAdding />
+    </FreshOnVisit>
+  );
 }

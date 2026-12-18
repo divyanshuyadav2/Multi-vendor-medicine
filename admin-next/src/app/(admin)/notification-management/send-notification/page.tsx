@@ -1,5 +1,10 @@
 import { SendNotificationPage } from "@/features/notifications/SendNotificationPage";
+import { FreshOnVisit } from "@/shared/routing/FreshOnVisit";
 
 export default function Page() {
-  return <SendNotificationPage />;
+  return (
+    <FreshOnVisit>
+      <SendNotificationPage />
+    </FreshOnVisit>
+  );
 }

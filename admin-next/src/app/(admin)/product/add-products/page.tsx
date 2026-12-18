@@ -1,5 +1,10 @@
 import { ProductForm } from "@/features/products/ProductForm";
+import { FreshOnVisit } from "@/shared/routing/FreshOnVisit";
 
 export default function Page() {
-  return <ProductForm />;
+  return (
+    <FreshOnVisit>
+      <ProductForm />
+    </FreshOnVisit>
+  );
 }

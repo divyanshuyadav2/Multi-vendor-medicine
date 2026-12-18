@@ -19,9 +19,32 @@ describe("parsePlace", () => {
       province: "Kerala",
       district: "Ernakulam",
       city: "Kochi",
+      neighborhood: "Ernakulam",
       postalCode: "682011",
       country: "India",
     });
+  });
+
+  it("finds the city and the area where Google has no locality", () => {
+    const parts = parsePlace([
+      { long_name: "Andheri West", types: ["sublocality_level_1", "sublocality"] },
+      { long_name: "Mumbai Suburban", types: ["administrative_area_level_2"] },
+      { long_name: "Maharashtra", types: ["administrative_area_level_1"] },
+    ]);
+    expect(parts).toMatchObject({ city: "Mumbai Suburban", neighborhood: "Andheri West" });
+    expect(parsePlace([{ long_name: "Pune", types: ["administrative_area_level_3"] }]).city).toBe(
+      "Pune",
+    );
+  });
+
+  it("takes each part from the most exact of several answers", () => {
+    // what the map pin gives: a road answer first, then the answers that know the city
+    const answers = [
+      { long_name: "NH 48", types: ["route"] },
+      { long_name: "Gurugram", types: ["locality"] },
+      { long_name: "Haryana", types: ["administrative_area_level_1"] },
+    ];
+    expect(parsePlace(answers)).toMatchObject({ street: "NH 48", city: "Gurugram" });
   });
 
   it("gives empty parts for a place with no address", () => {
@@ -46,11 +69,17 @@ describe("matchName", () => {
   });
   it("accepts a spelling that differs by a letter or two, but never guesses between two", () => {
     expect(matchName(states, "Keralam")).toEqual({ name: "Kerala" });
-    expect(matchName(states, "Orissa")).toBeUndefined(); // too different to trust
+    expect(matchName(states, "Tamilnaduu Kerala")).toBeUndefined(); // too different to trust
     expect(matchName([{ name: "Madhya" }, { name: "Madhyas" }], "Madhya ")).toEqual({
       name: "Madhya",
     });
     expect(matchName([{ name: "Goaxyz" }, { name: "Goaxyzab" }], "Goaxyza")).toBeUndefined(); // two near matches
+  });
+  it("knows the other names of a few states", () => {
+    const list = [{ name: "Delhi" }, { name: "Odisha" }, { name: "Puducherry" }];
+    expect(matchName(list, "National Capital Territory of Delhi")).toEqual({ name: "Delhi" });
+    expect(matchName(list, "Orissa")).toEqual({ name: "Odisha" });
+    expect(matchName(list, "Pondicherry")).toEqual({ name: "Puducherry" });
   });
   it("does not guess when nothing matches", () => {
     expect(matchName(states, "Uttar Pradesh")).toBeUndefined();

@@ -1,5 +1,10 @@
 import { PromoCodeForm } from "@/features/promocode/PromoCodeForm";
+import { FreshOnVisit } from "@/shared/routing/FreshOnVisit";
 
 export default function Page() {
-  return <PromoCodeForm />;
+  return (
+    <FreshOnVisit>
+      <PromoCodeForm />
+    </FreshOnVisit>
+  );
 }

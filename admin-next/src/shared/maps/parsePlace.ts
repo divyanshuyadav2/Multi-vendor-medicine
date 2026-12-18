@@ -6,8 +6,10 @@ export interface PlaceParts {
   province: string;
   /** District (`administrative_area_level_2`). */
   district: string;
-  /** City or town (`locality`). */
+  /** City or town (`locality`; where Google has none, the next larger area it does name). */
   city: string;
+  /** The area inside the city: neighbourhood or sublocality ("Andheri West"). */
+  neighborhood: string;
   postalCode: string;
   country: string;
 }
@@ -30,11 +32,35 @@ export function parsePlace(components: readonly Component[] = []): PlaceParts {
     street: [name("street_number"), name("route")].filter(Boolean).join(" "),
     province: name("administrative_area_level_1"),
     district: name("administrative_area_level_2"),
-    city: name("locality", "postal_town"),
+    // Many Indian places have no `locality`: Google names the town as a level 3 area, or only the district.
+    city: name(
+      "locality",
+      "postal_town",
+      "administrative_area_level_3",
+      "administrative_area_level_2",
+    ),
+    neighborhood: name(
+      "sublocality_level_1",
+      "sublocality",
+      "neighborhood",
+      "sublocality_level_2",
+      "administrative_area_level_4",
+    ),
     postalCode: name("postal_code"),
     country: name("country"),
   };
 }
+
+/** Other names Google (or older maps) use for a state, by their plain spelling, and the name our list has. */
+const STATE_ALIASES: Record<string, string> = {
+  "national capital territory delhi": "Delhi",
+  "nct delhi": "Delhi",
+  "new delhi": "Delhi",
+  orissa: "Odisha",
+  pondicherry: "Puducherry",
+  uttaranchal: "Uttarakhand",
+  "andaman nicobar islands": "Andaman and Nicobar Islands",
+};
 
 const plain = (text: string) =>
   text
@@ -54,7 +80,8 @@ export function matchName<T extends { name: string }>(
   options: readonly T[],
   wanted: string,
 ): T | undefined {
-  const target = plain(wanted);
+  const spelled = plain(wanted);
+  const target = plain(STATE_ALIASES[spelled] ?? wanted);
   if (!target) return undefined;
   const exact = options.find((o) => plain(o.name) === target);
   if (exact) return exact;
