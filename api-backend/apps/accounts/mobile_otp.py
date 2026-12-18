@@ -16,7 +16,6 @@ number it was given, without a limit. Here:
 
 import hashlib
 import hmac
-import secrets
 from datetime import timedelta
 
 from django.conf import settings
@@ -26,6 +25,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.common.attempts import bump
+from apps.common.otp import new_code
 from apps.notifications.sms import normalise, send_sms
 from apps.vendors.models import UserBusinessDetail
 
@@ -78,7 +78,7 @@ def send_code(*, target: User, calling_code: str, mobile: str, language: str = "
         raise MobileOtpError("The mobile is not valid.")
     if bump(f"mobile-otp-sends:{target.pk}", 3600) > MAX_SENDS_PER_HOUR:
         raise MobileOtpError("Too many codes were requested. Please try again later.")
-    code = f"{secrets.randbelow(900000) + 100000}"
+    code = new_code()
     now = timezone.now()
     with transaction.atomic():
         row = (

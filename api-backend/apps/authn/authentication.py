@@ -9,6 +9,16 @@ def account_is_active(user) -> bool:
     return user.status in ((1, 2) if user.user_type == "vendor" else (1,))
 
 
+WAITING_FOR_APPROVAL = "Your application is waiting for approval. You can sign in once it is approved."
+
+
+def waiting_for_approval(user) -> bool:
+    """A retailer whose application was submitted and not yet approved. It cannot sign in:
+    it corrects the application through the link an administrator mails, and signs in once approved.
+    A draft (not submitted yet) may still sign in to finish filling the form in."""
+    return user.user_type == "vendor" and user.status == 1 and user.vendor_application_status == "1"
+
+
 class BearerTokenAuthentication(authentication.BaseAuthentication):
     """`Authorization: Bearer <token>`, the same header the Laravel API used."""
 

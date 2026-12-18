@@ -30,6 +30,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.catalog.models import Product, ProductDescription, ProductVariant
+from apps.common.otp import fixed_code
 from apps.configuration.models import GeneralSetting
 from apps.locations.models import Language
 from apps.notifications.models import Notification
@@ -67,6 +68,8 @@ class Outcome:
 
 
 def _pickup_code() -> str:
+    if fixed_code():  # a test site: one code for every order, so the "unused code" search below cannot apply
+        return fixed_code()
     for _ in range(30):
         code = f"{secrets.randbelow(10**6):06d}"
         if not Order.objects.filter(pickup_otp=code, pickup_otp_verified_at__isnull=True).exists():

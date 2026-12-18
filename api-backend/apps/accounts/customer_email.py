@@ -7,7 +7,6 @@ keyed hash of the customer, the new address and the code, valid 15 minutes, and 
 
 import hashlib
 import hmac
-import secrets
 from datetime import timedelta
 
 from django.conf import settings
@@ -18,6 +17,7 @@ from django.utils import timezone
 from apps.authn.models import AccessToken
 from apps.common import branded_mail as mail
 from apps.common.attempts import bump
+from apps.common.otp import new_code
 
 from .customer_scopes import customers_visible_to
 from .models import User, UserToken
@@ -132,7 +132,7 @@ def check_available(customer: User, email: str) -> None:
 
 def send_code(customer: User, email: str, language: str = "en") -> None:
     """Mails a new code to the new address. An older code stops working."""
-    code = f"{secrets.randbelow(900000) + 100000}"
+    code = new_code()
     now = timezone.now()
     with transaction.atomic():
         UserToken.objects.filter(user=customer, token_type=TOKEN_TYPE).delete()

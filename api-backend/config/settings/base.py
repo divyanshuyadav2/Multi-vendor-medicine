@@ -5,6 +5,7 @@ from pathlib import Path
 
 import environ
 from corsheaders.defaults import default_headers
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -238,6 +239,13 @@ RESET_TOKEN_OPTIONAL = env.bool("RESET_TOKEN_OPTIONAL", default=False)
 # guest cart). True = accept that again, for guest carts only, by cart number. False = the unique_id is required (safe;
 # the page must send it: one field on two calls). Leave False once the storefront sends it.
 GUEST_CART_BY_NUMBER = env.bool("GUEST_CART_BY_NUMBER", default=False)
+
+# TEST SITES ONLY. With no mail or SMS service, set a number here (for example 123456) and every one-time code
+# (sign-up, password reset, e-mail change, phone proof, pick-up) is that number. Empty = random codes, as normal.
+# Anyone who knows the number passes every code check: never set it on a site with real customers.
+FIXED_OTP = env("FIXED_OTP", default="").strip()
+if FIXED_OTP and not (FIXED_OTP.isascii() and FIXED_OTP.isdigit() and 4 <= len(FIXED_OTP) <= 8):
+    raise ImproperlyConfigured("FIXED_OTP must be 4 to 8 digits.")
 
 # Text messages (OTP). Console gateway logs only; set the Twilio values in .env and SMS_GATEWAY in production.
 SMS_GATEWAY = env("SMS_GATEWAY", default="apps.notifications.sms.ConsoleSmsGateway")

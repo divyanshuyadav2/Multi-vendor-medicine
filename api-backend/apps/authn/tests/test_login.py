@@ -201,3 +201,15 @@ def test_me_gives_the_permissions_of_the_role_as_it_is_now_and_refuses_customers
     customer = User.objects.create(email="c@e.com", user_type="user", status=1, country_id=1)
     assert client.get("/api/v1/me", HTTP_AUTHORIZATION=f"Bearer {issue_token(customer)[0]}").status_code == 403
     assert client.get("/api/v1/me").status_code == 401
+
+
+def test_a_retailer_whose_application_awaits_approval_cannot_sign_in_until_it_is_approved(client, india):
+    make_user("panel@example.com", user_type="vendor", status=1, vendor_application_status="1")
+    body = client.post("/api/v1/login", {"email": "panel@example.com", "password": "Secret#123"}, format="json").json()
+    assert body["status"] is False and "waiting for approval" in body["message"]
+
+    # a draft (not submitted yet) may still sign in to finish the form; once approved it signs in as usual
+    for application, status in (("0", 1), ("1", 2)):
+        User.objects.filter(email="panel@example.com").update(vendor_application_status=application, status=status)
+        reply = client.post("/api/v1/login", {"email": "panel@example.com", "password": "Secret#123"}, format="json")
+        assert reply.json()["status"] is True

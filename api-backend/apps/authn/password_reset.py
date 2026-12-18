@@ -22,6 +22,7 @@ from django.utils import timezone
 from apps.accounts.models import User, UserToken
 from apps.common import branded_mail as mail
 from apps.common.attempts import bump
+from apps.common.otp import new_code
 
 from .models import AccessToken
 
@@ -227,7 +228,7 @@ def request_code(email: str, language: str = "en", purpose: str = "reset") -> st
         # one code a minute per account: otherwise anyone can keep killing a pending code, mail-bomb an inbox, or
         # take four fresh guesses at every new code
         raise ResetError("Please wait a minute before asking for another code.")
-    code = f"{secrets.randbelow(900000) + 100000}"
+    code = new_code()
     UserToken.objects.filter(user=user, token_type=TOKEN_TYPE).delete()
     now = timezone.now()
     UserToken.objects.create(

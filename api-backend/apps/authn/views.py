@@ -10,7 +10,7 @@ from user_agents import parse as parse_user_agent
 from apps.accounts.models import User, UserAgentInfo, UserDevice
 from apps.common.api import fail, ok
 
-from .authentication import account_is_active
+from .authentication import WAITING_FOR_APPROVAL, account_is_active, waiting_for_approval
 from .payload import login_payload, role_permissions
 from .policy import AUTHENTICATED, PANEL_USER, PUBLIC
 from .tokens import issue_token
@@ -59,6 +59,8 @@ class LoginView(APIView):
             return fail("Account is inactive or deleted. Please contact support.")
         if not user.check_password(password):
             return fail(BAD_LOGIN)
+        if waiting_for_approval(user):
+            return fail(WAITING_FOR_APPROVAL)
         if not account_is_active(user):
             return fail("Account isn't active. Please contact support.")
 
