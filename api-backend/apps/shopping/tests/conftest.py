@@ -49,7 +49,7 @@ def make_product(world, seller, store, name="Blue Shirt", price="100", **fields)
     values = {
         "price": price,
         "special_price": float(price),
-        "quantity": 5,
+        "quantity": 1,  # the minimum order quantity
         "total_quantity": 50,
         "status": True,
         **fields,

@@ -20,6 +20,7 @@ import {
 } from "./formApi";
 import {
   discountProblem,
+  minimumProblem,
   isPercent,
   PRODUCT_CODE_TYPES,
   type ProductFormValues,
@@ -59,6 +60,7 @@ export function ProductDetailsStep() {
     control,
     name: ["price", "discount", "discount_type"],
   });
+  const [minimum, stock] = useWatch({ control, name: ["quantity", "total_quantity"] });
   const typeName = discounts.data?.find((d) => String(d.id) === discountType)?.discount_type;
   const discountError = discountProblem({
     discount,
@@ -223,7 +225,11 @@ export function ProductDetailsStep() {
       <Field label="Discount (Optional)" error={discountError ?? undefined}>
         <Input type="number" min="0" step="any" placeholder="Discount" {...register("discount")} />
       </Field>
-      <Field label="Minimum Order Quantity" required error={errors.quantity?.message}>
+      <Field
+        label="Minimum Order Quantity"
+        required
+        error={errors.quantity?.message ?? minimumProblem(minimum, stock) ?? undefined}
+      >
         <Input type="number" min="1" placeholder="Smallest quantity a customer can order" {...register("quantity")} />
       </Field>
       <Field label="Total Stock" required error={errors.total_quantity?.message}>

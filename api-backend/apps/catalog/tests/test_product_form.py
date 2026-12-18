@@ -109,6 +109,10 @@ def test_create_stores_everything(shop):
         ({"price": "abc"}, "The price must be a number."),
         ({"price": "-1"}, "The price must be at least 0."),
         ({"quantity": "x"}, "The quantity must be a whole number."),
+        (
+            {"quantity": 10, "total_quantity": 5},
+            "The minimum order quantity cannot be more than the total stock.",
+        ),
         ({"store_id": 999}, "The selected store was not found."),
         ({"category_id": 999}, "The selected category was not found."),
         (

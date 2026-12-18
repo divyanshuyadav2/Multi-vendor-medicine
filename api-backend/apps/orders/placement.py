@@ -268,7 +268,7 @@ def _lock_and_check_stock(lines: list[dict]) -> dict[int, Product]:
             raise PlacementError("Product is out of stock")
     for product_id, quantity in wanted_products.items():
         product = products[product_id]
-        left = product.total_quantity or product.quantity  # the same rule as the cart page's "In stock" label
+        left = product.total_quantity  # the stock; `quantity` is the minimum order and says nothing about it
         if left is not None and quantity > left:
             raise PlacementError("Product is out of stock")
     return products

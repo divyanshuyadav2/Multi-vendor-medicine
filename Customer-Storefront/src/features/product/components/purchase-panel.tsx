@@ -173,9 +173,11 @@ export function PurchasePanel({ product, variantId, groups, selected, onSelect, 
   const savedSelection = useRecurringStore((state) => state.selections[product.product_id]);
 
   const price = productPrice(product);
-  const stock = stockState(product.status, product.total_quantity);
-  const blocked = stock.kind === 'unavailable' || stock.kind === 'out';
   const limits = quantityLimits(product, product.total_quantity);
+  // A minimum order bigger than the whole stock can never be placed: show it as sold out.
+  const shortOfMinimum = Number(product.total_quantity ?? 0) > 0 && limits.min > Number(product.total_quantity);
+  const stock = shortOfMinimum ? ({ kind: 'out' } as const) : stockState(product.status, product.total_quantity);
+  const blocked = stock.kind === 'unavailable' || stock.kind === 'out';
   const [quantity, setQuantity] = useState(limits.min);
   const [missing, setMissing] = useState<number[]>([]);
   const [pending, setPending] = useState<'cart' | 'buy' | null>(null);

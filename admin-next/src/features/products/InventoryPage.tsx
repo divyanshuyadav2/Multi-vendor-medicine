@@ -227,7 +227,7 @@ export function InventoryPage({ productId }: { productId: number }) {
                   <th className="py-2 pr-3">SKU *</th>
                   <th className="py-2 pr-3">MRP (₹)</th>
                   <th className="py-2 pr-3">Price (₹) *</th>
-                  <th className="py-2 pr-3">Qty *</th>
+                  <th className="py-2 pr-3">Stock Qty *</th>
                   <th className="py-2 pr-3">Active</th>
                   <th className="py-2 text-right">Remove</th>
                 </tr>

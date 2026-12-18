@@ -71,7 +71,7 @@ def test_needs_a_token_and_a_card(world, seller, shop):
 def test_a_paid_order_charges_the_server_total_and_records_everything(
     world, seller, shop, django_capture_on_commit_callbacks
 ):
-    product = make_product(world, seller, shop, price="100", tax_on_product=10, quantity=5, total_quantity=50)
+    product = make_product(world, seller, shop, price="100", tax_on_product=10, quantity=1, total_quantity=50)
     me = shopper()
     client = fill(me, product, 2)
     home = address_of(me)
@@ -93,7 +93,7 @@ def test_a_paid_order_charges_the_server_total_and_records_everything(
     assert (item.quantity, item.price, item.status, len(item.custom_order_item_id)) == (2, 200, "ordered", 14)
     assert OrderItemDetail.objects.get(order_item=item).amount == 100
     product.refresh_from_db()
-    assert product.total_quantity == 48 and product.quantity == 3
+    assert product.total_quantity == 48 and product.quantity == 1  # the minimum order is not stock
     assert not Cart.objects.filter(user=me).exists() and not CartItem.objects.filter(cart__user=me).exists()
     assert Notification.objects.filter(type="order_status", user_id=me.pk).count() == 2
     assert Notification.objects.filter(type="vendor_order_status", user_id=seller.pk).count() == 2

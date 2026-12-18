@@ -61,6 +61,14 @@ export const DETAILS_FIELDS = [
   "images",
 ] as const;
 
+/** A customer cannot be asked to order more than there is. Returns a message, or null. */
+export function minimumProblem(quantity: string, total: string): string | null {
+  if (!quantity || !total) return null;
+  return Number(quantity) > Number(total)
+    ? "Minimum order quantity cannot be more than the total stock"
+    : null;
+}
+
 /** The discount must make sense: at most 100 percent, or less than the price. Returns a message, or null. */
 export function discountProblem(input: {
   discount: string;

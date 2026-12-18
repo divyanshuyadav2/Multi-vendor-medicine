@@ -87,6 +87,11 @@ def _on_sale(product_id: int) -> Product | None:
     ).first()
 
 
+def _minimum_order(product: Product) -> int:
+    """The smallest quantity one cart line may hold (`products.quantity`)."""
+    return max(product.quantity or 1, 1)
+
+
 def _catalogue_price(product: Product, variant: ProductVariant | None) -> str:
     """What one unit costs today: the variant's price, else the product's special price, else its list price."""
     for raw in (variant.price if variant else None, product.special_price, product.price):
@@ -133,9 +138,13 @@ def add_item(
                 twin = line
                 break
 
-        wanted = (twin.quantity if twin is not None else 0) + quantity
-        for stock in (variant.quantity if variant else None, product.total_quantity):
-            if stock and wanted > stock:  # the same rule as changing the quantity in the cart
+        held = twin.quantity if twin is not None else 0
+        # "Add to cart" buttons send 1: the line is raised to the product's minimum order quantity.
+        wanted = max(held + quantity, _minimum_order(product))
+        quantity = wanted - held
+        # A variant has its own stock; the product's stock counts only without one. 0 is sold out, not unlimited.
+        for stock in (variant.quantity if variant else product.total_quantity,):
+            if stock is not None and wanted > stock:
                 raise CartError("Product is out of stock")
 
         if twin is not None:
@@ -204,8 +213,11 @@ def set_quantity(owner: Owner, cart_id: int, quantity: int) -> None:
             variant = ProductVariant.objects.filter(pk=line.product_variants).only("quantity").first()
             if variant and variant.quantity and quantity > variant.quantity:
                 raise CartError("Product is out of stock")
-        product = Product.objects.filter(pk=line.product_id).only("total_quantity").first()
-        if product and product.total_quantity and quantity > product.total_quantity:
+        product = Product.objects.filter(pk=line.product_id).only("quantity", "total_quantity").first()
+        if product and quantity < _minimum_order(product):
+            raise CartError(f"The minimum order quantity for this product is {_minimum_order(product)}.")
+        stock = product.total_quantity if product and not line.product_variants else None
+        if stock is not None and quantity > stock:
             raise CartError("Product is out of stock")
         line.quantity, line.updated_at = quantity, timezone.now()
         line.save(update_fields=["quantity", "updated_at"])

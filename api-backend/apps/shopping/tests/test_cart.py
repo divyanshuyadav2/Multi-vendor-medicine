@@ -194,7 +194,7 @@ def test_get_cart_has_the_laravel_shape_and_the_money_adds_up(world, seller, sho
     assert row["user_id"] == me.pk and row["is_saved_for_later"] == 0 and row["has_any_recurrence"] is False
     assert item["product_name"] == "Shirt" and item["quantity"] == 2 and item["checkout"] is True
     assert item["price"] == "100.00" and item["original_price"] == "100.00" and item["discounted_price"] == "80.00"
-    assert item["max_quantity"] == 50 and item["min_quantity"] == 5 and item["sold_by"] == "Sam"
+    assert item["max_quantity"] == 50 and item["min_quantity"] == 1 and item["sold_by"] == "Sam"
     assert item["tax_percentage"] == 10.0 and item["tax_amount"] == "16.00" and item["attributes"] == []
     totals = body["order_detials"]
     assert totals["items_quantity"] == 2 and totals["sub_total"] == "200.00" and totals["discounts"] == "40.00"
@@ -628,3 +628,18 @@ def test_a_user_cart_shows_only_indias_products_too(world, seller, shop):
         return sorted(r["cart_item"]["product_name"] for r in rows)
 
     assert names() == ["India Shirt"] and names(**OTHER_COUNTRY) == ["India Shirt"]
+
+
+def test_the_minimum_order_quantity_is_applied_when_adding_and_kept_when_changing(world, seller, shop):
+    p = make_product(world, seller, shop, total_quantity=20)
+    p.quantity = 5
+    p.save(update_fields=["quantity"])
+    # "Add to cart" buttons send 1: the new line is raised to the minimum, and adding again adds just the 1.
+    first = add(p).data["records"]
+    assert first["quantity"] == 5
+    assert add(p).data["records"]["quantity"] == 6
+    body = {"unique_id": GUEST_A, "cart_item_id": first["cart_id"], "quantity": 4}
+    refused = GUEST.post("/api/v1/update-cart-quantity", body, format="json").data
+    assert refused["status"] is False
+    assert refused["message"] == "The minimum order quantity for this product is 5."
+    assert GUEST.post("/api/v1/update-cart-quantity", body | {"quantity": 5}, format="json").data["status"] is True

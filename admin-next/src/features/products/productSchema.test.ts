@@ -1,4 +1,4 @@
-import { discountProblem, EMPTY_PRODUCT, isPercent, productSchema } from "./productSchema";
+import { discountProblem, EMPTY_PRODUCT, isPercent, productSchema, minimumProblem } from "./productSchema";
 
 const valid = {
   ...EMPTY_PRODUCT,
@@ -67,5 +67,13 @@ describe("isPercent", () => {
     expect(isPercent("Por ciento")).toBe(true);
     expect(isPercent("Fix")).toBe(false);
     expect(isPercent(undefined)).toBe(false);
+  });
+});
+
+describe("minimumProblem", () => {
+  it("refuses a minimum order above the stock", () => {
+    expect(minimumProblem("10", "5")).toBe("Minimum order quantity cannot be more than the total stock");
+    expect(minimumProblem("5", "5")).toBeNull();
+    expect(minimumProblem("1", "")).toBeNull();
   });
 });

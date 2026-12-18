@@ -32,9 +32,8 @@ def _inventory_id(product_id: int, country_id: int, value_ids: set[int]) -> int 
 def deduct(product_id: int, variant_id: int | None, choices: list[tuple[int, int]], quantity: int, country_id: int):
     if quantity <= 0:
         return
-    Product.objects.filter(pk=product_id).update(
-        quantity=_left("quantity", quantity), total_quantity=_left("total_quantity", quantity)
-    )
+    # Only the stock goes down. `products.quantity` is the minimum order quantity: an order must not shrink it.
+    Product.objects.filter(pk=product_id).update(total_quantity=_left("total_quantity", quantity))
     if variant_id:
         ProductVariant.objects.filter(pk=variant_id, is_deleted=0).update(quantity=_left("quantity", quantity))
     inventory = _inventory_id(product_id, country_id, {value for _, value in choices})

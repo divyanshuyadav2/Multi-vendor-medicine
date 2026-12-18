@@ -30,6 +30,7 @@ import { ProductDetailsStep } from "./ProductDetailsStep";
 import {
   DETAILS_FIELDS,
   discountProblem,
+  minimumProblem,
   EMPTY_PRODUCT,
   isPercent,
   productSchema,
@@ -156,7 +157,7 @@ export function ProductForm({ productId }: { productId?: number }) {
         discounts.data?.find((d) => String(d.id) === v.discount_type)?.discount_type,
       ),
       hasType: Boolean(v.discount_type),
-    });
+    }) ?? minimumProblem(v.quantity, v.total_quantity);
     if (problem) notify.error(problem);
     if (valid && !problem) setStep(1);
   }
@@ -172,7 +173,7 @@ export function ProductForm({ productId }: { productId?: number }) {
         discounts.data?.find((d) => String(d.id) === v.discount_type)?.discount_type,
       ),
       hasType: Boolean(v.discount_type),
-    });
+    }) ?? minimumProblem(v.quantity, v.total_quantity);
     if (problem) return notify.error(problem);
     if (!valid) return setStep(0);
     if (!v.category) return notify.error("Please select category");

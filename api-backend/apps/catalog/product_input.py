@@ -140,6 +140,8 @@ def parse_product_input(data, *, creating: bool, draft: bool = False) -> Product
     total = _int(data.get("total_quantity"))
     if (creating and not draft and (total is None or total < 0)) or (total is not None and total < 0):
         return "The total quantity must be a whole number."
+    if quantity is not None and total is not None and quantity > total and not draft:
+        return "The minimum order quantity cannot be more than the total stock."
     discount = _int(data.get("discount"))
     if discount is not None and discount < 0:
         return "The discount must be at least 0."

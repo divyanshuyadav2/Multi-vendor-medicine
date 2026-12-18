@@ -101,6 +101,8 @@ def parse_row(cells: dict[str, str], number: int) -> BulkRow | str | None:
     ):
         if value is None or value < 0:
             return f"Row {number}: {label} must be a number of 0 or more."
+    if minimum > total:
+        return f"Row {number}: min_quantity cannot be more than quantity (the stock)."
     category_ids = []
     for part in (p.strip() for p in cells.get("category_id", "").split(",")):
         if part and not part.isdigit():
