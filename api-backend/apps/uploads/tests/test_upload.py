@@ -42,7 +42,7 @@ def test_a_picture_is_stored_under_a_new_name(tmp_path):
     assert body["status"] is True and body["dir_name"] == "uploads"
     assert body["image_name"].endswith(".png") and "evil" not in body["image_name"]
     assert (tmp_path / "uploads" / body["image_name"]).exists()
-    assert body["url"].endswith(f"/images/uploads/{body['image_name']}")
+    assert body["url"].endswith(f"/storage/uploads/{body['image_name']}")
 
 
 @pytest.mark.parametrize(

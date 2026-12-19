@@ -102,6 +102,16 @@ def test_approving_gives_the_default_role_only_to_a_vendor_without_one_and_sends
     assert len(mailoutbox) == 2
 
 
+def test_the_default_role_may_be_called_retailer_administrator():
+    # On the India marketplace vendors are retailers, and the admins named the role that way.
+    admin = make("admin", "admin@example.com")
+    default = vendor_administrator(admin, name="Retailer Administrator")
+    fresh = vendor("a@example.com", first="Fresh", status=1)
+    assert post(api(admin), "admin/vendor/updateStatus", id=fresh.pk, status=2)["status"] is True
+    fresh.refresh_from_db()
+    assert fresh.role == default.pk
+
+
 def test_disapproving_mails_the_comments_that_were_sent_and_ends_the_session(mailoutbox):
     admin = make("admin", "admin@example.com")
     v = vendor(status=2)

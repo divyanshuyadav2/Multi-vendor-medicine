@@ -87,7 +87,7 @@ def _verification(row: AccountHolderInformation | None) -> dict | None:
     """Laravel `UserVerificationDetailsResource`."""
     if row is None:
         return None
-    address = {"state": row.state, "district": row.city, "address": row.address, "pincode": row.pincode, "street": row.street, "country": row.country}  # fmt: skip
+    address = {"state": row.state, "district": row.city, "city": row.city, "neighborhood": row.neighborhood, "township": row.township, "address": row.address, "pincode": row.pincode, "street": row.street, "country": row.country}  # fmt: skip
     return {
         "first_name": row.first_name,
         "last_name": row.last_name,
@@ -97,7 +97,8 @@ def _verification(row: AccountHolderInformation | None) -> dict | None:
         "identity_type": row.identity_type,
         "id_no": row.id_no,
         "id_expiry_date": row.id_expiry_date.isoformat() if row.id_expiry_date else None,
-        "country": row.country_ref_id,
+        # The form stores the country of issuance by name; the final submit sends it back as it was given.
+        "country": row.issuance_country,
         "email": row.email,
         "mobile": row.mobile,
         "calling_code": row.calling_code,

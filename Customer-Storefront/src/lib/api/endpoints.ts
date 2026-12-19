@@ -47,7 +47,8 @@ export const ENDPOINTS = {
   common: {
     countries: 'country/list-all',
     statesByCountry: 'state_by_country/list',
-    cms: 'cms',
+    /** The published pages, open to everyone (`cms` itself is the admin panel's list). */
+    cms: 'cms/public',
   },
 
   home: {

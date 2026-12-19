@@ -32,7 +32,9 @@ def test_uploads_are_served_only_when_asked(uploads, on):
         client = Client()
         picture = client.get("/images/uploads/a.jpg")
         paper = client.get("/storage/store_documents/d.jpg")
-        assert picture.status_code == (200 if on else 404)
+        # the storefront and the API's own links reach the same picture under /storage (the path the web server proxies)
+        stored = client.get("/storage/uploads/a.jpg")
+        assert picture.status_code == stored.status_code == (200 if on else 404)
         assert paper.status_code == (200 if on else 404)
         if on:
             assert b"".join(picture.streaming_content).startswith(b"\xff\xd8\xff")
@@ -44,4 +46,5 @@ def test_a_path_outside_the_folder_is_refused(uploads):
         client = Client(raise_request_exception=False)
         assert client.get("/images/../secret.txt").status_code in (400, 404)
         assert client.get("/images/uploads/../../secret.txt").status_code in (400, 404)
+        assert client.get("/storage/uploads/../../secret.txt").status_code in (400, 404)
         assert client.get("/images/%2e%2e/secret.txt").status_code in (400, 404)

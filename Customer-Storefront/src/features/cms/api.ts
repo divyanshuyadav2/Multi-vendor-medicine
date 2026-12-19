@@ -21,7 +21,7 @@ interface CmsResponse extends ApiResponse {
 export const FOOTER_CONTENT_PAGE = 'footer-content';
 
 export const cmsApi = {
-  /** Requires a signed-in user: the API redirects anonymous requests. */
+  /** The published pages; no sign in needed. */
   list: async () => (await api.get<CmsResponse>(ENDPOINTS.common.cms)).data ?? [],
 };
 

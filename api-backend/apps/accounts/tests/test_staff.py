@@ -135,7 +135,7 @@ def test_the_list_is_paged_searched_sorted_and_counts_everyone():
     ann = page["records"][0]
     assert ann["role_name"] == "Cashier" and ann["store_name"] == ["Main"] and ann["store_id"] == [store.pk]
     assert (
-        ann["email"] == "Ann@example.com" and ann["image_url"].endswith("/images/uploads/me.png") and ann["status"] == 1
+        ann["email"] == "Ann@example.com" and ann["image_url"].endswith("/storage/uploads/me.png") and ann["status"] == 1
     )
     assert ann["created_by"] == "A Z" or ann["created_by_email"] == "boss@example.com"
     assert NAMES(client.get("/api/v1/staff/list", {"keyword": "ben@"})) == ["Ben"]

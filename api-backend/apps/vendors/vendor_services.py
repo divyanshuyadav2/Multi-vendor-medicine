@@ -49,20 +49,23 @@ def _named(grouped: dict[str, list[str]], language: str) -> dict[str, list[str]]
     return {vendor_mail.SECTIONS.get(k, {}).get(language, "Other"): v for k, v in grouped.items()}
 
 
-def _default_role_id(vendor: User) -> int | None:
-    """The id of the "Vendor Administrator" role of the vendor's country, or None while an admin has not made one.
+# Vendors are called retailers on the India marketplace, so the role may carry either name.
+DEFAULT_ROLE_NAMES = ("Retailer Administrator", "Vendor Administrator")
 
-    It is found by name among the roles an administrator made (a vendor or staff member cannot pass as one by naming
-    a role the same), so it survives a fresh database where the ids differ."""
+
+def _default_role_id(vendor: User) -> int | None:
+    """The id of the default role of the vendor's country, or None while an admin has not made one.
+
+    The configured name (VENDOR_DEFAULT_ROLE_NAME) is tried first, then "Retailer Administrator" and "Vendor
+    Administrator". It is found by name among the roles an administrator made (a vendor or staff member cannot pass
+    as one by naming a role the same), so it survives a fresh database where the ids differ."""
     admins = [str(pk) for pk in User.objects.filter(user_type="admin").values_list("pk", flat=True)]
-    role = (
-        Role.objects.filter(
-            name__iexact=settings.VENDOR_DEFAULT_ROLE_NAME, country_id=vendor.country_id, guard_name__in=admins
-        )
-        .order_by("pk")
-        .first()
-    )
-    return role.pk if role else None
+    mine = Role.objects.filter(country_id=vendor.country_id, guard_name__in=admins)
+    for name in dict.fromkeys((settings.VENDOR_DEFAULT_ROLE_NAME, *DEFAULT_ROLE_NAMES)):
+        role = mine.filter(name__iexact=name.strip()).order_by("pk").first()
+        if role is not None:
+            return role.pk
+    return None
 
 
 @transaction.atomic

@@ -37,6 +37,7 @@ if settings.DEBUG or settings.SERVE_UPLOADS:
     for prefix, folder in (
         ("images", settings.UPLOAD_ROOT),
         ("storage/store_documents", settings.UPLOAD_ROOT / "store_documents"),
+        ("storage/uploads", settings.UPLOAD_ROOT / "uploads"),
         ("storage/documents", settings.UPLOAD_ROOT / "documents"),
     ):
         urlpatterns.append(re_path(rf"^{prefix}/(?P<path>.*)$", serve, {"document_root": folder}))

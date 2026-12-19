@@ -5,6 +5,9 @@ import re
 from django.conf import settings
 
 _ABSOLUTE = re.compile(r"^https?://", re.IGNORECASE)
+# Folders of UPLOAD_ROOT served under /storage. The storefront builds /storage/<folder>/<name> itself, and /storage is
+# the one path the web server hands to the API (/images belongs to the Next.js apps' own public folder).
+STORAGE_DIRS = ("store_documents", "uploads")
 
 
 def _clean(path: str | None) -> str:
@@ -16,7 +19,7 @@ def _public(path: str) -> str:
 
 
 def stored_file_url(file_name: str | None, dir_name: str | None, *, fallback_dir: str = "images") -> str | None:
-    """A full URL stays. `store_documents` files are served from /storage, the rest from /<fallback_dir>."""
+    """A full URL stays. Files of the STORAGE_DIRS are served from /storage, the rest from /<fallback_dir>."""
     name = (file_name or "").strip()
     if not name:
         return None
@@ -27,6 +30,8 @@ def stored_file_url(file_name: str | None, dir_name: str | None, *, fallback_dir
         return _public(f"storage/{name}")
     if directory == "store_documents" or directory.startswith("store_documents/"):
         return _public(f"storage/{directory}/{name.rsplit('/', 1)[-1]}")
+    if directory.split("/", 1)[0] in STORAGE_DIRS:
+        return _public(f"storage/{directory}/{name}")
     if directory:
         return _public(f"{fallback_dir}/{directory}/{name}")
     return _public(f"{fallback_dir}/{name}")

@@ -93,14 +93,14 @@ export function DashboardPage() {
       value: s?.total_orders ?? 0,
       icon: ShoppingBag,
       tone: "bg-amber-500/10 text-amber-700",
-      href: "/order/order-list",
+      href: "/order-management/orders",
     },
     {
       label: "Revenue (INR)",
       value: money(s?.total_sales ?? 0),
       icon: IndianRupee,
       tone: "bg-emerald-500/10 text-emerald-700",
-      href: "/reports/sales-report",
+      href: "/report/sales-report",
     },
   ];
 
@@ -113,7 +113,7 @@ export function DashboardPage() {
     },
     { label: `Salts (${a?.total_salts ?? 0})`, href: "/salt/salt-list", icon: Pill },
     { label: `Packings (${a?.total_packings ?? 0})`, href: "/packing/packing-list", icon: Boxes },
-    { label: "Orders", href: "/order/order-list", icon: ShoppingBag },
+    { label: "Orders", href: "/order-management/orders", icon: ShoppingBag },
   ];
 
   return (

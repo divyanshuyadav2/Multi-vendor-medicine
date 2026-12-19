@@ -482,6 +482,34 @@ def test_a_complete_application_is_submitted_mailed_and_locked():
     )
 
 
+def test_the_storefront_final_submit_resends_the_saved_steps_and_goes_through():
+    # The form keeps the country of issuance by name and the middle name is optional. The final submit sends back
+    # what vendor-signup-details returned, so nothing may come back emptier than it was saved.
+    user_id, token = start()
+    forms = india_forms()
+    forms["verificationFormIndia"]["country"] = "India"
+    forms["verificationFormIndia"]["middle_name"] = ""
+    forms["verificationFormIndia"]["permanent_address"]["neighborhood"] = "Camp"
+    assert post(WEB, {**forms, "user_id": user_id}, token).json()["status"] is True
+    add_all_papers(token)
+    saved = post("vendor-signup-details", {}, token).json()
+    verification = saved["VerificationDetails"]
+    assert verification["country"] == "India" and verification["permanent_address"]["neighborhood"] == "Camp"
+    body = {
+        "businessFormIndia": saved["userBusinessDetails"],
+        "verificationFormIndia": verification,
+        "bankDetailsFormIndia": saved["userBankDetails"],
+        "taxDetailsFormIndia": saved["userTaxDetails"],
+        "user_id": user_id,
+        "final_submit": 1,
+    }
+    response = post(WEB, body, token).json()
+    assert response["status"] is True, response
+    assert User.objects.get(pk=user_id).vendor_application_status == "1"
+    row = AccountHolderInformation.objects.get(user_id=user_id)
+    assert row.issuance_country == "India" and row.neighborhood == "Camp"
+
+
 def test_the_legal_name_of_a_submitted_application_cannot_be_used_again():
     complete_application()
     post(WEB, {"final_submit": 1}, post(WEB, {"BasicDetail": basic()}).json()["onboarding_token"])

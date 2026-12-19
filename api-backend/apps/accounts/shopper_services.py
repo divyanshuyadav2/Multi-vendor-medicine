@@ -238,6 +238,8 @@ def own_picture(reference) -> tuple[str, str] | None:
         return None
     base = settings.PUBLIC_FILES_BASE_URL.rstrip("/")
     prefixes = (
+        f"{base}/storage/{settings.UPLOAD_DIR_NAME}/",
+        f"storage/{settings.UPLOAD_DIR_NAME}/",
         f"{base}/images/{settings.UPLOAD_DIR_NAME}/",
         f"images/{settings.UPLOAD_DIR_NAME}/",
         f"{settings.UPLOAD_DIR_NAME}/",

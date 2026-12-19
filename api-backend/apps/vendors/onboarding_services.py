@@ -216,11 +216,12 @@ TAX_INDIVIDUAL = [
 ]
 TAX_ENTITY = [("type_of_beneficial_owner", "Type of beneficial owner"), ("organization", "Organization"), ("incorporation_country", "Incorporation country"), ("ruc", "RUC")]  # fmt: skip
 REQUIRED_TAX_ADDRESS = [("state", "State"), ("district", "City"), ("country", "Country"), ("neighborhood", "Neighborhood"), ("address", "Address"), ("pincode", "Pincode")]  # fmt: skip
+# The middle name is optional on the form, so it is not here.
 REQUIRED_VERIFY = [
     ("first_name", "First name"), ("last_name", "Last name"), ("dob", "Date of birth"), ("identity_type", "Identity type"),
     ("id_no", "ID number"), ("id_expiry_date", "ID expiry date"), ("issuance_country", "Country"), ("email", "Email"),
     ("mobile", "Mobile"), ("calling_code", "Calling code"), ("state", "State"), ("city", "District"), ("country", "Country"),
-    ("address", "Address"), ("middle_name", "Middle name"),
+    ("address", "Address"),
 ]  # fmt: skip
 
 

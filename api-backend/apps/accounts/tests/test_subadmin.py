@@ -127,7 +127,7 @@ def test_the_list_has_real_totals_and_flags():
         1,
         "Ann@example.com",
     )
-    assert first["image_url"].endswith("/images/uploads/me.png") and "ID_type" in first and "township" in first
+    assert first["image_url"].endswith("/storage/uploads/me.png") and "ID_type" in first and "township" in first
     everyone = api(admin).get(URL + "subadmin/list", {"per_page": 50}).json()["records"]
     flags = {m["first_name"]: (m["status"], m["subadmin_status"]) for m in everyone}
     assert flags["Draft"] == (1, 0) and flags["Off"] == (0, 1) and flags["Ann"] == (1, 1)

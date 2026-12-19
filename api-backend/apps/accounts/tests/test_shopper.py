@@ -320,7 +320,7 @@ def test_profile_picture_by_upload_and_only_own_picture_references(world, tmp_pa
     done = client.post("/api/v1/edit_profile", {"profile_image": png()}, format="multipart").json()
     assert done["status"] is True and done["dir_name"] == "uploads" and done["image_name"].endswith(".png")
     assert (
-        done["profile_image"].startswith("http://testserver/images/uploads/")
+        done["profile_image"].startswith("http://testserver/storage/uploads/")
         and (tmp_path / "uploads" / done["image_name"]).exists()
     )
 
@@ -328,9 +328,11 @@ def test_profile_picture_by_upload_and_only_own_picture_references(world, tmp_pa
         "/api/v1/edit_profile", {"profile_image": io.BytesIO(b"<script>alert(1)</script>")}, format="multipart"
     )
     assert fake.json()["status"] is False
-    mine = f"http://testserver/images/uploads/{done['image_name']}"
+    mine = f"http://testserver/storage/uploads/{done['image_name']}"
     assert post("edit_profile", {"profile_image": mine}, client).json()["status"] is True
-    for bad in ("javascript:alert(1)", "http://evil.example/x.png", "https://testserver.evil.io/images/uploads/a.png",
+    older = f"http://testserver/images/uploads/{done['image_name']}"  # the address uploads had before /storage
+    assert post("edit_profile", {"profile_image": older}, client).json()["status"] is True
+    for bad in ("javascript:alert(1)", "http://evil.example/x.png", "https://testserver.evil.io/storage/uploads/a.png",
                 "uploads/../../etc/passwd", "uploads/a b.png", "../x.png", "/etc/passwd"):  # fmt: skip
         refused = post("edit_profile", {"profile_image": bad}, client).json()
         assert refused["status"] is False and refused["message"] == "Invalid profile image URL.", bad
@@ -341,7 +343,7 @@ def test_profile_image_upload_endpoint(world, tmp_path, settings):
     client = signed_in(shopper())
     assert GUEST.post("/api/v1/upload/profile-image", {"document": png()}, format="multipart").status_code == 401
     ok_ = client.post("/api/v1/upload/profile-image", {"document": png()}, format="multipart").json()
-    assert ok_["status"] is True and ok_["url"].startswith("http://testserver/images/uploads/")
+    assert ok_["status"] is True and ok_["url"].startswith("http://testserver/storage/uploads/")
     assert client.post("/api/v1/upload/profile-image", {}, format="multipart").json()["status"] is False
     text = io.BytesIO(b"not an image")
     text.name = "a.png"
