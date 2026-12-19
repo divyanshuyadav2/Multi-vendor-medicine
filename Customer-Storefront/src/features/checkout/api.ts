@@ -18,6 +18,7 @@ interface CheckoutResponse extends ApiResponse {
 
 interface PreviewResponse extends ApiResponse {
   payment_method?: SavedCard[];
+  cash_on_delivery?: boolean;
   records?: { order_details?: CheckoutData['totals'] };
 }
 
@@ -61,7 +62,11 @@ export const checkoutApi = {
   /** Final totals for a delivery choice, plus the shopper's saved cards. */
   preview: async (body: { delivery_option: DeliveryOption; address_id: number; product_id?: string } & RecurringPayload): Promise<PaymentPreview> => {
     const response = await api.post<PreviewResponse>(ENDPOINTS.checkout.paymentPreview, body);
-    return { cards: uniqueCards(response.payment_method), totals: response.records?.order_details ?? {} };
+    return {
+      cards: uniqueCards(response.payment_method),
+      totals: response.records?.order_details ?? {},
+      cashOnDelivery: response.cash_on_delivery === true,
+    };
   },
 
   selfPickup: async (): Promise<SelfPickup | null> => {

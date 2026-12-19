@@ -19,6 +19,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.notifications.models import Notification
+from apps.payments.models import Payment
 
 from .models import Order, OrderItem
 from .order_scopes import order_items_visible_to
@@ -114,7 +115,21 @@ def change_status(*, actor, country_id: int, item_id, status, language: str = "e
     item.save(update_fields=update)
     if new_status not in ("pickup_ready",):
         _notify(item, new_status, now)
+    if new_status in FINAL:
+        settle_cash(item.order, now)
     return item
+
+
+def settle_cash(order: Order, now) -> None:
+    """A cash on delivery payment, once no item of the order is still open: paid when something was handed over,
+    else (every item cancelled or expired) cancelled. Card payments are left alone."""
+    payment = Payment.objects.select_for_update().filter(pk=order.payment_id, payment_type="cod", status="pending")
+    payment = payment.first()
+    if payment is None or OrderItem.objects.filter(order_id=order.pk).exclude(status__in=FINAL).exists():
+        return
+    handed_over = OrderItem.objects.filter(order_id=order.pk, status__in=("delivered", "picked up")).exists()
+    payment.status, payment.updated_at = ("succeeded" if handed_over else "cancelled"), now
+    payment.save(update_fields=["status", "updated_at"])
 
 
 MAX_EXPIRY_YEARS = 2
@@ -210,5 +225,6 @@ def verify_pickup_code(*, actor, country_id: int, custom_order_id, code: str) ->
             item.status, item.deliveredDate, item.updated_at = "delivered", now, now
             item.save(update_fields=["status", "deliveredDate", "updated_at"])
             _notify(item, "delivered", now)
+        settle_cash(order, now)
     cache.delete(_attempts_key(order_pk))
     return {"order_id": order.pk, "custom_order_id": order.custom_order_id, "items_updated": len(open_items)}

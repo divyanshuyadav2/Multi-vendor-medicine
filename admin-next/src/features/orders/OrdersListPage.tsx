@@ -19,6 +19,7 @@ import { NativeSelect } from "@/shared/ui/NativeSelect";
 import { cn } from "@/shared/utils/cn";
 import { changeOrderStatus, fetchOrders, ORDER_FILTERS, ORDERS_KEY } from "./api";
 import { money, shortDate } from "./format";
+import { paymentTypeLabel } from "./payment-type";
 import { PickupCodeDialog } from "./PickupCodeDialog";
 import { ProductImage } from "./ProductImage";
 import { isFinal, nextStatuses, statusLabel, STATUS_FILTERS } from "./status";
@@ -131,7 +132,7 @@ export function OrdersListPage() {
     {
       key: "payment",
       header: "Payment",
-      cell: (o) => <span className="capitalize">{o.payment_type || "—"}</span>,
+      cell: (o) => <span>{paymentTypeLabel(o.payment_type)}</span>,
     },
     {
       key: "status",

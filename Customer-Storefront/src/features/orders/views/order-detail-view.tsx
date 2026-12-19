@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, CreditCard, Download, Home, MapPin, Package, Phone, Repeat, ShoppingBag, Truck, X } from 'lucide-react';
+import { Banknote, Check, CreditCard, Download, Home, MapPin, Package, Phone, Repeat, ShoppingBag, Truck, X } from 'lucide-react';
 import { LoaderOverlay } from '@/components/ui/loader-overlay';
 import { ROUTES } from '@/config/routes';
 import { useAddToCart } from '@/features/product/hooks';
@@ -241,12 +241,20 @@ function PaymentCard({ payment }: { payment: PaymentDetail }) {
   const card = payment.paymentDetails?.payment_method_details?.card;
   const free = payment.delivery_fee === 'free' || amount(payment.delivery_fee) === 0;
   const row = 'flex items-center justify-between py-1.5 text-[13px]';
+  const cash = payment.payment_type === 'cod';
+  const totalLabel = cash ? (payment.status === 'succeeded' ? 'Total Paid' : 'Amount to Pay') : 'Total Charged';
   return (
     <Card label={t('Payment Details')} icon={<CreditCard className="size-[13px]" aria-hidden />} className="border-l-4 border-l-[#356186]">
       <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
         {payment.status && (
           <span className={cn('rounded-full px-3 py-[3px] text-[11.5px] font-bold', PAYMENT_STYLE[payment.status] ?? 'bg-[#eef2f6] text-[#356186]')}>
             {t(titleCase(payment.status))}
+          </span>
+        )}
+        {cash && (
+          <span className="flex items-center gap-1 rounded-full bg-[#e8f5e9] px-3 py-[3px] text-[11.5px] font-bold text-[#2e7d32]">
+            <Banknote className="size-3.5" aria-hidden />
+            {t('Cash on Delivery')}
           </span>
         )}
         {payment.transaction_id && (
@@ -287,7 +295,7 @@ function PaymentCard({ payment }: { payment: PaymentDetail }) {
           </div>
           <div className="my-1.5 border-t border-dashed border-[#c5d4e0]" />
           <div className={cn(row, 'pt-2.5')}>
-            <dt className="text-[13.5px] font-bold text-[#0f1111]">{t('Total Charged')}</dt>
+            <dt className="text-[13.5px] font-bold text-[#0f1111]">{t(totalLabel)}</dt>
             <dd className="text-lg font-extrabold text-[#356186]">{dollars(payment.total_amount)}</dd>
           </div>
         </dl>

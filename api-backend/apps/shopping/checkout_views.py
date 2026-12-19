@@ -4,6 +4,7 @@ All three need a signed-in shopper and price THEIR basket only. Laravel's `payme
 (a stranger's name, phone and street); here an address that is not the shopper's is simply not found.
 """
 
+from django.conf import settings
 from django.db import DatabaseError
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -79,7 +80,9 @@ class PaymentPreviewView(_Checkout):
         try:
             cards = card_services.list_cards(user)
         except GatewayError as error:
-            return fail(say(str(error), language))
+            if not settings.CASH_ON_DELIVERY:
+                return fail(say(str(error), language))
+            cards = []  # Stripe is down or not set up: the shopper can still pay in cash
 
         pickup_row = address = None
         if self_pickup:
@@ -102,6 +105,7 @@ class PaymentPreviewView(_Checkout):
                 "delivery_option": pickup_services.record(pickup_row),
                 "address": address,
                 "payment_method": cards,
+                "cash_on_delivery": settings.CASH_ON_DELIVERY,
                 "is_recurring": bool(details.get("is_recurring")),
                 "recurring_details": details.get("recurring_details") or [],
                 "code": 200,

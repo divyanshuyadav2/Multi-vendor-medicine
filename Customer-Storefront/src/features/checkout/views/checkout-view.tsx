@@ -401,7 +401,14 @@ export function CheckoutView() {
               ) : (
                 <>
                   <h3 className="mb-3 text-base font-semibold">{t('Choose Payment Method')}</h3>
-                  <PaymentMethods cards={preview.data.cards} onPay={pay} busy={placing} />
+                  <PaymentMethods
+                    cards={preview.data.cards}
+                    onPay={pay}
+                    busy={placing}
+                    // A membership renews by card, so the server refuses cash for it.
+                    cashOnDelivery={preview.data.cashOnDelivery && Object.keys(selections).length === 0}
+                    pickup={pickupMode}
+                  />
                 </>
               )}
             </Step>

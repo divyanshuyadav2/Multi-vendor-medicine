@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { CardCvcElement, CardExpiryElement, CardNumberElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Banknote, Pencil, Trash2 } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { env } from '@/config/env';
 import { useT } from '@/i18n/i18n-provider';
@@ -14,7 +14,7 @@ import { getStripe } from '@/lib/stripe';
 import { CardBrand } from '@/features/payment/components/card-brand';
 import { forgetDefaultCardId, isFlaggedDefault, readDefaultCardId, storeDefaultCardId } from '@/features/payment/cards';
 import { useCheckoutActions } from '../hooks';
-import type { SavedCard } from '../types';
+import { CASH_ON_DELIVERY, type SavedCard } from '../types';
 
 const COUNTRIES = [
   { code: 'IN', name: 'India' },
@@ -319,11 +319,21 @@ function NewCardForm({ onPay, busy }: { onPay: PayFunction; busy: boolean }) {
   );
 }
 
+interface PaymentMethodsProps {
+  cards: SavedCard[];
+  onPay: PayFunction;
+  busy: boolean;
+  /** Offer cash on delivery (the server allows it and nothing in the order needs a card). */
+  cashOnDelivery: boolean;
+  /** A self pickup order: the cash is paid at the store. */
+  pickup: boolean;
+}
+
 /**
- * Saved cards + new card (Angular: PaymentMethodListComponent). `onPay`
- * places the order; this component only chooses the PaymentMethod.
+ * Saved cards, cash on delivery and a new card (Angular: PaymentMethodListComponent). `onPay`
+ * places the order; this component only chooses the PaymentMethod (`cod` for cash).
  */
-function PaymentMethodsInner({ cards, onPay, busy }: { cards: SavedCard[]; onPay: PayFunction; busy: boolean }) {
+function PaymentMethodsInner({ cards, onPay, busy, cashOnDelivery, pickup, cardsOn }: PaymentMethodsProps & { cardsOn: boolean }) {
   const t = useT();
   const { makeDefaultCard, removeCard } = useCheckoutActions();
   const sorted = useMemo(() => {
@@ -331,7 +341,9 @@ function PaymentMethodsInner({ cards, onPay, busy }: { cards: SavedCard[]; onPay
     const defaultId = cards.find(isDefault)?.id ?? (cards.some((c) => c.id === localDefault) ? localDefault : null);
     return [...cards].map((card) => ({ card, isDefault: card.id === defaultId })).sort((a, b) => Number(b.isDefault) - Number(a.isDefault));
   }, [cards]);
-  const [selected, setSelected] = useState<string | 'new' | null>(sorted[0]?.card.id ?? 'new');
+  const [chosen, setSelected] = useState<string | 'new' | null>(sorted[0]?.card.id ?? (cashOnDelivery ? CASH_ON_DELIVERY : 'new'));
+  // Cash can stop being offered (a membership was added): fall back to a card.
+  const selected = chosen === CASH_ON_DELIVERY && !cashOnDelivery ? (sorted[0]?.card.id ?? 'new') : chosen;
   const [editing, setEditing] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
 
@@ -452,7 +464,7 @@ function PaymentMethodsInner({ cards, onPay, busy }: { cards: SavedCard[]; onPay
                 );
               })}
             </ul>
-            {selected && selected !== 'new' && !editing && (
+            {selected && selected !== 'new' && selected !== CASH_ON_DELIVERY && !editing && (
               <button type="button" disabled={busy} onClick={() => void onPay(selected, false)} className={cn(primaryButton, 'mt-3.5')}>
                 {t('Order & Pay')}
               </button>
@@ -460,36 +472,65 @@ function PaymentMethodsInner({ cards, onPay, busy }: { cards: SavedCard[]; onPay
           </section>
         )}
 
-        <section aria-label={t('Add a payment method')} className="mt-1">
-          <h3 className="mb-3 text-[15px] font-medium text-[#333]">{t('Add a payment method')}</h3>
-          <label className={cn('flex cursor-pointer items-center gap-3 rounded-md px-4 py-3.5', optionBox(selected === 'new'))}>
-            <input type="radio" name="payment-card" checked={selected === 'new'} onChange={() => setSelected('new')} className="peer sr-only" />
-            <Radio checked={selected === 'new'} />
-            <span className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-[#333]">{t('Add a Credit / Debit Card')}</span>
-              <span className="flex flex-wrap items-center gap-1">
-                {ADD_CARD_BRANDS.map(({ brand, width }) => (
-                  <CardBrand key={brand} brand={brand} width={width} height={24} className="rounded border border-[#e0e0e0] bg-white p-0.5" />
-                ))}
+        {cashOnDelivery && (
+          <section aria-label={t('Cash on Delivery')} className={cn(cardsOn && 'mb-6')}>
+            <h3 className="mb-3 text-[15px] font-medium text-[#333]">{t('Pay on delivery')}</h3>
+            <label className={cn('flex cursor-pointer items-center gap-3 rounded-md px-4 py-3.5', optionBox(selected === CASH_ON_DELIVERY))}>
+              <input
+                type="radio"
+                name="payment-card"
+                checked={selected === CASH_ON_DELIVERY}
+                onChange={() => setSelected(CASH_ON_DELIVERY)}
+                className="peer sr-only"
+              />
+              <Radio checked={selected === CASH_ON_DELIVERY} />
+              <Banknote className="size-6 shrink-0 text-[#2e7d32]" aria-hidden />
+              <span className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-[#333]">{t('Cash on Delivery')}</span>
+                <span className="text-[13px] text-[#555]">
+                  {pickup ? t('Pay in cash when you collect your order at the store.') : t('Pay in cash when your order is delivered.')}
+                </span>
               </span>
-            </span>
-          </label>
-          {selected === 'new' && <NewCardForm onPay={onPay} busy={busy} />}
-        </section>
+            </label>
+            {selected === CASH_ON_DELIVERY && (
+              <button type="button" disabled={busy} onClick={() => void onPay(CASH_ON_DELIVERY, false)} className={cn(primaryButton, 'mt-3.5')}>
+                {busy ? <Spinner className="mx-auto size-5" /> : t('PLACE ORDER')}
+              </button>
+            )}
+          </section>
+        )}
+
+        {cardsOn && (
+          <section aria-label={t('Add a payment method')} className="mt-1">
+            <h3 className="mb-3 text-[15px] font-medium text-[#333]">{t('Add a payment method')}</h3>
+            <label className={cn('flex cursor-pointer items-center gap-3 rounded-md px-4 py-3.5', optionBox(selected === 'new'))}>
+              <input type="radio" name="payment-card" checked={selected === 'new'} onChange={() => setSelected('new')} className="peer sr-only" />
+              <Radio checked={selected === 'new'} />
+              <span className="flex flex-col gap-2">
+                <span className="text-sm font-medium text-[#333]">{t('Add a Credit / Debit Card')}</span>
+                <span className="flex flex-wrap items-center gap-1">
+                  {ADD_CARD_BRANDS.map(({ brand, width }) => (
+                    <CardBrand key={brand} brand={brand} width={width} height={24} className="rounded border border-[#e0e0e0] bg-white p-0.5" />
+                  ))}
+                </span>
+              </span>
+            </label>
+            {selected === 'new' && <NewCardForm onPay={onPay} busy={busy} />}
+          </section>
+        )}
       </div>
     </div>
   );
 }
 
-export function PaymentMethods(props: { cards: SavedCard[]; onPay: PayFunction; busy: boolean }) {
+export function PaymentMethods(props: PaymentMethodsProps) {
   const t = useT();
-  const stripePromise = useMemo(() => getStripe(), []);
-  if (!env.stripePublishableKey) {
+  const cardsOn = Boolean(env.stripePublishableKey);
+  const stripePromise = useMemo(() => (cardsOn ? getStripe() : null), [cardsOn]);
+  if (!cardsOn && !props.cashOnDelivery) {
     return <p className="text-sm text-body">{t('Card payment is not configured.')}</p>;
   }
-  return (
-    <Elements stripe={stripePromise}>
-      <PaymentMethodsInner {...props} />
-    </Elements>
-  );
+  // Without a Stripe key only cash is offered (saved cards could not be charged).
+  const inner = <PaymentMethodsInner {...props} cards={cardsOn ? props.cards : []} cardsOn={cardsOn} />;
+  return cardsOn ? <Elements stripe={stripePromise}>{inner}</Elements> : inner;
 }

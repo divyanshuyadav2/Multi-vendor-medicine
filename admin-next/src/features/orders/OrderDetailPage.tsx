@@ -13,6 +13,7 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { cn } from "@/shared/utils/cn";
 import { fetchOrderDetail, ORDERS_KEY } from "./api";
 import { money, shortDate } from "./format";
+import { paymentTypeLabel } from "./payment-type";
 import { ProductImage } from "./ProductImage";
 import { statusLabel, stepDone, timeline } from "./status";
 import { StatusBadge } from "./StatusBadge";
@@ -168,7 +169,7 @@ export function OrderDetailPage({ customOrderId }: { customOrderId: string }) {
                 <Row label="Order Id">{order.custom_order_id}</Row>
                 <Row label="Order Date & Time">{shortDate(order.ordered_at)}</Row>
                 <Row label="Payment Method">
-                  <span className="capitalize">{order.payment_type}</span>
+                  <span>{paymentTypeLabel(order.payment_type)}</span>
                   {order.payment_status && (
                     <span className="ml-2 text-muted">({order.payment_status})</span>
                   )}

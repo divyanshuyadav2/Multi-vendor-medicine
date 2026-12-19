@@ -290,6 +290,7 @@ def _payment_detail(order: Order, payment: Payment, calculated, quantity: int) -
         "total_amount": float(order.total_amount) if order.total_amount is not None else None,
         "currency": payment.currency,
         "status": payment.status,
+        "payment_type": payment.payment_type,  # "card" or "cod" (cash on delivery)
         "delivery_fee": f"{order.delivery_fee:.2f}" if order.delivery_fee is not None else None,
         "transaction_id": payment.transaction_id,
         "items_quantity": quantity,

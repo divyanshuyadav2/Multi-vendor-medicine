@@ -1,4 +1,5 @@
-"""`payment/place_order` (storefront Phase 4): the call that charges the card."""
+"""`payment/place_order` (storefront Phase 4): the call that charges the card, or places a cash on delivery order
+(`payment_method` "cod")."""
 
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -77,11 +78,14 @@ class PlaceOrderView(APIView):
                 }
             )
         order = outcome.order
+        done = "Payment has been completed successfully!!"
+        if card == placement.COD:
+            done = "Order placed. Please pay when you receive it."
         return Response(
             {
                 "status": True,
                 "cart_items_count": outcome.cart_count,
-                "message": say("Payment has been completed successfully!!", language),
+                "message": say(done, language),
                 "is_recurring": outcome.is_recurring,
                 "recurring_details": outcome.recurring or [],
                 "payment_method": outcome.card_id,

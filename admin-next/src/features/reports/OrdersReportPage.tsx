@@ -3,6 +3,7 @@
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { money } from "@/features/orders/format";
+import { paymentTypeLabel } from "@/features/orders/payment-type";
 import { type Column } from "@/shared/list/DataTable";
 import { ServerListTable } from "@/shared/list/ServerListTable";
 import { notify } from "@/shared/notify/notifier";
@@ -20,7 +21,7 @@ const columns: Column<OrdersReportRow>[] = [
   {
     key: "payment",
     header: "Payment",
-    cell: (r) => <span className="capitalize">{r.payment_type || "—"}</span>,
+    cell: (r) => <span>{paymentTypeLabel(r.payment_type)}</span>,
   },
   {
     key: "pickup",

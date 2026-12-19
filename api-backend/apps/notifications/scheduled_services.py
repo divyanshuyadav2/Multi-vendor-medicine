@@ -23,6 +23,7 @@ from apps.accounts.models import User
 from apps.catalog.models import ProductDescription
 from apps.locations.models import Language
 from apps.orders.models import OrderItem
+from apps.orders.order_services import settle_cash
 
 from . import scheduled_selectors as reads
 from .models import Notification
@@ -132,6 +133,7 @@ def pickup_expiry(now=None) -> dict:
             if not changed:
                 continue
             closed += 1
+            settle_cash(item.order, now)
             if item.order.user_id not in off:
                 _write(
                     user_id=item.order.user_id, country_id=item.order.country_id, kind="order_status",

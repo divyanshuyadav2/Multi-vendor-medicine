@@ -162,6 +162,11 @@ ES.update(
         "Please confirm the authentication!!": "¡Confirma la autenticación!",
         "Invalid PaymentIntent status": "Estado de pago no válido",
         "Payment has been completed successfully!!": "¡El pago se completó con éxito!",
+        "Order placed. Please pay when you receive it.": "Pedido realizado. Paga cuando lo recibas.",
+        "Cash on delivery is not available.": "El pago contra entrega no está disponible.",
+        "A membership is paid by card. Please choose a card to subscribe.": (
+            "Una membresía se paga con tarjeta. Elige una tarjeta para suscribirte."
+        ),
         "Your cart changed. Please review and pay again.": "Tu carrito cambió. Revísalo y paga de nuevo.",
         "The order total is too low to pay by card.": "El total del pedido es demasiado bajo para pagar con tarjeta.",
         "The address id field is required.": "El campo id de dirección es obligatorio.",

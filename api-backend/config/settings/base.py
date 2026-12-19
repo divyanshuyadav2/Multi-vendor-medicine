@@ -111,6 +111,8 @@ STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", default=env("STRIPE_SECRET", defaul
 # Next.js app does not need its own copy.
 STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", default=env("STRIPE_KEY", default=""))
 PAYMENT_GATEWAY = "apps.payments.payment_gateway.StripeGateway"
+# Cash on delivery: the order is placed without a card and the shopper pays when it arrives (or at pick-up).
+CASH_ON_DELIVERY = env.bool("CASH_ON_DELIVERY", default=True)
 PUBLIC_FILES_BASE_URL = env("PUBLIC_FILES_BASE_URL", default="http://localhost:8000")
 
 # One table for every kind of user (admin, vendor, staff, sub-admin, customer), as in the legacy database.

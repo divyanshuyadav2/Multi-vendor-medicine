@@ -13,6 +13,10 @@ calculation. What is different here (each one a hole in the old code):
 - the delivery address must be the shopper's; only products on sale, in stock, are ordered; a promo code is checked
   again and used up with the order; the shopper is locked while paying, so a double tap is one order and one charge;
 - if the money was taken but the order could not be saved, the payment is refunded at once.
+
+Cash on delivery (`payment_method` "cod") places the same order without touching Stripe: the payment is recorded as
+`cod` / `pending` and becomes `succeeded` when the order is handed over (see `order_services`). A membership needs a
+card for its renewals, so it cannot be paid in cash.
 """
 
 import hashlib
@@ -25,6 +29,7 @@ from datetime import datetime
 from datetime import timezone as tz
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -48,6 +53,9 @@ log = logging.getLogger(__name__)
 
 MIN_CENTS = 50  # Stripe will not charge less than 50 cents
 EXPIRED_CARD = "Invalid or expired payment method. Please add your card again."
+COD = "cod"  # the `payment_method` of a cash on delivery order
+COD_OFF = "Cash on delivery is not available."
+COD_MEMBERSHIP = "A membership is paid by card. Please choose a card to subscribe."
 INTERVALS = {1: ("day", 1), 7: ("week", 1), 14: ("week", 2), 30: ("month", 1), 60: ("month", 2), 90: ("month", 3),
              120: ("month", 4), 182: ("month", 6), 365: ("year", 1)}  # fmt: skip
 
@@ -139,12 +147,17 @@ def _place(
     language_id: int,
     language: str,
 ) -> Outcome:
-    gateway = get_gateway()
+    cash = payment_method == COD
+    if cash and not settings.CASH_ON_DELIVERY:
+        raise PlacementError(COD_OFF)
+    if cash and offers:
+        raise PlacementError(COD_MEMBERSHIP)
+    gateway = None if cash else get_gateway()  # cash never needs Stripe (nor its keys)
     with transaction.atomic():
         User.objects.select_for_update().get(pk=user.pk)  # this shopper's orders go one at a time
         user.refresh_from_db()
         probe = None
-        if payment_intent_id:
+        if payment_intent_id and not cash:
             earlier = Order.objects.filter(user=user, payment__transaction_id=payment_intent_id).first()
             if earlier is not None:  # the same payment again (a double tap, a retry): the same order, not a second
                 return _outcome(earlier, user, payment_method, offers)
@@ -163,6 +176,8 @@ def _place(
         lines = [row["cart_item"] | {"_cart": row} for row in basket.cart if row["cart_item"]["checkout"]]
         if not lines:
             raise PlacementError("Cart is empty, No cart item found.")
+        if cash and any(x["recurring_details"] for x in lines):
+            raise PlacementError(COD_MEMBERSHIP)
         address = None
         if not self_pickup:
             if address_id in (None, ""):
@@ -185,6 +200,19 @@ def _place(
             coupon_text = description.coupon_code
         taxes = basket.totals["taxes"]
         total_paid = php_round(php_round(basket.total - promo_off) + taxes)
+        if cash:
+            try:
+                with transaction.atomic():
+                    order = _record(
+                        user, lines, locked, basket, None, total_paid, promo_off, coupon_text, address, self_pickup,
+                        delivery_option, offers, country_id, language_id, None, "", None, payment_type=COD,
+                    )  # fmt: skip
+            except Exception:
+                log.exception("cash on delivery order could not be saved for user %s", user.pk)
+                raise PlacementError("Something went wrong") from None
+            transaction.on_commit(lambda: _tell(order, user, language))
+            return _outcome(order, user, COD, offers)
+
         cents = _cents(total_paid)
         if cents < MIN_CENTS:
             raise PlacementError("The order total is too low to pay by card.")
@@ -331,12 +359,14 @@ def _pay(gateway, user: User, customer_id: str, card_id: str, cents: int, finger
 
 
 def _record(user, lines, products, basket, intent_id, total_paid, promo_off, coupon_text, address, self_pickup,
-            delivery_option, offers, country_id, language_id, customer_id, card_id, gateway) -> Order:  # fmt: skip
+            delivery_option, offers, country_id, language_id, customer_id, card_id, gateway,
+            payment_type: str = "card") -> Order:  # fmt: skip
     now = timezone.now()
     totals = basket.totals
     payment = Payment.objects.create(
         user=user, country_id=country_id, language_id=language_id, transaction_id=intent_id, amount=_money(total_paid),
-        currency="inr", payment_type="card", status="succeeded", created_at=now, updated_at=now,
+        currency="inr", payment_type=payment_type, status="pending" if payment_type == COD else "succeeded",
+        created_at=now, updated_at=now,
     )  # fmt: skip
     pickup = bool(self_pickup)
     recurring_list = [x["recurring_details"] for x in lines if x["recurring_details"]]

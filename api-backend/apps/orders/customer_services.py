@@ -14,6 +14,7 @@ from apps.locations.models import Language
 from apps.notifications.models import Notification
 
 from .models import OrderItem
+from .order_services import settle_cash
 
 CANCELLABLE = ("ordered", "packed")
 WINDOW = timedelta(days=1)
@@ -46,6 +47,7 @@ def cancel_item(user, item_id) -> OrderItem:
         item.status, item.cancelDate, item.updated_at = "cancelled", now, now
         item.save(update_fields=["status", "cancelDate", "updated_at"])
         _tell_the_seller(item, now)
+        settle_cash(item.order, now)
     return item
 
 

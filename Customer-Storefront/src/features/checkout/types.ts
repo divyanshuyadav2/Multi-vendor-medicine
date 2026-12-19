@@ -53,7 +53,12 @@ export interface CheckoutData {
 export interface PaymentPreview {
   cards: SavedCard[];
   totals: CheckoutData['totals'];
+  /** The server takes cash on delivery (`payment_method: 'cod'`). */
+  cashOnDelivery: boolean;
 }
+
+/** The `payment_method` of a cash on delivery order. */
+export const CASH_ON_DELIVERY = 'cod';
 
 export interface SelfPickup {
   address_id: number;

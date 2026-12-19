@@ -110,6 +110,8 @@ export interface OrderPage {
 
 export interface PaymentDetail {
   status?: string;
+  /** 'card', or 'cod' for cash on delivery (paid when the order is handed over). */
+  payment_type?: string | null;
   transaction_id?: string;
   amount?: string | number;
   items_quantity?: number;
