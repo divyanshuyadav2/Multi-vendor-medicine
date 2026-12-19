@@ -46,7 +46,7 @@ from apps.shopping.cart_payload import php_round
 from apps.shopping.identity import Owner
 from apps.shopping.models import Cart, CartItem
 
-from . import order_mail, stock
+from . import order_mail, order_services, stock
 from .models import Order, OrderItem, OrderItemDetail
 
 log = logging.getLogger(__name__)
@@ -469,6 +469,7 @@ def _notify_rows(order: Order, lines, now) -> None:
     products = {
         p.pk: p for p in Product.objects.filter(pk__in={x["product_id"] for x in lines}).select_related("store")
     }
+    sellers = {pk: order_services.seller_of(product) for pk, product in products.items()}  # the store's owner
     rows = []
     texts = {
         "en": ("Order placed", "Your order #{order} has been placed.", "New order ({name}) is Placed."),
@@ -494,7 +495,8 @@ def _notify_rows(order: Order, lines, now) -> None:
                 .values_list("product_name", flat=True)
                 .first()
             )
-            rows.append(Notification(**base, type="vendor_order_status", type_id=product.pk, user_id=product.created_by,
+            seller = sellers[product.pk]
+            rows.append(Notification(**base, type="vendor_order_status", type_id=product.pk, user_id=seller,
                                      title=title, data=theirs.format(name=name or product.pk)[:255]))  # fmt: skip
     Notification.objects.bulk_create(rows)
 

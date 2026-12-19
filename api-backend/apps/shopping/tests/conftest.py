@@ -33,12 +33,12 @@ def seller(world):
 
 
 @pytest.fixture
-def shop(world):
-    return open_store(world)
+def shop(world, seller):
+    return open_store(world, owner=seller.pk)
 
 
-def open_store(world, name="Shop"):
-    store = Store.objects.create(created_by=1, country=world["india"], status=True)
+def open_store(world, name="Shop", owner=1):
+    store = Store.objects.create(created_by=owner, country=world["india"], status=True)
     StoreAddress.objects.create(
         store=store, language=world["en"], store_name=name, latitude="28.9", longitude="77.7", country=world["india"]
     )

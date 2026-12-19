@@ -13,8 +13,9 @@ from django.utils import timezone
 from apps.locations.models import Language
 from apps.notifications.models import Notification
 
+from . import stock
 from .models import OrderItem
-from .order_services import settle_cash
+from .order_services import product_name, seller_of, settle_cash
 
 CANCELLABLE = ("ordered", "packed")
 WINDOW = timedelta(days=1)
@@ -46,26 +47,25 @@ def cancel_item(user, item_id) -> OrderItem:
             raise CustomerOrderError("The time to cancel this order has passed.")
         item.status, item.cancelDate, item.updated_at = "cancelled", now, now
         item.save(update_fields=["status", "cancelDate", "updated_at"])
+        stock.give_back(item)
         _tell_the_seller(item, now)
         settle_cash(item.order, now)
     return item
 
 
 def _tell_the_seller(item: OrderItem, now) -> None:
-    from apps.catalog.models import ProductDescription
-
     languages = {lang.language_code: lang for lang in Language.objects.filter(language_code__in=("en", "es"))}
+    seller = seller_of(item.product)
     rows = []
     for code, language in languages.items():
-        described = ProductDescription.objects.filter(product_id=item.product_id, language=language).first()
-        name = described.product_name if described else str(item.product_id)
+        name = product_name(item.product_id, language)
         rows.append(
             Notification(
                 country_id=item.order.country_id,
                 language=language,
                 type="vendor_order_status",
                 type_id=item.product_id,
-                user_id=item.product.created_by,
+                user_id=seller,
                 title=TITLE[code],
                 data=BODY[code].format(name=name)[:255],
                 created_at=now,

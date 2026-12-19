@@ -18,9 +18,13 @@ from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accounts.models import User
+from apps.catalog.models import ProductDescription
 from apps.notifications.models import Notification
 from apps.payments.models import Payment
+from apps.vendors.models import Store
 
+from . import stock
 from .models import Order, OrderItem
 from .order_scopes import order_items_visible_to
 
@@ -113,11 +117,31 @@ def change_status(*, actor, country_id: int, item_id, status, language: str = "e
         setattr(item, field, now)
         update.append(field)
     item.save(update_fields=update)
+    if new_status == "cancelled":
+        stock.give_back(item)
     if new_status not in ("pickup_ready",):
         _notify(item, new_status, now)
     if new_status in FINAL:
         settle_cash(item.order, now)
     return item
+
+
+def seller_of(product) -> int | None:
+    """Who hears about the orders of a product: the owner of its store (a staff member who added the product may
+    leave), else whoever added it."""
+    owner = Store.objects.filter(pk=product.store_id).values_list("created_by", flat=True).first()
+    if owner and User.objects.filter(pk=owner).exists():
+        return owner
+    return product.created_by
+
+
+def product_name(product_id: int, language) -> str:
+    name = (
+        ProductDescription.objects.filter(product_id=product_id, language=language)
+        .values_list("product_name", flat=True)
+        .first()
+    )
+    return name or str(product_id)
 
 
 def settle_cash(order: Order, now) -> None:
@@ -183,9 +207,9 @@ def _notify(item: OrderItem, status: str, now) -> None:
                     **base,
                     type="vendor_order_status",
                     type_id=item.product_id,
-                    user_id=item.product.created_by,
+                    user_id=seller_of(item.product),
                     title=TITLE[code].format(status=word),
-                    data=VENDOR_BODY[code].format(product=item.product_id, status=word),
+                    data=VENDOR_BODY[code].format(product=product_name(item.product_id, language), status=word)[:255],
                 )
             )
     Notification.objects.bulk_create(rows)

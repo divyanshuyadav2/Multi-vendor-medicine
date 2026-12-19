@@ -24,6 +24,7 @@ from apps.catalog.models import ProductDescription
 from apps.locations.models import Language
 from apps.orders.models import OrderItem
 from apps.orders.order_services import settle_cash
+from apps.orders.stock import give_back
 
 from . import scheduled_selectors as reads
 from .models import Notification
@@ -133,6 +134,7 @@ def pickup_expiry(now=None) -> dict:
             if not changed:
                 continue
             closed += 1
+            give_back(item)  # never collected: back on the shelf
             settle_cash(item.order, now)
             if item.order.user_id not in off:
                 _write(

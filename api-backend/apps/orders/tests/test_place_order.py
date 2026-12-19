@@ -96,7 +96,7 @@ def test_a_paid_order_charges_the_server_total_and_records_everything(
     assert product.total_quantity == 48 and product.quantity == 1  # the minimum order is not stock
     assert not Cart.objects.filter(user=me).exists() and not CartItem.objects.filter(cart__user=me).exists()
     assert Notification.objects.filter(type="order_status", user_id=me.pk).count() == 2
-    assert Notification.objects.filter(type="vendor_order_status", user_id=seller.pk).count() == 2
+    assert Notification.objects.filter(type="vendor_order_status", user_id=shop.created_by).count() == 2  # the owner
     assert mail.outbox == [] or all("pickup" not in m.subject.lower() for m in mail.outbox)
 
 
